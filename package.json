@@ -4,6 +4,6 @@
   "scripts": {
     "test": "node --test engine/test/engine.test.js",
     "dev": "npm --prefix app run dev",
-    "build": "npm --prefix app run build"
+    "build": "npm --prefix app run build && ./scripts/build-iterations.sh"
   }
 }

@@ -7,7 +7,7 @@ export function Melds({ p, reveal }: { p: Player; reveal: boolean }) {
   return (
     <div className="mt-1.5 flex flex-wrap items-end gap-2">
       {p.melds.map((m, i) => (
-        <span key={i} className="flex gap-px">
+        <span key={i} className="flex gap-px rounded-sm bg-muted p-0.5">
           {m.tiles.map((t, j) => (
             <Tile key={j} tile={t} back={m.concealed && m.type === 'kong' && !reveal && p.seat !== HUMAN} />
           ))}

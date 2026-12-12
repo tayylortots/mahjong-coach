@@ -28,6 +28,19 @@ npm run build    # production build in app/dist
 
 The coach never calculates with a language model: all hand math comes from the engine, and the coach only explains it.
 
+## Design iterations
+
+The live app is the **original** look (warm neutrals, clay accent). Earlier explorations are kept as git tags and rebuilt as frozen pages under `app/dist/iterations/`, reachable from the **Design iterations ▾** menu in the header:
+
+| Tag | Look |
+| --- | --- |
+| `iter/1-original` | Warm neutrals, clay accent (current) |
+| `iter/2-hk-palette` | Teal, raspberry and salmon tokens |
+| `iter/3-brutalist` | Thick outlines, hard shadows |
+| `iter/4-minimal-brutalist` | Hairlines, flat color blocks |
+
+To save a new iteration: commit it, `git tag iter/5-name`, add it to `ITERATIONS` in `app/src/components/game/IterationsMenu.tsx`, then `npm run build`.
+
 ## Rules
 
 Players pick a preset before each game: **Beginner** (0 faan minimum, easier bots), **Classic** (3 minimum, 13 cap), **Short** (3 minimum, 10 cap) or **Custom**. Values live in `engine/engine.js` (`RULE_PRESETS`, `DEFAULT_FAAN`).

@@ -12,6 +12,7 @@ import { GameController } from '@/lib/game'
 import { Board } from '@/components/game/Board'
 import { CoachLog, CoachPanel, HintSwitch, ScoringGuide } from '@/components/game/CoachPanel'
 import { ResultDialog } from '@/components/game/ResultDialog'
+import { IterationsMenu } from '@/components/game/IterationsMenu'
 
 export default function App() {
   const c = useMemo(() => new GameController(), [])
@@ -33,10 +34,10 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-ink px-4 py-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-4 py-3">
         <div>
-          <h1 className="text-2xl leading-none sm:text-4xl">Mahjong coach <span className="font-zh font-bold">麻雀</span></h1>
-          <p className="mt-1.5 text-xs text-muted-foreground">Prototype · Hong Kong rules</p>
+          <h1 className="text-xl font-semibold leading-tight">Mahjong coach</h1>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><p className="text-xs text-muted-foreground">Prototype · Hong Kong rules</p><IterationsMenu /></div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ToggleGroup
@@ -50,10 +51,9 @@ export default function App() {
               c.say(`Rules set to **${p ? p.name : 'Custom'}**${p?.blurb ? `: ${p.blurb}` : ''} This applies from your next game.`, 'event')
             }}
             aria-label="Table rules"
-            className="gap-0 border border-ink"
           >
             {presets.map((p) => (
-              <ToggleGroupItem key={p.id} value={p.id} title={p.blurb} className="h-10 border-0 border-l border-ink px-3 font-medium first:border-l-0 hover:bg-transparent hover:underline data-[state=on]:bg-ink data-[state=on]:text-background">{p.name}</ToggleGroupItem>
+              <ToggleGroupItem key={p.id} value={p.id} title={p.blurb} className="h-10 px-3">{p.name}</ToggleGroupItem>
             ))}
           </ToggleGroup>
           {preset === 'custom' && (

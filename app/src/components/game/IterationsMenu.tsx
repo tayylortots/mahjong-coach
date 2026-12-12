@@ -9,8 +9,6 @@ import {
  */
 export const ITERATIONS = [
   { slug: '2-hk-palette', name: 'HK palette', note: 'Teal, raspberry and salmon tokens' },
-  { slug: '3-brutalist', name: 'Brutalist', note: 'Thick outlines, hard shadows' },
-  { slug: '4-minimal-brutalist', name: 'Minimal brutalist', note: 'Hairlines, flat color blocks' },
   { slug: '5-hk-signage', name: 'HK signage', note: 'Cha chaan teng signs, seals, lattice' },
 ]
 

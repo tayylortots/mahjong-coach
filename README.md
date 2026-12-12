@@ -1,5 +1,7 @@
 # Mahjong coach
 
+mahjong gpt *^_^*
+
 A Hong Kong mahjong trainer for total beginners: play a hand against three bots while a coach explains every decision. Traditional Chinese and English labels throughout.
 
 **Roles:** Tay designs (design system, tiles, screens); Claude is PM and engineer.

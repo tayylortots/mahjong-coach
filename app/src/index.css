@@ -8,7 +8,7 @@
  * Palette (Tay): salmon #da978a · light teal #58a2a9 · dark teal #315a5b · teal #2b7876 · raspberry #bd405b
  * Neutrals (cream surfaces, near-black teal text) and dark mode are derived from it.
  * Component code only uses the token names, so changing a value here restyles the app.
- * Style: brutalist. Square corners, thick ink borders, hard offset shadows, heavy display type.
+ * Style: minimal brutalism. Square corners, 1px ink rules, flat color blocks, no shadows, plain type.
  *
  * 1. shadcn base tokens (surfaces, text, primary, borders, radius)
  * 2. Game tokens (table, pond, tiles, coach tones)
@@ -18,9 +18,7 @@
 
   /* Brutalist structure */
   --ink: #142021;
-  --border-w: 2px;
-  --shadow-hard: 5px 5px 0 0 var(--ink);
-  --shadow-hard-sm: 3px 3px 0 0 var(--ink);
+  --border-w: 1px;
 
   /* Palette */
   --hk-salmon: #da978a;
@@ -138,7 +136,7 @@
 
 @theme inline {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
+  --font-display: "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --font-zh: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --radius-sm: var(--radius);
@@ -146,8 +144,6 @@
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
   --color-ink: var(--ink);
-  --shadow-hard: var(--shadow-hard);
-  --shadow-hard-sm: var(--shadow-hard-sm);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -186,7 +182,7 @@
 @layer base {
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background text-foreground font-sans antialiased; }
-  h1, h2, h3 { @apply font-display font-extrabold; }
+  h1, h2, h3 { @apply font-display font-semibold tracking-tight; }
 }
 
 @media (max-width: 700px) {

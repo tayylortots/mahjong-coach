@@ -19,9 +19,9 @@ interface TileProps {
 }
 
 const sizes: Record<Size, string> = {
-  md: 'w-[var(--tile-w)] h-[var(--tile-h)] border-2 shadow-[2px_4px_0_var(--tile-edge)]',
-  sm: 'w-[var(--tile-w-sm)] h-[var(--tile-h-sm)] border-[1.5px] shadow-[1px_2px_0_var(--tile-edge)]',
-  xs: 'w-[22px] h-[30px] border shadow-[1px_2px_0_var(--tile-edge)]',
+  md: 'w-[var(--tile-w)] h-[var(--tile-h)] border border-b-[4px]',
+  sm: 'w-[var(--tile-w-sm)] h-[var(--tile-h-sm)] border border-b-[3px]',
+  xs: 'w-[22px] h-[30px] border border-b-2',
 }
 const glyph: Record<Size, string> = { md: 'text-[22px]', sm: 'text-sm', xs: 'text-[11px]' }
 const sub: Record<Size, string> = { md: 'text-[13px]', sm: 'text-[9px]', xs: 'text-[8px]' }
@@ -63,9 +63,9 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
   const content = (
     <>
       {face}
-      {size === 'md' && <span className="mt-1 font-mono text-[8px] text-neutral-500">{n.short}</span>}
+      {size === 'md' && <span className="mt-1 text-[9px] text-neutral-500">{n.short}</span>}
       {suggested && (
-        <span className="absolute -top-[20px] left-1/2 -translate-x-1/2 bg-primary px-1 font-mono text-[9px] font-bold uppercase text-primary-foreground">Coach</span>
+        <span className="absolute -top-[18px] left-1/2 -translate-x-1/2 text-[10px] font-semibold text-primary">Coach</span>
       )}
     </>
   )

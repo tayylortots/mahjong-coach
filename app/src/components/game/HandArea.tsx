@@ -34,16 +34,16 @@ export function HandArea({ c }: { c: GameController }) {
   const tip = c.lastTip
 
   return (
-    <div className={cn('border-2 border-ink bg-card p-2 sm:p-3', myTurn ? 'shadow-[5px_5px_0_0_var(--turn)]' : 'shadow-hard-sm')}>
-      <h2 className="flex flex-wrap items-baseline gap-x-2 text-sm uppercase">
+    <div className={cn('p-2 sm:p-4', myTurn ? 'bg-turn text-tile-ink [--ink:var(--tile-ink)]' : 'bg-card')}>
+      <h2 className="flex flex-wrap items-baseline gap-x-2 font-sans text-sm font-semibold">
         <span className="font-zh">{MJ.WIND_ZH[p.seatWind]}</span> You
-        <span className="font-mono text-[11px] font-medium normal-case text-muted-foreground">Seat wind {MJ.WIND_EN[p.seatWind]}</span>
+        <span className="text-xs font-normal opacity-70">Seat wind {MJ.WIND_EN[p.seatWind]}</span>
       </h2>
       <Melds p={p} reveal />
 
       {/* Phones: newest coach tip pinned above the hand while it's your move */}
       {pending && tip && (
-        <div className="mt-3 border-2 border-ink bg-muted px-3 py-2 text-sm lg:hidden">
+        <div className="mt-3 border-t border-ink pt-2 text-sm lg:hidden">
           <ToneLabel tone={tip.tone} />
           <RichText text={tip.text} />
         </div>
@@ -69,7 +69,7 @@ function Actions({ c }: { c: GameController }) {
   const zh = (t: TileKind) => MJ.tileName(t).zh
   let body: React.ReactNode = null
   if (!pending) {
-    body = g.phase !== 'end' && <span className="font-mono text-xs text-muted-foreground">Waiting for the other players…</span>
+    body = g.phase !== 'end' && <span className="text-xs opacity-70">Waiting for the other players…</span>
   } else if (pending.kind === 'turn') {
     const o = pending.opts
     body = (
@@ -89,10 +89,10 @@ function Actions({ c }: { c: GameController }) {
             <Button size="lg" onClick={() => c.answerTurn({ type: 'discard', tile: c.selected! })}>
               Discard {zh(c.selected)} {MJ.tileName(c.selected).en}
             </Button>
-            <span className="font-mono text-xs text-muted-foreground">or tap it again</span>
+            <span className="text-xs opacity-70">or tap it again</span>
           </>
         ) : (
-          <span className="font-mono text-xs text-muted-foreground">Tap a tile to pick your discard.</span>
+          <span className="text-xs opacity-70">Tap a tile to pick your discard.</span>
         )}
       </>
     )

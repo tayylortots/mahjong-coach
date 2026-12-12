@@ -14,8 +14,8 @@ function gameStatus(s: Extract<Session, { kind: 'game' }>) {
 }
 
 /** Left nav, like the chat list in Claude: games to play and questions to ask. */
-export function Sidebar({ s, onNewGame, onPick, className }: {
-  s: Sessions; onNewGame: () => void; onPick?: () => void; className?: string
+export function Sidebar({ s, onNewGame, rules, onPick, className }: {
+  s: Sessions; onNewGame: () => void; rules?: React.ReactNode; onPick?: () => void; className?: string
 }) {
   const games = s.list.filter((x) => x.kind === 'game') as Extract<Session, { kind: 'game' }>[]
   const chats = s.list.filter((x) => x.kind === 'chat') as Extract<Session, { kind: 'chat' }>[]
@@ -45,10 +45,11 @@ export function Sidebar({ s, onNewGame, onPick, className }: {
   )
   return (
     <nav aria-label="Games and questions" className={cn('flex flex-col gap-4', className)}>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2.5">
         <Button size="lg" className="w-full bg-hk-red hover:bg-hk-red/90 [--primary:var(--hk-red)]" onClick={() => { onNewGame(); onPick?.() }}>
           <Plus /> New game <span className="font-zh">開局</span>
         </Button>
+        {rules}
         <Button size="lg" variant="outline" className="w-full" onClick={() => { s.newChat(); onPick?.() }}>
           <MessageCircleQuestion /> Ask a question <span className="font-zh">問</span>
         </Button>

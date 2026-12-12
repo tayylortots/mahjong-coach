@@ -1,14 +1,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { ChevronDown, Menu, MessageCircle } from 'lucide-react'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Button } from '@/components/ui/button'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { Switch } from '@/components/ui/switch'
+import { Menu, MessageCircle } from 'lucide-react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { MJ } from '@/lib/mj'
+import { MJ, type Rules } from '@/lib/mj'
+import { NewGameMenu } from '@/components/game/NewGameMenu'
 import { Sessions } from '@/lib/sessions'
 import { askCoach } from '@/lib/coach'
 import { Sidebar } from '@/components/game/Sidebar'
@@ -24,75 +18,11 @@ export default function App() {
   const [navOpen, setNavOpen] = useState(false)
   const active = s.active
 
-  const [preset, setPreset] = useState('beginner')
-  const [cMin, setCMin] = useState(1)
-  const [cMax, setCMax] = useState(13)
-  const [cFlowers, setCFlowers] = useState(true)
-  const [customOpen, setCustomOpen] = useState(false)
-
-  const customRules = () =>
-    MJ.makeRules('classic', { id: 'custom', name: 'Custom', minFaan: cMin, maxFaan: cMax, flowers: cFlowers, botSkill: cMin === 0 ? 'easy' : 'normal' })
-  const rules = () => (preset === 'custom' ? customRules() : MJ.makeRules(preset))
+  const [lastRules, setLastRules] = useState<Rules>(() => MJ.makeRules('beginner'))
   useEffect(() => { if (!s.list.length) s.newGame(MJ.makeRules('beginner')) }, [s])
-  const newGame = () => s.newGame(rules())
-
-  const presets = Object.values(MJ.RULE_PRESETS)
-  const itemClass = 'h-8 rounded-full border-0 px-3.5 font-bold text-hk-green shadow-none hover:bg-hk-green/10 hover:text-hk-green focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red aria-checked:bg-hk-green aria-checked:text-primary-foreground data-[state=on]:bg-hk-green data-[state=on]:text-primary-foreground'
-  const announce = (name: string, blurb: string) => {
-    if (active?.kind === 'game') active.c.say(`Rules set to **${name}**: ${blurb} This applies from your next game.`, 'event')
-  }
-
-  const rulesPicker = (
-    <div className="flex flex-col gap-1.5">
-      <span className="flex items-baseline gap-1.5 px-1 text-xs font-bold text-hk-green"><span className="font-zh">規則</span>Rules for new games</span>
-      <ToggleGroup
-                type="single"
-                variant="outline"
-                value={preset}
-                onValueChange={(v) => {
-                  if (!v) return
-                  setPreset(v)
-                  const p = MJ.RULE_PRESETS[v]
-                  if (p) announce(p.name, p.blurb ?? '')
-                }}
-                aria-label="Table rules"
-                spacing={0.5}
-                className="grid w-full grid-cols-2 gap-1 rounded-[1.25rem] border-2 border-hk-green bg-card p-1 shadow-none"
-              >
-                {presets.map((p) => (
-                  <ToggleGroupItem key={p.id} value={p.id} title={p.blurb} className={`${itemClass} w-full`}>{p.name}</ToggleGroupItem>
-                ))}
-                <Popover open={customOpen} onOpenChange={setCustomOpen}>
-                  <PopoverTrigger asChild>
-                    <ToggleGroupItem value="custom" title="Pick your own minimum, cap and flowers." className={`${itemClass} w-full gap-1`}>
-                      Custom <ChevronDown className={`size-4 transition-transform ${customOpen ? 'rotate-180' : ''}`} />
-                    </ToggleGroupItem>
-                  </PopoverTrigger>
-                  <PopoverContent align="start" className="sign w-72 bg-card p-4">
-                    <h3 className="mb-3 flex items-baseline gap-2 text-base text-hk-green"><span className="font-serif text-lg font-black">自訂</span>Custom rules</h3>
-                    <div className="flex flex-col gap-3 text-sm">
-                      <Label className="flex items-center justify-between font-normal">Minimum faan to win
-                        <Input type="number" min={0} max={8} value={cMin} onChange={(e) => setCMin(Math.max(0, Math.min(8, Number(e.target.value) || 0)))} className="h-9 w-16 text-base" />
-                      </Label>
-                      <Label className="flex items-center justify-between font-normal">Faan cap
-                        <NativeSelect value={cMax} onChange={(e) => setCMax(Number(e.target.value))}>
-                          {[8, 10, 13].map((n) => <NativeSelectOption key={n} value={n}>{n}</NativeSelectOption>)}
-                        </NativeSelect>
-                      </Label>
-                      <Label className="flex items-center justify-between font-normal">Flowers
-                        <Switch checked={cFlowers} onCheckedChange={setCFlowers} />
-                      </Label>
-                      <p className="text-xs text-muted-foreground">Applies from your next game.</p>
-                      <Button size="lg" className="w-full bg-hk-red hover:bg-hk-red/90 [--primary:var(--hk-red)]"
-                        onClick={() => { setPreset('custom'); setCustomOpen(false); s.newGame(customRules()) }}>
-                        Start a game with these rules
-                      </Button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </ToggleGroup>
-    </div>
-  )
+  const startGame = (r: Rules) => { setLastRules(r); s.newGame(r); setNavOpen(false) }
+  const newGame = () => s.newGame(lastRules)
+  const newGameMenu = <NewGameMenu lastId={lastRules.id} onStart={startGame} />
 
   return (
     <div className="min-h-screen lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
@@ -104,7 +34,7 @@ export default function App() {
             </SheetTrigger>
             <SheetContent side="left" className="w-72 gap-0 overflow-y-auto bg-background p-4">
               <SheetHeader className="p-0 pb-3"><SheetTitle className="text-hk-green">Games and questions</SheetTitle></SheetHeader>
-              <Sidebar s={s} onNewGame={newGame} rules={rulesPicker} onPick={() => setNavOpen(false)} />
+              <Sidebar s={s} newGame={newGameMenu} onPick={() => setNavOpen(false)} />
             </SheetContent>
           </Sheet>
           <h1 className="font-serif text-4xl font-black leading-none text-hk-red sm:text-5xl" lang="zh-Hant">麻雀教室</h1>
@@ -120,7 +50,7 @@ export default function App() {
       </header>
 
       <main className="mx-auto grid w-full max-w-[1700px] gap-4 p-2 pb-24 sm:p-4 sm:pb-24 lg:pb-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[230px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:pt-2 xl:grid-cols-[230px_minmax(0,1fr)_340px]">
-        <Sidebar s={s} onNewGame={newGame} rules={rulesPicker} className="max-lg:hidden lg:h-full lg:overflow-y-auto lg:pr-1" />
+        <Sidebar s={s} newGame={newGameMenu} className="max-lg:hidden lg:h-full lg:overflow-y-auto lg:pr-1" />
         {active?.kind === 'chat' && <div className="min-w-0 lg:h-full lg:min-h-0 xl:col-span-2"><ChatView c={active.c} /></div>}
         {active?.kind === 'game' && (
           <>

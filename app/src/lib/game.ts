@@ -1,0 +1,180 @@
+import { MJ, type Claim, type ClaimOptions, type GameState, type Rules, type SelfOptions, type Tile } from './mj'
+
+export const HUMAN = 0
+
+export type Tone = 'tip' | 'good' | 'warn' | 'event'
+export interface CoachMsg { id: number; tone: Tone; text: string; aside?: string }
+
+export type Pending =
+  | { kind: 'turn'; opts: SelfOptions; resolve: (a: TurnAction) => void }
+  | { kind: 'claim'; opts: ClaimOptions; resolve: (a: Claim) => void }
+
+export type TurnAction = { type: 'discard'; tile: Tile } | { type: 'win' } | { type: 'kong'; tile: Tile }
+
+export const tileLabel = (k: Tile) => `${MJ.tileName(k).zh} ${MJ.tileName(k).en}`
+export const seatName = (g: GameState, seat: number) =>
+  seat === HUMAN ? 'You' : `${MJ.WIND_EN[g.players[seat].seatWind]} bot`
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * Runs one hand: bots play automatically, the human answers through `pending`.
+ * The engine mutates `game` in place; `version` bumps on every change so React re-renders.
+ */
+export class GameController {
+  game: GameState | null = null
+  pending: Pending | null = null
+  selected: Tile | null = null
+  suggestion: Tile | null = null
+  messages: CoachMsg[] = []
+  hints = true
+  showResult = false
+  version = 0
+  private gameId = 0
+  private msgId = 0
+  private listeners = new Set<() => void>()
+
+  subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn) } }
+  getVersion = () => this.version
+  private emit() { this.version++; this.listeners.forEach((f) => f()) }
+
+  say(text: string, tone: Tone = 'tip', aside?: string) {
+    this.messages = [...this.messages, { id: ++this.msgId, tone, text, aside }]
+    this.emit()
+  }
+
+  get lastTip() {
+    for (let i = this.messages.length - 1; i >= 0; i--) if (this.messages[i].tone !== 'event') return this.messages[i]
+    return null
+  }
+
+  setHints(on: boolean) { this.hints = on; this.emit() }
+  setShowResult(on: boolean) { this.showResult = on; this.emit() }
+
+  select(tile: Tile) {
+    if (!this.pending || this.pending.kind !== 'turn') return
+    if (this.selected === tile) return this.answerTurn({ type: 'discard', tile })
+    this.selected = tile
+    this.emit()
+  }
+
+  answerTurn(a: TurnAction) {
+    const p = this.pending
+    if (!p || p.kind !== 'turn') return
+    this.pending = null; this.selected = null
+    p.resolve(a)
+  }
+  answerClaim(a: Claim) {
+    const p = this.pending
+    if (!p || p.kind !== 'claim') return
+    this.pending = null
+    p.resolve(a)
+  }
+
+  start(rules: Rules) {
+    const id = ++this.gameId
+    this.pending = null; this.selected = null; this.suggestion = null; this.showResult = false
+    this.messages = []
+    const g = MJ.newGame({ rules, seed: (Math.random() * 2 ** 31) | 0 })
+    this.game = g
+    this.say('Welcome! You sit at the 東 East seat, so you go first. Your goal: build **4 sets + 1 pair**. A set is a pong (three of a kind, like 五五五) or a chow (a run in one suit, like 三四五).')
+    this.say('Each turn you draw one tile and discard one. I count how many tiles you are **away from ready**. Ready (聽牌) means one more tile wins. My pick gets a highlight in your hand.')
+    if (rules.minFaan > 0) this.say(`This table needs at least ${rules.minFaan} faan to win. Open the scoring guide to see what earns faan.`, 'warn')
+    const fl = g.players[HUMAN].flowers
+    if (fl.length) {
+      this.say(`You were dealt ${fl.length} flower tile${fl.length > 1 ? 's' : ''} (${fl.map((f) => MJ.tileName(f).zh).join(' ')}). Flowers are set aside and replaced. A flower that matches your seat is worth bonus faan.`, 'event')
+    }
+    void this.loop(id)
+  }
+
+  private ask<T>(kind: 'turn' | 'claim', opts: SelfOptions | ClaimOptions): Promise<T> {
+    return new Promise((resolve) => {
+      this.pending = { kind, opts, resolve } as Pending
+      this.emit()
+    })
+  }
+
+  private eventLine(type: string, seat: number, tile: Tile) {
+    const g = this.game!
+    const word = { pong: 'pong 碰', kong: 'kong 槓', chow: 'chow 上' }[type]
+    if (word) this.say(`${seatName(g, seat)} called ${word} on ${tileLabel(tile)}.`, 'event')
+  }
+
+  private async humanTurn(id: number) {
+    const g = this.game!
+    const opts = MJ.selfOptions(g, HUMAN)
+    this.suggestion = null
+    if (opts.win && opts.win.allowed) {
+      this.say(`You drew ${tileLabel(g.lastDrawn!)} and your hand is complete! Tap **Win 食糊** for ${opts.win.faan} faan.`, 'good')
+    } else {
+      if (opts.win && !opts.win.allowed) {
+        this.say(`Your hand is complete, but it only scores ${opts.win.faan} faan and this table needs ${g.rules.minFaan}. Keep going and aim for a higher-scoring hand.`, 'warn')
+      }
+      const s = MJ.suggestDiscard(g, HUMAN)
+      this.suggestion = s.tile
+      if (this.hints) {
+        const alt = s.ranked.slice(1, 3).filter((r) => r.shanten === s.ranked[0].shanten)
+        this.say(s.text, s.tone, alt.length ? `Also fine: ${alt.map((r) => tileLabel(r.tile)).join(', ')}.` : undefined)
+      }
+    }
+    const a = await this.ask<TurnAction>('turn', opts)
+    if (id !== this.gameId) return
+    this.suggestion = null
+    if (a.type === 'win') MJ.declareSelfWin(g, HUMAN)
+    else if (a.type === 'kong') {
+      MJ.declareKong(g, HUMAN, a.tile)
+      this.say(`You declared kong 槓 on ${tileLabel(a.tile)} and drew a replacement tile.`, 'event')
+    } else {
+      MJ.discard(g, HUMAN, a.tile)
+      this.say(`You discarded ${tileLabel(a.tile)}.`, 'event')
+    }
+  }
+
+  private async claimRound(id: number) {
+    const g = this.game!
+    const claims: Claim[] = [0, 1, 2, 3].map((s) => (s === HUMAN ? { type: 'pass' } : MJ.botClaim(g, s)))
+    const mine = MJ.claimOptions(g, HUMAN)
+    const botWins = claims.some((c, s) => s !== HUMAN && c.type === 'win')
+    if (MJ.hasAnyClaim(mine) && (mine.win || !botWins)) {
+      const adv = MJ.adviseClaim(g, HUMAN, mine)
+      if (this.hints || mine.win) this.say(adv.text, adv.tone)
+      const a = await this.ask<Claim>('claim', mine)
+      if (id !== this.gameId) return
+      claims[HUMAN] = a
+    }
+    const r = MJ.resolveClaims(g, claims)
+    if (r.type !== 'draw' && r.type !== 'win') {
+      const e = [...g.log].reverse().find((x) => ['pong', 'kong', 'chow'].includes(x.type))
+      if (e) this.eventLine(e.type, e.seat, e.tile)
+    }
+  }
+
+  private async loop(id: number) {
+    const g = this.game!
+    while (g.phase !== 'end' && id === this.gameId) {
+      if (g.phase === 'discard') {
+        if (g.turn === HUMAN) await this.humanTurn(id)
+        else {
+          this.emit()
+          await wait(450)
+          if (id !== this.gameId) return
+          const seat = g.turn
+          const a = MJ.botTurn(g, seat)
+          if (a.type === 'win') MJ.declareSelfWin(g, seat)
+          else if (a.type === 'kong') { MJ.declareKong(g, seat, a.tile); this.eventLine('kong', seat, a.tile) }
+          else MJ.discard(g, seat, a.tile)
+        }
+      } else if (g.phase === 'claim') {
+        this.emit()
+        await this.claimRound(id)
+      }
+    }
+    if (id !== this.gameId) return
+    const r = g.result!
+    if (r.type === 'draw') this.say('The wall ran out, so this hand is a draw (流局). Start a new game when you are ready.')
+    else if (r.seat === HUMAN) this.say(`You won with ${r.score.faan} faan! The score card shows where each faan came from.`, 'good')
+    else this.say(`${seatName(g, r.seat)} won with ${r.score.faan} faan. Study their hand on the score card: seeing how others build hands is a great way to learn.`)
+    this.showResult = true
+    this.emit()
+  }
+}

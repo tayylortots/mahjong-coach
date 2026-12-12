@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { MJ } from '@/lib/mj'
 import { HUMAN, type GameController } from '@/lib/game'
 
 /*
  * Opening sequence for a new game, as at a real Hong Kong table:
  * 1 抽位 draw seat winds, 2 洗牌 wash the tiles, 3 擲骰 roll three dice, 4 派牌 deal.
- * Drawn with the Web Animations API on plain elements; the game waits until it ends.
+ * Styled like the rest of the table: a cream signboard panel, the same tile faces and backs.
+ * Everything is placed from the panel's measured size so nothing overlaps on small screens.
  */
 const STAGES = [
-  { zh: '抽位', en: 'Drawing seats' },
-  { zh: '洗牌', en: 'Washing the tiles' },
-  { zh: '擲骰', en: 'Rolling the dice' },
-  { zh: '派牌', en: 'Dealing' },
+  { zh: '抽位', en: 'Drawing seats', note: 'Four wind tiles are shuffled face down; each player takes one to find their seat.' },
+  { zh: '洗牌', en: 'Washing the tiles', note: 'All tiles are mixed face down, then stacked into four walls.' },
+  { zh: '擲骰', en: 'Rolling the dice', note: 'East rolls three dice; the total says where to break the wall.' },
+  { zh: '派牌', en: 'Dealing', note: 'Tiles are dealt in turn, starting with East.' },
 ]
 // Chinese dice: the 1 and 4 faces have red pips.
 const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }
@@ -19,34 +21,37 @@ const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0,
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const rand = (a: number, b: number) => a + Math.random() * (b - a)
 
-function tileEl(face?: string) {
+/** A tile drawn like the Tile component: cream face or green back, tile-edge outline and lip. */
+function tileEl(k: number, face?: string) {
   const el = document.createElement('div')
+  const w = 28 * k, h = 38 * k
   Object.assign(el.style, {
-    position: 'absolute', left: '0', top: '0', width: '28px', height: '38px', marginLeft: '-14px', marginTop: '-19px',
-    borderRadius: '5px', border: '1.5px solid #fbf6ea', boxShadow: '0 2px 0 rgb(0 0 0 / .3)',
-    background: face ? 'var(--tile-face)' : '#5fb487', color: 'var(--hk-red)',
+    position: 'absolute', left: '0', top: '0', width: `${w}px`, height: `${h}px`, marginLeft: `${-w / 2}px`, marginTop: `${-h / 2}px`,
+    borderRadius: `${4 * k}px`, border: '1.5px solid var(--tile-edge)', boxShadow: '0 2px 0 var(--tile-edge)',
+    background: face ? 'var(--tile-face)' : 'var(--tile-back)', color: 'var(--tile-ink)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    font: '700 18px/1 var(--font-zh)', willChange: 'transform',
+    font: `700 ${Math.round(17 * k)}px/1 var(--font-zh)`, willChange: 'transform',
   })
   if (face) el.textContent = face
   return el
 }
 
-function diceFace(el: HTMLElement, n: number) {
+function diceFace(el: HTMLElement, n: number, k: number) {
   el.innerHTML = ''
   for (let i = 0; i < 9; i++) {
     const d = document.createElement('span')
     const on = PIPS[n].includes(i)
+    const s = (n === 1 ? 11 : 7) * k
     Object.assign(d.style, {
-      width: n === 1 ? '13px' : '8px', height: n === 1 ? '13px' : '8px', borderRadius: '9999px', justifySelf: 'center', alignSelf: 'center',
-      background: on ? (n === 1 || n === 4 ? 'var(--hk-red)' : '#1c2420') : 'transparent',
+      width: `${s}px`, height: `${s}px`, borderRadius: '9999px', justifySelf: 'center', alignSelf: 'center',
+      background: on ? (n === 1 || n === 4 ? 'var(--hk-red)' : 'var(--tile-ink)') : 'transparent',
     })
     el.appendChild(d)
   }
 }
 
 export function IntroOverlay({ c }: { c: GameController }) {
-  const root = useRef<HTMLDivElement>(null)
+  const stageArea = useRef<HTMLDivElement>(null)
   const layer = useRef<HTMLDivElement>(null)
   const [stage, setStage] = useState(0)
   const [caption, setCaption] = useState('')
@@ -59,113 +64,124 @@ export function IntroOverlay({ c }: { c: GameController }) {
     const anims: Animation[] = []
     const L = layer.current!
     const play = (el: HTMLElement, frames: Keyframe[], o: KeyframeAnimationOptions) => {
-      const a = el.animate(frames, { fill: 'forwards', easing: 'cubic-bezier(.2,.7,.3,1)', ...o })
+      const a = el.animate(frames, { fill: 'forwards', easing: 'cubic-bezier(.25,.7,.3,1)', ...o })
       anims.push(a)
       return a.finished.catch(() => undefined)
     }
     const at = (x: number, y: number, r = 0, s = 1) => `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`
 
     async function run() {
-      const { width: W, height: H } = root.current!.getBoundingClientRect()
+      const { width: W, height: H } = stageArea.current!.getBoundingClientRect()
+      const k = Math.max(0.6, Math.min(1, Math.min(W, H) / 460))
+      const tw = 28 * k, th = 38 * k
       const cx = W / 2, cy = H / 2
-      const seatPos = [[cx, H - 46], [W - 46, cy], [cx, 46], [46, cy]]
+      const m = th * 0.9 // panel edge to a seat tile's center
+      const seatPos = [[cx, H - m], [W - m, cy], [cx, m], [m, cy]]
+      // Walls form a square inside the seats, sized so the four sides never touch.
+      const r = Math.min(W / 2 - m - tw * 1.6, H / 2 - m - th * 1.4)
+      const perSide = 9
+      const gap = Math.min(tw * 0.92, (2 * r - th) / perSide)
 
-      // 1. Draw seats: four wind tiles shuffle face down, flip, and go to their seats.
+      // 1. Draw seats.
       setStage(0)
-      const winds = [0, 1, 2, 3].map((s) => {
-        const el = tileEl()
-        el.style.transform = at(cx + (s - 1.5) * 40, cy)
-        L.appendChild(el)
-        return el
-      })
-      for (let k = 0; k < 1; k++) {
+      const row = (i: number) => cx + (i - 1.5) * (tw + 10 * k)
+      const pos = [0, 1, 2, 3]
+      const winds = pos.map((s) => { const el = tileEl(k); el.style.transform = at(row(s), cy); L.appendChild(el); return el })
+      await Promise.all(winds.map((el, i) => play(el, [{ opacity: 0, transform: at(row(i), cy + 20) }, { opacity: 1, transform: at(row(i), cy) }], { duration: 400, delay: i * 80 })))
+      for (let pass = 0; pass < 2; pass++) {
         const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5)
-        await Promise.all(winds.map((el, i) => play(el, [{ transform: el.style.transform }, { transform: at(cx + (order[i] - 1.5) * 40, cy - 20 * Math.sin(i + k)) }, { transform: at(cx + (order[i] - 1.5) * 40, cy) }], { duration: 420 })))
-          .then(() => winds.forEach((el, i) => { el.style.transform = at(cx + (order[i] - 1.5) * 40, cy) }))
+        await Promise.all(winds.map((el, i) => {
+          const from = row(pos[i]), to = row(order[i])
+          pos[i] = order[i]
+          el.style.transform = at(to, cy)
+          return play(el, [{ transform: at(from, cy) }, { transform: at((from + to) / 2, cy + (i % 2 ? -1 : 1) * th * 0.9) }, { transform: at(to, cy) }], { duration: 550, easing: 'ease-in-out' })
+        }))
         if (cancelled) return
       }
-      await Promise.all(winds.map((el) => play(el, [{ transform: `${el.style.transform} scaleX(1)` }, { transform: `${el.style.transform} scaleX(0)` }], { duration: 140 })))
-      winds.forEach((el, s) => { el.style.background = 'var(--tile-face)'; el.style.borderColor = 'rgb(0 0 0 / .25)'; el.textContent = MJ.WIND_ZH[g.players[s].seatWind]; if (g.players[s].seatWind !== 0) el.style.color = '#1c2420' })
-      await Promise.all(winds.map((el) => play(el, [{ transform: `${el.style.transform} scaleX(0)` }, { transform: `${el.style.transform} scaleX(1)` }], { duration: 160 })))
-      await sleep(250)
-      await Promise.all(winds.map((el, s) => play(el, [{ transform: el.style.transform }, { transform: at(seatPos[s][0], seatPos[s][1], 0, s === HUMAN ? 1.5 : 1.15) }], { duration: 520 })))
-      const w = g.players[HUMAN].seatWind
-      setCaption(`You drew ${MJ.WIND_ZH[w]} ${MJ.WIND_EN[w]}${w === 0 ? ': you deal first' : ''}`)
-      await sleep(650)
-      if (cancelled) return
-
-      // 2. Wash: tiles scatter and swirl across the table.
-      setStage(1); setCaption('')
-      const N = 36
-      const tiles = Array.from({ length: N }, () => {
-        const el = tileEl()
-        L.appendChild(el)
-        return el
+      await Promise.all(winds.map((el, i) => play(el, [{ transform: `${at(row(pos[i]), cy)} scaleX(1)` }, { transform: `${at(row(pos[i]), cy)} scaleX(0)` }], { duration: 220, easing: 'ease-in' })))
+      winds.forEach((el, s) => {
+        const w = g.players[s].seatWind
+        el.style.background = 'var(--tile-face)'
+        el.style.color = w === 0 ? 'var(--hk-red)' : 'var(--tile-ink)'
+        el.textContent = MJ.WIND_ZH[w]
       })
+      await Promise.all(winds.map((el, i) => play(el, [{ transform: `${at(row(pos[i]), cy)} scaleX(0)` }, { transform: `${at(row(pos[i]), cy)} scaleX(1)` }], { duration: 260, easing: 'ease-out' })))
+      await sleep(500)
+      await Promise.all(winds.map((el, s) => play(el, [{ transform: at(row(pos[s]), cy) }, { transform: at(seatPos[s][0], seatPos[s][1], 0, s === HUMAN ? 1.3 : 1) }], { duration: 850, delay: s * 120 })))
+      const w = g.players[HUMAN].seatWind
+      setCaption(`You drew ${MJ.WIND_ZH[w]} ${MJ.WIND_EN[w]}.${w === 0 ? ' East deals, so you go first.' : ' East deals and goes first.'}`)
+      await sleep(1300)
+      if (cancelled) return
+
+      // 2. Wash: tiles spread out and swirl, then stack into four walls.
+      setStage(1); setCaption('')
+      const N = perSide * 4
+      const tiles = Array.from({ length: N }, () => { const el = tileEl(k); el.style.opacity = '0'; L.appendChild(el); return el })
       await Promise.all(tiles.map((el, i) => {
-        const pts = [0, 1, 2, 3].map(() => [cx + rand(-W * 0.3, W * 0.3), cy + rand(-H * 0.26, H * 0.26), rand(-180, 180)])
+        const pts = [0, 1, 2, 3].map(() => [cx + rand(-r, r), cy + rand(-r, r), rand(-180, 180)])
         return play(el, [
-          { transform: at(cx, cy, 0, 0.4), opacity: 0 },
-          { transform: at(pts[0][0], pts[0][1], pts[0][2]), opacity: 1, offset: 0.2 },
-          { transform: at(pts[1][0], pts[1][1], pts[1][2]), offset: 0.5 },
-          { transform: at(pts[2][0], pts[2][1], pts[2][2]), offset: 0.8 },
+          { transform: at(cx, cy, 0, 0.6), opacity: 0 },
+          { transform: at(pts[0][0], pts[0][1], pts[0][2]), opacity: 1, offset: 0.15 },
+          { transform: at(pts[1][0], pts[1][1], pts[1][2]), offset: 0.45 },
+          { transform: at(pts[2][0], pts[2][1], pts[2][2]), offset: 0.75 },
           { transform: at(pts[3][0], pts[3][1], pts[3][2]), opacity: 1 },
-        ], { duration: 1050, delay: i * 6, easing: 'ease-in-out' })
+        ], { duration: 1600, delay: i * 10, easing: 'ease-in-out' })
       }))
       if (cancelled) return
-
-      // Build the four walls around the middle.
-      const side = N / 4, gap = 26
       const wallPos = (i: number) => {
-        const s = Math.floor(i / side), k = i % side - (side - 1) / 2
-        const r = Math.min(W, H) * 0.24
-        return s === 0 ? [cx + k * gap, cy + r, 0] : s === 1 ? [cx + r, cy - k * gap, 90] : s === 2 ? [cx - k * gap, cy - r, 0] : [cx - r, cy + k * gap, 90]
+        const s = Math.floor(i / perSide), j = (i % perSide) - (perSide - 1) / 2
+        return s === 0 ? [cx + j * gap, cy + r, 0] : s === 1 ? [cx + r, cy - j * gap, 90] : s === 2 ? [cx - j * gap, cy - r, 0] : [cx - r, cy + j * gap, 90]
       }
-      await Promise.all(tiles.map((el, i) => {
-        const [x, y, r] = wallPos(i)
-        return play(el, [{}, { transform: at(x, y, r, 0.85) }], { duration: 420, delay: i * 4 })
-      }))
+      await Promise.all(tiles.map((el, i) => { const [x, y, rot] = wallPos(i); return play(el, [{}, { transform: at(x, y, rot, 0.9), opacity: 1 }], { duration: 650, delay: i * 14 }) }))
+      setCaption('Four walls, one on each side of the table.')
+      await sleep(900)
       if (cancelled) return
 
-      // 3. Roll three dice.
-      setStage(2)
+      // 3. Roll three dice inside the walls.
+      setStage(2); setCaption('')
+      const ds = Math.min(40 * k, (2 * r - th) / 3.8)
       const dice = [0, 1, 2].map((i) => {
         const d = document.createElement('div')
         Object.assign(d.style, {
-          position: 'absolute', left: `${cx + (i - 1) * 52 - 21}px`, top: `${cy - 21}px`, width: '42px', height: '42px', borderRadius: '9px',
-          background: '#fbf6ea', boxShadow: '0 3px 0 rgb(0 0 0 / .3)', display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', padding: '6px',
+          position: 'absolute', left: `${cx + (i - 1) * ds * 1.25 - ds / 2}px`, top: `${cy - ds / 2}px`, width: `${ds}px`, height: `${ds}px`,
+          borderRadius: `${ds * 0.2}px`, background: 'var(--tile-face)', border: '1.5px solid var(--tile-edge)', boxShadow: '0 2px 0 var(--tile-edge)',
+          display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', padding: `${ds * 0.14}px`,
         })
-        diceFace(d, 1 + ((i * 2) % 6))
+        diceFace(d, 1 + ((i * 2) % 6), ds / 40)
         L.appendChild(d)
         return d
       })
-      const spin = setInterval(() => dice.forEach((d) => diceFace(d, 1 + Math.floor(Math.random() * 6))), 70)
+      const spin = setInterval(() => dice.forEach((d) => diceFace(d, 1 + Math.floor(Math.random() * 6), ds / 40)), 90)
       await Promise.all(dice.map((d, i) => play(d, [
-        { transform: `translate(${rand(-80, 80)}px, ${rand(-60, 60)}px) rotate(0deg)` },
-        { transform: `translate(${rand(-30, 30)}px, ${rand(-30, 30)}px) rotate(${rand(300, 720)}deg)`, offset: 0.6 },
-        { transform: 'translate(0, 0) rotate(0deg)' },
-      ], { duration: 950 + i * 100, easing: 'cubic-bezier(.15,.8,.25,1)' })))
+        { transform: `translate(${rand(-r * 0.5, r * 0.5)}px, ${rand(-r * 0.4, r * 0.4)}px) rotate(0deg)`, opacity: 0 },
+        { opacity: 1, offset: 0.1 },
+        { transform: `translate(${rand(-r * 0.2, r * 0.2)}px, ${rand(-r * 0.2, r * 0.2)}px) rotate(${rand(300, 640)}deg)`, offset: 0.6 },
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+      ], { duration: 1600 + i * 150, easing: 'cubic-bezier(.15,.8,.25,1)' })))
       clearInterval(spin)
-      dice.forEach((d, i) => diceFace(d, c.dice[i]))
-      setCaption(`Total ${c.dice[0] + c.dice[1] + c.dice[2]}: the wall breaks there`)
-      await sleep(650)
+      dice.forEach((d, i) => diceFace(d, c.dice[i], ds / 40))
+      setCaption(`Total ${c.dice[0] + c.dice[1] + c.dice[2]}. Count that many stacks along the wall to break it.`)
+      await sleep(1400)
       if (cancelled) return
 
-      // 4. Deal: tiles fly to the four hands, starting with East.
+      // 4. Deal: tiles go out to the four hands, starting with East.
       setStage(3); setCaption('')
-      dice.forEach((d) => play(d, [{ opacity: 1 }, { opacity: 0 }], { duration: 250 }))
-      const order = [0, 1, 2, 3].map((k) => (g.dealer + k) % 4)
+      dice.forEach((d) => play(d, [{ opacity: 1 }, { opacity: 0 }], { duration: 350 }))
+      const order = [0, 1, 2, 3].map((n) => (g.dealer + n) % 4)
       await Promise.all(tiles.map((el, i) => {
         const s = order[i % 4]
         const [x, y] = seatPos[s]
-        const spread = (Math.floor(i / 4) - 4) * 10
-        const tx = s === 0 || s === 2 ? x + spread : x
-        const ty = s === 1 || s === 3 ? y + spread : y
-        return play(el, [{}, { transform: at(tx, ty, s === 1 || s === 3 ? 90 : 0, 0.7), opacity: 1 }, { transform: at(tx, ty, s === 1 || s === 3 ? 90 : 0, 0.7), opacity: 0 }], { duration: 600, delay: Math.floor(i / 4) * 60 + (i % 4) * 18 })
+        const spread = (Math.floor(i / 4) - 4) * tw * 0.35
+        const side = s === 1 || s === 3
+        const tx = side ? x - (s === 1 ? 1 : -1) * th * 1.1 : x + spread
+        const ty = side ? y + spread : y - (s === 0 ? 1 : -1) * th * 1.1
+        return play(el, [{}, { transform: at(tx, ty, side ? 90 : 0, 0.8), opacity: 1 }], { duration: 650, delay: Math.floor(i / 4) * 110 + (i % 4) * 25 })
       }))
+      setCaption('Ready. Have fun!')
+      await sleep(800)
       if (cancelled) return
       setLeaving(true)
-      await sleep(320)
+      await sleep(400)
     }
 
     run().then(() => { if (!cancelled) c.finishIntro() })
@@ -179,34 +195,28 @@ export function IntroOverlay({ c }: { c: GameController }) {
   const s = STAGES[stage]
   return (
     <div
-      ref={root}
       role="dialog"
       aria-label="Setting up the table"
-      className={`lattice absolute inset-0 z-20 overflow-hidden rounded-md transition-opacity duration-300 ${leaving ? 'opacity-0' : 'opacity-100'}`}
+      className={`lattice absolute inset-0 z-20 flex flex-col gap-2 rounded-md p-2 transition-opacity duration-400 max-lg:fixed max-lg:z-50 max-lg:rounded-none sm:gap-3 sm:p-3 ${leaving ? 'opacity-0' : 'opacity-100'}`}
     >
-      <div ref={layer} className="absolute inset-0" aria-hidden />
-      <div className="pointer-events-none absolute inset-x-0 top-[10%] flex flex-col items-center gap-2 text-[#fbf6ea]">
-        <div className="flex items-center gap-3">
-          <span className="seal size-12 font-serif text-lg font-black">{s.zh.slice(0, 1)}</span>
-          <span className="font-serif text-3xl font-black">{s.zh}</span>
-          <span className="font-display text-lg font-extrabold uppercase">{s.en}</span>
+      {/* Stage card: same signboard style as the seat cards */}
+      <div className="sign flex shrink-0 items-start gap-3 bg-card p-3 sm:p-4">
+        <span className="seal size-11 shrink-0 font-serif text-xl font-black sm:size-12">{s.zh.slice(0, 1)}</span>
+        <div className="min-w-0 flex-1">
+          <h2 className="flex flex-wrap items-baseline gap-x-2 text-sm uppercase text-hk-green sm:text-base">
+            <span className="font-serif text-xl font-black normal-case sm:text-2xl">{s.zh}</span>{s.en}
+            <span className="font-sans text-xs font-semibold normal-case text-muted-foreground">Step {stage + 1} of 4</span>
+          </h2>
+          <p className="mt-1 min-h-10 text-sm" aria-live="polite">{caption || s.note}</p>
         </div>
-        <div className="flex gap-1.5" aria-hidden>
-          {STAGES.map((_, i) => <span key={i} className={`h-1.5 w-6 rounded-full ${i <= stage ? 'bg-[#fbf6ea]' : 'bg-[#fbf6ea]/30'}`} />)}
-        </div>
+        <Button variant="outline" size="sm" className="shrink-0" onClick={() => c.finishIntro()}>
+          Skip <span className="font-zh">跳過</span>
+        </Button>
       </div>
-      {caption && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-[11%] text-center text-lg font-bold text-[#fbf6ea]" aria-live="polite">
-          {caption}
-        </p>
-      )}
-      <button
-        type="button"
-        onClick={() => c.finishIntro()}
-        className="absolute right-3 bottom-3 rounded-full border-2 border-[#fbf6ea] px-4 py-1.5 text-sm font-bold text-[#fbf6ea] hover:bg-[#fbf6ea] hover:text-hk-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red"
-      >
-        Skip <span className="font-zh">跳過</span>
-      </button>
+      {/* Play area: cream panel like the discard pond */}
+      <div ref={stageArea} className="sign relative min-h-0 flex-1 overflow-hidden bg-pond">
+        <div ref={layer} className="absolute inset-0" aria-hidden />
+      </div>
     </div>
   )
 }

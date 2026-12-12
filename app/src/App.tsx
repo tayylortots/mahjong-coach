@@ -60,7 +60,7 @@ export default function App() {
               <Sheet>
                 <SheetTrigger asChild>
                   <button type="button" aria-label="Ask the coach"
-                    className="seal fixed right-4 bottom-4 z-40 size-16 flex-col gap-0.5 shadow-[0_4px_14px_rgb(0_0_0/0.25)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red xl:hidden sm:right-6 sm:bottom-6">
+                    className={`seal fixed right-4 bottom-4 z-40 size-16 ${active.c.intro ? 'hidden' : ''} flex-col gap-0.5 shadow-[0_4px_14px_rgb(0_0_0/0.25)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red xl:hidden sm:right-6 sm:bottom-6`}>
                     <MessageCircle className="size-5" />
                     <span className="font-zh text-[11px] font-bold leading-none">教練</span>
                   </button>

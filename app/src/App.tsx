@@ -40,8 +40,8 @@ export default function App() {
   const presets = [...Object.values(MJ.RULE_PRESETS), { id: 'custom', name: 'Custom', blurb: 'Pick your own minimum, cap and flowers.' }]
 
   return (
-    <div className="min-h-screen">
-      <header className="rule-double mx-2 mb-2 flex flex-wrap items-center justify-between gap-4 px-2 pb-3 pt-4 sm:mx-4">
+    <div className="min-h-screen lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
+      <header className="rule-double mx-2 mb-2 flex shrink-0 flex-wrap items-center justify-between gap-4 px-2 pb-3 pt-4 sm:mx-4 lg:pb-2 lg:pt-3">
         <div className="flex items-center gap-3 sm:gap-4">
           <Sheet open={navOpen} onOpenChange={setNavOpen}>
             <SheetTrigger asChild>
@@ -57,7 +57,7 @@ export default function App() {
             <span className="font-display text-base font-extrabold uppercase leading-none sm:text-xl">Mahjong Coach</span>
             <span className="mt-1 font-zh text-sm font-bold leading-none sm:text-base">港式 / 新手 / 教學</span>
           </div>
-          <div className="hidden border-l-2 border-hk-green pl-3 text-hk-green sm:block">
+          <div className="hidden border-l-2 border-hk-green pl-3 text-hk-green xl:block">
             <span className="block font-display text-3xl font-black leading-none">HK</span>
             <span className="block text-[9px] font-bold uppercase leading-tight">Hong Kong rules</span>
           </div>
@@ -98,15 +98,15 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-[1700px] gap-4 p-2 sm:p-4 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_360px]">
-        <Sidebar s={s} onNewGame={newGame} className="sticky top-4 self-start max-lg:hidden" />
-        {active?.kind === 'chat' && <div className="min-w-0 xl:col-span-2"><ChatView c={active.c} /></div>}
+      <main className="mx-auto grid w-full max-w-[1700px] gap-4 p-2 sm:p-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[230px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:pt-2 xl:grid-cols-[230px_minmax(0,1fr)_340px]">
+        <Sidebar s={s} onNewGame={newGame} className="max-lg:hidden lg:h-full lg:overflow-y-auto lg:pr-1" />
+        {active?.kind === 'chat' && <div className="min-w-0 lg:h-full lg:min-h-0 xl:col-span-2"><ChatView c={active.c} /></div>}
         {active?.kind === 'game' && (
           <>
-            <div className="min-w-0">
+            <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
               <Board c={active.c} />
               {/* Below the three-column width, the coach chat opens in a bottom sheet */}
-              <div className="mt-3 flex items-center justify-between gap-2 xl:hidden">
+              <div className="mt-3 flex shrink-0 items-center justify-between gap-2 xl:hidden">
                 <Sheet>
                   <SheetTrigger asChild>
                     <Button variant="outline" size="lg"><MessageCircle /> Ask the coach <span className="font-zh">教練</span></Button>

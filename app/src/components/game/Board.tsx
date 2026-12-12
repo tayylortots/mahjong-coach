@@ -21,7 +21,7 @@ function SeatCard({ g, seat, className }: { g: GameState; seat: number; classNam
       <div className={cn('mt-1.5 flex flex-wrap gap-px', !reveal && 'max-sm:hidden')}>
         {reveal
           ? MJ.sortTiles(p.hand).map((t, i) => <Tile key={i} tile={t} />)
-          : p.hand.map((_, i) => <Tile key={i} back />)}
+          : p.hand.map((_, i) => <Tile key={i} back size="xs" />)}
       </div>
       <Melds p={p} reveal={reveal} />
     </div>
@@ -34,7 +34,7 @@ function Pond({ g }: { g: GameState }) {
   const last = g.lastDiscard
   return (
     <div
-      className="sign grid gap-2 bg-pond p-3 sm:min-h-72 sm:p-4"
+      className="sign grid gap-2 bg-pond p-3 sm:min-h-72 sm:p-4 lg:h-full lg:min-h-0 lg:overflow-y-auto"
       style={{ gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)', gridTemplateAreas: '"t t t" "l c r" "b b b"' }}
       aria-label="Discards"
     >
@@ -52,8 +52,8 @@ function Pond({ g }: { g: GameState }) {
           ))}
         </div>
       ))}
-      <div className="flex min-w-16 flex-col items-center justify-center gap-1 p-1 text-center text-[11px] text-hk-green [grid-area:c] sm:min-w-28">
-        <span className="seal size-14 font-serif text-3xl font-black sm:size-20 sm:text-5xl" aria-label={`${MJ.WIND_EN[g.roundWind]} round`}>{MJ.WIND_ZH[g.roundWind]}</span>
+      <div className="flex min-w-16 flex-col items-center justify-center gap-1 p-1 text-center text-[11px] text-hk-green [grid-area:c] sm:min-w-28 lg:min-w-20">
+        <span className="seal size-14 font-serif text-3xl font-black sm:size-20 sm:text-5xl lg:size-[clamp(48px,8vh,80px)] lg:text-[clamp(26px,4.6vh,48px)]" aria-label={`${MJ.WIND_EN[g.roundWind]} round`}>{MJ.WIND_ZH[g.roundWind]}</span>
         <span className="font-bold uppercase">{MJ.WIND_EN[g.roundWind]} round</span>
         <span><b>{g.wall.length}</b> in wall</span>
       </div>
@@ -67,11 +67,11 @@ export function Board({ c }: { c: GameController }) {
   return (
     <section
       aria-label="Mahjong table"
-      className="lattice grid gap-3 rounded-md p-3 sm:gap-5 sm:p-5 [grid-template-areas:'left_top_right'_'pond_pond_pond'_'me_me_me'] grid-cols-3 lg:[grid-template-areas:'._top_.'_'left_pond_right'_'me_me_me'] lg:grid-cols-[minmax(150px,200px)_minmax(0,1fr)_minmax(150px,200px)]"
+      className="lattice grid gap-3 rounded-md p-3 sm:gap-5 sm:p-5 lg:min-h-0 lg:flex-1 lg:grid-rows-[auto_minmax(150px,1fr)_auto] lg:gap-3 lg:p-3 2xl:gap-4 2xl:p-4 [grid-template-areas:'left_top_right'_'pond_pond_pond'_'me_me_me'] grid-cols-3 lg:[grid-template-areas:'top_top_top'_'left_pond_right'_'me_me_me'] lg:grid-cols-[minmax(124px,170px)_minmax(0,1fr)_minmax(124px,170px)]"
     >
-      <SeatCard g={g} seat={2} className="[grid-area:top]" />
+      <SeatCard g={g} seat={2} className="[grid-area:top] lg:flex lg:flex-wrap lg:items-center lg:gap-x-4 lg:py-2 [&>div]:lg:mt-0" />
       <SeatCard g={g} seat={3} className="[grid-area:left]" />
-      <div className="[grid-area:pond]"><Pond g={g} /></div>
+      <div className="min-h-0 [grid-area:pond]"><Pond g={g} /></div>
       <SeatCard g={g} seat={1} className="[grid-area:right]" />
       <div className="[grid-area:me]"><HandArea c={c} /></div>
     </section>

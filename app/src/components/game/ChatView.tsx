@@ -10,7 +10,7 @@ export function ChatView({ c }: { c: ChatSession }) {
   }
   const empty = !c.messages.length
   return (
-    <section aria-label="Ask the coach" className="sign mx-auto flex h-[calc(100vh-8rem)] min-h-[460px] w-full max-w-3xl flex-col bg-card">
+    <section aria-label="Ask the coach" className="sign mx-auto flex h-[calc(100dvh-8rem)] min-h-[460px] w-full max-w-3xl flex-col bg-card lg:h-full lg:min-h-0">
       <div className="m-1 flex items-baseline gap-2 bg-hk-green px-4 py-3 text-[#fbf6ea]">
         <h2 className="flex items-baseline gap-2 text-lg uppercase"><span className="font-serif text-2xl font-black normal-case">問答</span>Ask the coach</h2>
       </div>

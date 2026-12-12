@@ -89,7 +89,7 @@ export function ScoringGuide() {
 // Desktop: a side panel next to the table, like a chat beside an artifact.
 export function CoachPanel({ c }: { c: GameController }) {
   return (
-    <aside aria-label="Coach" className="sign sticky top-4 flex h-[calc(100vh-8rem)] min-h-[460px] flex-col bg-card max-xl:hidden">
+    <aside aria-label="Coach" className="sign flex h-full min-h-0 flex-col bg-card max-xl:hidden">
       <div className="m-1 flex items-center justify-between bg-hk-green px-3 py-2.5 text-[#fbf6ea] [&_label]:text-[#fbf6ea] [&_[role=switch]]:border-[#fbf6ea] [&_[role=switch][data-state=checked]]:bg-hk-red [&_[role=switch][data-state=unchecked]]:bg-hk-green-deep">
         <h2 className="flex items-baseline gap-2 text-lg uppercase"><span className="font-serif text-2xl font-black normal-case">教練</span>Coach</h2>
         <HintSwitch c={c} />

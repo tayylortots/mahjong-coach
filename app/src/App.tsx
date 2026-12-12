@@ -9,7 +9,7 @@ import { Sidebar } from '@/components/game/Sidebar'
 import { ChatView } from '@/components/game/ChatView'
 import { ChatInput } from '@/components/game/ChatInput'
 import { Board } from '@/components/game/Board'
-import { CoachLog, CoachPanel, HintSwitch, ScoringGuide } from '@/components/game/CoachPanel'
+import { CoachLog, CoachPanel, HintSwitch, ScoringButton } from '@/components/game/CoachPanel'
 import { ResultDialog } from '@/components/game/ResultDialog'
 
 export default function App() {
@@ -71,8 +71,7 @@ export default function App() {
                     <HintSwitch c={active.c} />
                   </SheetHeader>
                   <CoachLog c={active.c} className="flex-1" />
-                  <ScoringGuide />
-                  <ChatInput conv={active.c} onAsk={(q) => void askCoach(active.c, q, active.c)} placeholder="Ask about your hand, a rule, a move…" />
+                  <ChatInput conv={active.c} onAsk={(q) => void askCoach(active.c, q, active.c)} placeholder="Ask about your hand, a rule, a move…" leading={<ScoringButton />} />
                 </SheetContent>
               </Sheet>
             </div>

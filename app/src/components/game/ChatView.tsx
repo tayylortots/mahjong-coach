@@ -1,5 +1,5 @@
 import { askCoach, STARTERS, type ChatSession } from '@/lib/coach'
-import { CoachLog } from './CoachPanel'
+import { CoachLog, ScoringButton } from './CoachPanel'
 import { ChatInput } from './ChatInput'
 
 /** A standalone Q&A chat with the coach, shown in the center column. */
@@ -30,7 +30,7 @@ export function ChatView({ c }: { c: ChatSession }) {
           </div>
         )}
       </CoachLog>
-      <ChatInput conv={c} onAsk={ask} placeholder="Ask a question about mahjong…" />
+      <ChatInput conv={c} onAsk={ask} placeholder="Ask a question about mahjong…" leading={<ScoringButton />} />
     </section>
   )
 }

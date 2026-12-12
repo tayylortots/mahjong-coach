@@ -3,8 +3,8 @@ import { ArrowUp, Square } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Conversation } from '@/lib/conversation'
 
-export function ChatInput({ conv, onAsk, placeholder = 'Ask the coach anything…', className }: {
-  conv: Conversation; onAsk: (q: string) => void; placeholder?: string; className?: string
+export function ChatInput({ conv, onAsk, placeholder = 'Ask the coach anything…', leading, className }: {
+  conv: Conversation; onAsk: (q: string) => void; placeholder?: string; leading?: React.ReactNode; className?: string
 }) {
   const [text, setText] = useState('')
   const send = () => {
@@ -18,6 +18,7 @@ export function ChatInput({ conv, onAsk, placeholder = 'Ask the coach anything�
       className={cn('flex items-end gap-2 border-t-2 border-hk-green bg-card p-2', className)}
       onSubmit={(e) => { e.preventDefault(); send() }}
     >
+      {leading}
       <label className="sr-only" htmlFor={`ask-${conv.version}`}>Ask the coach</label>
       <textarea
         rows={1}

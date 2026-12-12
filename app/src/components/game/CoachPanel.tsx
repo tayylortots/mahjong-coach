@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { ChevronDown } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { MJ } from '@/lib/mj'
 import type { GameController } from '@/lib/game'
@@ -58,31 +57,40 @@ export function HintSwitch({ c }: { c: GameController }) {
   )
 }
 
-export function ScoringGuide() {
+/** The faan table, opened from the 番 button beside the chat box. */
+export function ScoringTable() {
   const F = MJ.DEFAULT_FAAN, H = MJ.HAND
   const rows: [[string, string], number | string][] = Object.keys(F)
     .map((k) => [H[k], F[k]] as [[string, string], number])
     .sort((a, b) => a[1] - b[1])
   rows.push([H.allHonors, 'Limit'], [H.thirteenOrphans, 'Limit'])
   return (
-    <Collapsible className="border-t-2 border-hk-green px-4 py-2 text-sm">
-      <CollapsibleTrigger className="group flex min-h-9 w-full items-center justify-between font-bold text-hk-green">
-        <span>Scoring guide <span className="font-zh">番數</span></span>
-        <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" />
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <table className="mb-2 w-full">
-          <tbody>
-            {rows.map(([n, f]) => (
-              <tr key={n[0]} className="border-b last:border-0">
-                <td className="py-1"><span className="font-zh">{n[0]}</span> {n[1]}</td>
-                <td className="py-1 text-right tabular-nums">{f}{typeof f === 'number' ? ' faan' : ''}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </CollapsibleContent>
-    </Collapsible>
+    <table className="w-full text-sm">
+      <tbody>
+        {rows.map(([n, f]) => (
+          <tr key={n[0]} className="border-b border-border/60 last:border-0">
+            <td className="py-1.5"><span className="font-zh font-bold">{n[0]}</span> {n[1]}</td>
+            <td className="py-1.5 text-right tabular-nums">{f}{typeof f === 'number' ? ' faan' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+export function ScoringButton() {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" aria-label="Scoring guide" title="Scoring guide 番數"
+          className="seal seal-green size-10 shrink-0 font-zh text-base font-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">番</button>
+      </PopoverTrigger>
+      <PopoverContent side="top" align="start" sideOffset={10} className="sign w-80 bg-card p-3">
+        <h3 className="mb-1 flex items-baseline gap-2 text-base text-hk-green"><span className="font-serif text-lg font-black">番數</span>Scoring guide</h3>
+        <p className="mb-2 text-xs text-muted-foreground">Faan this app awards. House rules vary between real tables.</p>
+        <div className="max-h-[50vh] overflow-y-auto pr-1"><ScoringTable /></div>
+      </PopoverContent>
+    </Popover>
   )
 }
 
@@ -95,8 +103,7 @@ export function CoachPanel({ c }: { c: GameController }) {
         <HintSwitch c={c} />
       </div>
       <CoachLog c={c} className="flex-1" />
-      <ScoringGuide />
-      <ChatInput conv={c} onAsk={(q) => void askCoach(c, q, c)} placeholder="Ask about your hand, a rule, a move…" />
+      <ChatInput conv={c} onAsk={(q) => void askCoach(c, q, c)} placeholder="Ask about your hand, a rule, a move…" leading={<ScoringButton />} />
     </aside>
   )
 }

@@ -24,7 +24,6 @@ export function NewGameMenu({ lastId, onStart }: { lastId: string; onStart: (rul
       <PopoverTrigger asChild>
         <Button size="lg" className="w-full bg-hk-red hover:bg-hk-red/90 [--primary:var(--hk-red)]">
           <Plus /> New game <span className="font-zh">開局</span>
-          <ChevronDown className={cn('ml-auto size-4 transition-transform', open && 'rotate-180')} />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" sideOffset={8} className="sign w-72 bg-card p-2">

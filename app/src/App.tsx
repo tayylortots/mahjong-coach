@@ -57,10 +57,11 @@ export default function App() {
               c.say(`Rules set to **${p ? p.name : 'Custom'}**${p?.blurb ? `: ${p.blurb}` : ''} This applies from your next game.`, 'event')
             }}
             aria-label="Table rules"
-            className="rounded-full border-2 border-hk-green bg-card p-0.5 shadow-none"
+            spacing={0.5}
+            className="rounded-full border-2 border-hk-green bg-card p-1 shadow-none"
           >
             {presets.map((p) => (
-              <ToggleGroupItem key={p.id} value={p.id} title={p.blurb} className="h-9 rounded-full border-0 px-3 font-bold text-hk-green first:rounded-l-full last:rounded-r-full hover:bg-transparent hover:text-hk-red data-[state=on]:bg-hk-green data-[state=on]:text-primary-foreground">{p.name}</ToggleGroupItem>
+              <ToggleGroupItem key={p.id} value={p.id} title={p.blurb} className="h-8 rounded-full border-0 px-3.5 font-bold text-hk-green shadow-none hover:bg-hk-green/10 hover:text-hk-green focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red data-[state=on]:bg-hk-green data-[state=on]:text-primary-foreground">{p.name}</ToggleGroupItem>
             ))}
           </ToggleGroup>
           {preset === 'custom' && (

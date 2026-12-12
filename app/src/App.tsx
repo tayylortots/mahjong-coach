@@ -33,10 +33,10 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink bg-card px-4 py-3">
         <div>
-          <h1 className="text-xl font-semibold leading-tight">Mahjong coach</h1>
-          <p className="text-xs text-muted-foreground">Prototype · Hong Kong rules</p>
+          <h1 className="text-2xl font-black uppercase leading-none sm:text-3xl">Mahjong coach <span className="font-zh">麻雀</span></h1>
+          <p className="mt-1 font-mono text-[11px] text-muted-foreground">Prototype · Hong Kong rules</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ToggleGroup
@@ -50,9 +50,10 @@ export default function App() {
               c.say(`Rules set to **${p ? p.name : 'Custom'}**${p?.blurb ? `: ${p.blurb}` : ''} This applies from your next game.`, 'event')
             }}
             aria-label="Table rules"
+            className="gap-0 border-2 border-ink bg-card shadow-hard-sm"
           >
             {presets.map((p) => (
-              <ToggleGroupItem key={p.id} value={p.id} title={p.blurb} className="h-10 px-3">{p.name}</ToggleGroupItem>
+              <ToggleGroupItem key={p.id} value={p.id} title={p.blurb} className="h-10 border-0 border-l-2 border-ink px-3 font-bold first:border-l-0 data-[state=on]:bg-ink data-[state=on]:text-background">{p.name}</ToggleGroupItem>
             ))}
           </ToggleGroup>
           {preset === 'custom' && (

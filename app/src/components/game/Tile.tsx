@@ -19,9 +19,9 @@ interface TileProps {
 }
 
 const sizes: Record<Size, string> = {
-  md: 'w-[var(--tile-w)] h-[var(--tile-h)] rounded-md shadow-[0_3px_0_var(--tile-edge)]',
-  sm: 'w-[var(--tile-w-sm)] h-[var(--tile-h-sm)] rounded-[4px] shadow-[0_2px_0_var(--tile-edge)]',
-  xs: 'w-[22px] h-[30px] rounded-[3px] shadow-[0_2px_0_var(--tile-edge)]',
+  md: 'w-[var(--tile-w)] h-[var(--tile-h)] border-2 shadow-[2px_4px_0_var(--tile-edge)]',
+  sm: 'w-[var(--tile-w-sm)] h-[var(--tile-h-sm)] border-[1.5px] shadow-[1px_2px_0_var(--tile-edge)]',
+  xs: 'w-[22px] h-[30px] border shadow-[1px_2px_0_var(--tile-edge)]',
 }
 const glyph: Record<Size, string> = { md: 'text-[22px]', sm: 'text-sm', xs: 'text-[11px]' }
 const sub: Record<Size, string> = { md: 'text-[13px]', sm: 'text-[9px]', xs: 'text-[8px]' }
@@ -37,10 +37,10 @@ function suitColor(k: TileKind) {
 
 export function Tile({ tile, size = 'sm', back, suggested, selected, last, onClick, className }: TileProps) {
   const base = cn(
-    'relative flex flex-none flex-col items-center justify-center border border-tile-edge font-zh leading-none select-none',
+    'relative flex flex-none flex-col items-center justify-center border-tile-edge font-zh leading-none select-none',
     'transition-transform duration-150',
     sizes[size],
-    back ? 'bg-tile-back border-tile-back' : 'bg-tile-face text-tile-ink',
+    back ? 'bg-tile-back' : 'bg-tile-face text-tile-ink',
     selected && '-translate-y-3',
     suggested && 'outline-3 outline-offset-1 outline-primary',
     last && 'outline-2 outline-dashed outline-offset-1 outline-last-discard',
@@ -63,9 +63,9 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
   const content = (
     <>
       {face}
-      {size === 'md' && <span className="mt-1 font-sans text-[9px] text-neutral-500">{n.short}</span>}
+      {size === 'md' && <span className="mt-1 font-mono text-[8px] text-neutral-500">{n.short}</span>}
       {suggested && (
-        <span className="absolute -top-[18px] left-1/2 -translate-x-1/2 font-sans text-[10px] font-semibold text-primary">Coach</span>
+        <span className="absolute -top-[20px] left-1/2 -translate-x-1/2 bg-primary px-1 font-mono text-[9px] font-bold uppercase text-primary-foreground">Coach</span>
       )}
     </>
   )

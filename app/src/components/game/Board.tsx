@@ -10,10 +10,10 @@ function SeatCard({ g, seat, className }: { g: GameState; seat: number; classNam
   const reveal = g.phase === 'end'
   const turn = g.phase !== 'end' && g.turn === seat
   return (
-    <div className={cn('rounded-lg border-2 bg-card p-2 sm:p-3', turn ? 'border-turn' : 'border-transparent', className)}>
-      <h2 className="flex flex-wrap items-baseline gap-x-2 font-sans text-xs font-semibold sm:text-sm">
+    <div className={cn('border-2 border-ink bg-card p-2 sm:p-3', turn ? 'shadow-[5px_5px_0_0_var(--turn)]' : 'shadow-hard-sm', className)}>
+      <h2 className="flex flex-wrap items-baseline gap-x-2 text-xs uppercase sm:text-sm">
         <span className="font-zh">{MJ.WIND_ZH[p.seatWind]}</span> {seatName(g, seat)}
-        <span className="text-xs font-normal text-muted-foreground">
+        <span className="font-mono text-[11px] font-medium normal-case text-muted-foreground">
           {p.hand.length} in hand{p.flowers.length ? ` · ${p.flowers.length} flower${p.flowers.length > 1 ? 's' : ''}` : ''}
         </span>
       </h2>
@@ -33,7 +33,7 @@ function Pond({ g }: { g: GameState }) {
   const last = g.lastDiscard
   return (
     <div
-      className="grid gap-2 rounded-lg bg-pond p-2 sm:min-h-72 sm:p-3"
+      className="grid gap-2 border-2 border-ink bg-pond p-2 sm:min-h-72 sm:p-3"
       style={{ gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)', gridTemplateAreas: '"t t t" "l c r" "b b b"' }}
       aria-label="Discards"
     >
@@ -41,7 +41,7 @@ function Pond({ g }: { g: GameState }) {
         <div
           key={p.seat}
           aria-label={`${seatName(g, p.seat)} discards`}
-          className={cn('flex flex-wrap gap-0.5 rounded-sm p-1', area[p.seat], (p.seat === 0 || p.seat === 2) && 'mx-auto w-full max-w-[300px]', last?.from === p.seat && 'bg-foreground/5')}
+          className={cn('flex flex-wrap gap-0.5 p-1', area[p.seat], (p.seat === 0 || p.seat === 2) && 'mx-auto w-full max-w-[300px]', last?.from === p.seat && 'bg-black/15')}
         >
           {p.discards.map((t, i) => (
             <span key={i} className="contents">
@@ -51,8 +51,8 @@ function Pond({ g }: { g: GameState }) {
           ))}
         </div>
       ))}
-      <div className="flex min-w-16 flex-col items-center justify-center gap-0.5 rounded-md bg-card p-2 text-center text-xs text-muted-foreground [grid-area:c] sm:min-w-24">
-        <span className="font-zh text-2xl font-bold leading-none text-foreground sm:text-3xl">{MJ.WIND_ZH[g.roundWind]}</span>
+      <div className="flex min-w-16 flex-col items-center justify-center gap-0.5 border-2 border-ink bg-card p-2 text-center font-mono text-[11px] text-muted-foreground shadow-hard-sm [grid-area:c] sm:min-w-24">
+        <span className="font-zh text-3xl font-bold leading-none text-foreground sm:text-4xl">{MJ.WIND_ZH[g.roundWind]}</span>
         <span>{MJ.WIND_EN[g.roundWind]} round</span>
         <span><b className="text-foreground">{g.wall.length}</b> in wall</span>
         <span className="max-sm:hidden">{g.rules.name} · min {g.rules.minFaan}</span>
@@ -67,7 +67,7 @@ export function Board({ c }: { c: GameController }) {
   return (
     <section
       aria-label="Mahjong table"
-      className="grid gap-2 rounded-xl bg-table p-2 sm:gap-3 sm:p-3 [grid-template-areas:'left_top_right'_'pond_pond_pond'_'me_me_me'] grid-cols-3 lg:[grid-template-areas:'._top_.'_'left_pond_right'_'me_me_me'] lg:grid-cols-[minmax(150px,200px)_minmax(0,1fr)_minmax(150px,200px)]"
+      className="grid gap-2 border-2 border-ink bg-table p-2 shadow-hard sm:gap-4 sm:p-4 [grid-template-areas:'left_top_right'_'pond_pond_pond'_'me_me_me'] grid-cols-3 lg:[grid-template-areas:'._top_.'_'left_pond_right'_'me_me_me'] lg:grid-cols-[minmax(150px,200px)_minmax(0,1fr)_minmax(150px,200px)]"
     >
       <SeatCard g={g} seat={2} className="[grid-area:top]" />
       <SeatCard g={g} seat={3} className="[grid-area:left]" />

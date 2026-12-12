@@ -8,12 +8,19 @@
  * Palette (Tay): salmon #da978a · light teal #58a2a9 · dark teal #315a5b · teal #2b7876 · raspberry #bd405b
  * Neutrals (cream surfaces, near-black teal text) and dark mode are derived from it.
  * Component code only uses the token names, so changing a value here restyles the app.
+ * Style: brutalist. Square corners, thick ink borders, hard offset shadows, heavy display type.
  *
  * 1. shadcn base tokens (surfaces, text, primary, borders, radius)
  * 2. Game tokens (table, pond, tiles, coach tones)
  */
 :root {
-  --radius: 0.625rem;
+  --radius: 0px;
+
+  /* Brutalist structure */
+  --ink: #142021;
+  --border-w: 2px;
+  --shadow-hard: 5px 5px 0 0 var(--ink);
+  --shadow-hard-sm: 3px 3px 0 0 var(--ink);
 
   /* Palette */
   --hk-salmon: #da978a;
@@ -38,15 +45,15 @@
   --accent: #efdcd4;
   --accent-foreground: #1d3233;
   --destructive: #a8324b;
-  --border: #e6d3cb;
-  --input: #e6d3cb;
+  --border: var(--ink);
+  --input: var(--ink);
   --ring: var(--hk-raspberry);
 
   /* 2. Game */
   --table: var(--hk-teal-dark);
   --pond: var(--hk-teal);
   --tile-face: #fdf8f2;
-  --tile-edge: #d8c6b8;
+  --tile-edge: var(--ink);
   --tile-ink: #1d2a2a;
   --tile-back: var(--hk-teal-light);
   --suit-characters: var(--hk-raspberry);
@@ -81,13 +88,14 @@
   --accent: #2a4646;
   --accent-foreground: #eef3f1;
   --destructive: #e07088;
-  --border: #2f4a4a;
-  --input: #36534f;
+  --ink: #eadfd5;
+  --border: var(--ink);
+  --input: var(--ink);
   --ring: #d65b75;
   --table: #1e3e3f;
   --pond: #24605e;
   --tile-face: #f3ede4;
-  --tile-edge: #a99a8d;
+  --tile-edge: #0b1414;
   --tile-back: #4a8f95;
   --coach-tip: #7cc4c0;
   --coach-good: #7cc4c0;
@@ -112,13 +120,14 @@
     --accent: #2a4646;
     --accent-foreground: #eef3f1;
     --destructive: #e07088;
-    --border: #2f4a4a;
-    --input: #36534f;
+    --ink: #eadfd5;
+    --border: var(--ink);
+    --input: var(--ink);
     --ring: #d65b75;
     --table: #1e3e3f;
     --pond: #24605e;
     --tile-face: #f3ede4;
-    --tile-edge: #a99a8d;
+    --tile-edge: #0b1414;
     --tile-back: #4a8f95;
     --coach-tip: #7cc4c0;
     --coach-good: #7cc4c0;
@@ -129,12 +138,16 @@
 
 @theme inline {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --font-zh: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
+  --color-ink: var(--ink);
+  --shadow-hard: var(--shadow-hard);
+  --shadow-hard-sm: var(--shadow-hard-sm);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -173,7 +186,7 @@
 @layer base {
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background text-foreground font-sans antialiased; }
-  h1, h2, h3 { @apply font-serif; }
+  h1, h2, h3 { @apply font-display font-extrabold; }
 }
 
 @media (max-width: 700px) {

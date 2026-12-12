@@ -21,13 +21,13 @@ export class Sessions {
 
   get active() { return this.list.find((s) => s.id === this.activeId) ?? null }
 
-  newGame(rules: Rules) {
+  newGame(rules: Rules, intro = true) {
     const c = new GameController()
     c.subscribe(this.emit)
     const s: Session = { id: this.nextId++, kind: 'game', n: ++this.games, c }
     this.list = [s, ...this.list]
     this.activeId = s.id
-    c.start(rules)
+    c.start(rules, { dealer: Math.floor(Math.random() * 4), intro })
     this.emit()
     return s
   }

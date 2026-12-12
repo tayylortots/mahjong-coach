@@ -4,6 +4,7 @@ import { seatName, type GameController } from '@/lib/game'
 import { Tile } from './Tile'
 import { HandArea } from './HandArea'
 import { Melds } from './Melds'
+import { IntroOverlay } from './IntroOverlay'
 
 function SeatCard({ g, seat, className }: { g: GameState; seat: number; className?: string }) {
   const p = g.players[seat]
@@ -67,13 +68,14 @@ export function Board({ c }: { c: GameController }) {
   return (
     <section
       aria-label="Mahjong table"
-      className="lattice grid gap-3 rounded-md p-3 sm:gap-5 sm:p-5 lg:min-h-0 lg:flex-1 lg:grid-rows-[auto_minmax(150px,1fr)_auto] lg:gap-3 lg:p-3 2xl:gap-4 2xl:p-4 [grid-template-areas:'left_top_right'_'pond_pond_pond'_'me_me_me'] grid-cols-3 lg:[grid-template-areas:'top_top_top'_'left_pond_right'_'me_me_me'] lg:grid-cols-[minmax(124px,170px)_minmax(0,1fr)_minmax(124px,170px)]"
+      className="lattice relative grid gap-3 rounded-md p-3 sm:gap-5 sm:p-5 lg:min-h-0 lg:flex-1 lg:grid-rows-[auto_minmax(150px,1fr)_auto] lg:gap-3 lg:p-3 2xl:gap-4 2xl:p-4 [grid-template-areas:'left_top_right'_'pond_pond_pond'_'me_me_me'] grid-cols-3 lg:[grid-template-areas:'top_top_top'_'left_pond_right'_'me_me_me'] lg:grid-cols-[minmax(124px,170px)_minmax(0,1fr)_minmax(124px,170px)]"
     >
       <SeatCard g={g} seat={2} className="[grid-area:top] lg:flex lg:flex-wrap lg:items-center lg:gap-x-4 lg:py-2 [&>div]:lg:mt-0" />
       <SeatCard g={g} seat={3} className="[grid-area:left]" />
       <div className="min-h-0 [grid-area:pond]"><Pond g={g} /></div>
       <SeatCard g={g} seat={1} className="[grid-area:right]" />
       <div className="[grid-area:me]"><HandArea c={c} /></div>
+      {c.intro && <IntroOverlay c={c} />}
     </section>
   )
 }

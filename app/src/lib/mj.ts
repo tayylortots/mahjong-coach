@@ -9,7 +9,7 @@ export interface Rules { id: string; name: string; minFaan: number; maxFaan: num
 export interface Result { type: 'win' | 'draw'; seat: number; selfDrawn: boolean; tile: Tile; from: number | null; score: Score }
 export interface LogEvent { type: string; seat: number; tile: Tile; from?: number }
 export interface GameState {
-  rules: Rules; roundWind: number; wall: Tile[]; players: Player[]; turn: number
+  rules: Rules; roundWind: number; dealer: number; wall: Tile[]; players: Player[]; turn: number
   phase: 'deal' | 'discard' | 'claim' | 'end'
   lastDiscard: { tile: Tile; from: number } | null; lastDrawn: Tile | null; result: Result | null; log: LogEvent[]
 }
@@ -26,7 +26,7 @@ export interface MJApi {
   makeRules(preset: string, overrides?: Partial<Rules>): Rules
   isSuited(k: Tile): boolean; isHonor(k: Tile): boolean; isFlower(k: Tile): boolean
   tileName(k: Tile): TileName; sortTiles(t: Tile[]): Tile[]
-  newGame(o: { rules: Rules; seed: number }): GameState
+  newGame(o: { rules: Rules; seed: number; dealer?: number }): GameState
   selfOptions(g: GameState, seat: number): SelfOptions
   claimOptions(g: GameState, seat: number): ClaimOptions
   hasAnyClaim(o: ClaimOptions): boolean

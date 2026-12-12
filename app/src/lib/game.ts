@@ -28,7 +28,11 @@ export class GameController extends Conversation {
   suggestion: Tile | null = null
   hints = true
   showResult = false
+  /** True while the opening animation plays; the game waits for finishIntro(). */
+  intro = false
+  dice: [number, number, number] = [1, 1, 1]
   private gameId = 0
+  private introDone: (() => void) | null = null
 
   setHints(on: boolean) { this.hints = on; this.emit() }
   setShowResult(on: boolean) { this.showResult = on; this.emit() }
@@ -53,13 +57,21 @@ export class GameController extends Conversation {
     p.resolve(a)
   }
 
-  start(rules: Rules) {
+  start(rules: Rules, opts: { dealer?: number; intro?: boolean } = {}) {
     const id = ++this.gameId
     this.pending = null; this.selected = null; this.suggestion = null; this.showResult = false
     this.clearMessages()
-    const g = MJ.newGame({ rules, seed: (Math.random() * 2 ** 31) | 0 })
+    const dealer = opts.dealer ?? 0
+    const g = MJ.newGame({ rules, seed: (Math.random() * 2 ** 31) | 0, dealer })
     this.game = g
-    this.say('Welcome! You sit at the 東 East seat, so you go first. Your goal: build **4 sets + 1 pair**. A set is a pong (three of a kind, like 五五五) or a chow (a run in one suit, like 三四五).')
+    const roll = () => 1 + Math.floor(Math.random() * 6)
+    this.dice = [roll(), roll(), roll()]
+    this.intro = !!opts.intro
+    const myWind = g.players[HUMAN].seatWind
+    const seatLine = myWind === 0
+      ? 'You drew the 東 East seat, so you deal and go first.'
+      : `You drew the ${MJ.WIND_ZH[myWind]} ${MJ.WIND_EN[myWind]} seat. 東 East (${seatName(g, dealer)}) deals and goes first; play moves to the right, so your turn comes after ${seatName(g, (HUMAN + 3) % 4)}.`
+    this.say(`Welcome! ${seatLine} Your goal: build **4 sets + 1 pair**. A set is a pong (three of a kind, like 五五五) or a chow (a run in one suit, like 三四五).`)
     this.say('Each turn you draw one tile and discard one. I count how many tiles you are **away from ready**. Ready (聽牌) means one more tile wins. My pick gets a highlight in your hand.')
     if (rules.minFaan > 0) this.say(`This table needs at least ${rules.minFaan} faan to win. Open the scoring guide to see what earns faan.`, 'warn')
     const fl = g.players[HUMAN].flowers
@@ -131,8 +143,18 @@ export class GameController extends Conversation {
     }
   }
 
+  finishIntro() {
+    if (!this.intro) return
+    this.intro = false
+    this.introDone?.()
+    this.introDone = null
+    this.emit()
+  }
+
   private async loop(id: number) {
     const g = this.game!
+    if (this.intro) await new Promise<void>((r) => { this.introDone = r })
+    if (id !== this.gameId) return
     while (g.phase !== 'end' && id === this.gameId) {
       if (g.phase === 'discard') {
         if (g.turn === HUMAN) await this.humanTurn(id)

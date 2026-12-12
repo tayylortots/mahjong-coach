@@ -7,7 +7,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
-import { cn } from '@/lib/utils'
 import { MJ, type Rules } from '@/lib/mj'
 
 /** "New game" opens a menu of table rules; picking one starts the game. */

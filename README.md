@@ -36,8 +36,9 @@ The live app is the **original** look (warm neutrals, clay accent). Earlier expl
 | --- | --- |
 | `8a8d34e` | Original: warm neutrals, clay accent (current base) |
 | `96d7e45` | HK palette: teal, raspberry and salmon tokens |
-| `494e406` | Brutalist: thick outlines, hard shadows |
-| `9b3e36b` | Minimal brutalist: hairlines, flat color blocks |
+| `38318fa` | HK signage: cream paper, signboard green, vermilion, seals, lattice (branch `iter-hk-signage`) |
+
+Removed iterations (brutalist `494e406`, minimal brutalist `9b3e36b`) stay in git history and can be re-added to `scripts/iterations.txt`.
 
 To save a new iteration: commit it, add a line to `scripts/iterations.txt`, add it to `ITERATIONS` in `app/src/components/game/IterationsMenu.tsx`, then `npm run build`.
 

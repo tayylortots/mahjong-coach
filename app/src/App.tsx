@@ -12,7 +12,6 @@ import { GameController } from '@/lib/game'
 import { Board } from '@/components/game/Board'
 import { CoachLog, CoachPanel, HintSwitch, ScoringGuide } from '@/components/game/CoachPanel'
 import { ResultDialog } from '@/components/game/ResultDialog'
-import { IterationsMenu } from '@/components/game/IterationsMenu'
 
 export default function App() {
   const c = useMemo(() => new GameController(), [])
@@ -34,10 +33,17 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-card px-4 py-3">
-        <div>
-          <h1 className="text-xl font-semibold leading-tight">Mahjong coach</h1>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><p className="text-xs text-muted-foreground">Prototype · Hong Kong rules</p><IterationsMenu /></div>
+      <header className="rule-double mx-2 mb-2 flex flex-wrap items-center justify-between gap-4 px-2 pb-3 pt-4 sm:mx-4">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <h1 className="font-serif text-4xl font-black leading-none text-hk-red sm:text-5xl" lang="zh-Hant">麻雀教室</h1>
+          <div className="flex flex-col text-hk-green">
+            <span className="font-display text-base font-extrabold uppercase leading-none sm:text-xl">Mahjong Coach</span>
+            <span className="mt-1 font-zh text-sm font-bold leading-none sm:text-base">港式 / 新手 / 教學</span>
+          </div>
+          <div className="hidden border-l-2 border-hk-green pl-3 text-hk-green sm:block">
+            <span className="block font-display text-3xl font-black leading-none">HK</span>
+            <span className="block text-[9px] font-bold uppercase leading-tight">Hong Kong rules</span>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ToggleGroup
@@ -51,9 +57,10 @@ export default function App() {
               c.say(`Rules set to **${p ? p.name : 'Custom'}**${p?.blurb ? `: ${p.blurb}` : ''} This applies from your next game.`, 'event')
             }}
             aria-label="Table rules"
+            className="rounded-full border-2 border-hk-green bg-card p-0.5 shadow-none"
           >
             {presets.map((p) => (
-              <ToggleGroupItem key={p.id} value={p.id} title={p.blurb} className="h-10 px-3">{p.name}</ToggleGroupItem>
+              <ToggleGroupItem key={p.id} value={p.id} title={p.blurb} className="h-9 rounded-full border-0 px-3 font-bold text-hk-green first:rounded-l-full last:rounded-r-full hover:bg-transparent hover:text-hk-red data-[state=on]:bg-hk-green data-[state=on]:text-primary-foreground">{p.name}</ToggleGroupItem>
             ))}
           </ToggleGroup>
           {preset === 'custom' && (
@@ -69,7 +76,7 @@ export default function App() {
               <Label className="font-normal"><Switch checked={cFlowers} onCheckedChange={setCFlowers} /> Flowers</Label>
             </div>
           )}
-          <Button size="lg" className="h-10" onClick={() => c.start(rules())}>New game</Button>
+          <Button size="lg" className="h-10 bg-hk-red hover:bg-hk-red/90 [--primary:var(--hk-red)]" onClick={() => c.start(rules())}>New game 開局</Button>
         </div>
       </header>
 

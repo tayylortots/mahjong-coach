@@ -4,52 +4,53 @@
 @custom-variant dark (&:is([data-theme=dark] *, .dark *));
 
 /*
- * DESIGN TOKENS
- * Starting point: shadcn/ui token names with a warm, Claude-inspired palette.
- * Tay's design system replaces the values below; component code only uses the names.
- *
- * 1. shadcn base tokens (surfaces, text, primary, borders, radius)
- * 2. Game tokens (table, pond, tiles, coach tones)
+ * DESIGN TOKENS: iteration "HK signage"
+ * References: cha chaan teng signboards, 香港製造 packaging, vintage HK travel posters.
+ * Cream paper, signboard green, vermilion red, double-rule frames, round seals, circle lattice.
  */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.375rem;
 
-  /* 1. Base */
-  --background: oklch(0.985 0.005 85);
-  --foreground: oklch(0.24 0.01 60);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.01 60);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.01 60);
-  --primary: oklch(0.62 0.14 40);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.008 80);
-  --secondary-foreground: oklch(0.28 0.01 60);
-  --muted: oklch(0.955 0.007 80);
-  --muted-foreground: oklch(0.5 0.012 60);
-  --accent: oklch(0.94 0.01 80);
-  --accent-foreground: oklch(0.28 0.01 60);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.9 0.008 80);
-  --input: oklch(0.9 0.008 80);
-  --ring: oklch(0.62 0.14 40);
+  --paper: #f2ebdb;
+  --hk-green: #1f6e4a;
+  --hk-green-deep: #154d34;
+  --hk-red: #c62a2f;
+  --hk-maroon: #7a1f2b;
 
-  /* 2. Game */
-  --table: oklch(0.94 0.012 85);
-  --pond: oklch(0.9 0.015 85);
-  --tile-face: oklch(0.99 0.008 90);
-  --tile-edge: oklch(0.8 0.02 85);
-  --tile-ink: oklch(0.2 0 0);
-  --tile-back: oklch(0.62 0.05 160);
-  --suit-characters: oklch(0.55 0.19 27);
-  --suit-dots: oklch(0.45 0.13 255);
-  --suit-bamboo: oklch(0.5 0.12 155);
-  --suit-flower: oklch(0.5 0.15 320);
-  --coach-tip: oklch(0.62 0.14 40);
-  --coach-good: oklch(0.55 0.13 155);
-  --coach-warn: oklch(0.7 0.15 70);
-  --turn: oklch(0.62 0.14 40);
-  --last-discard: oklch(0.7 0.15 70);
+  --background: var(--paper);
+  --foreground: #1c2420;
+  --card: #fbf6ea;
+  --card-foreground: #1c2420;
+  --popover: #fbf6ea;
+  --popover-foreground: #1c2420;
+  --primary: var(--hk-green);
+  --primary-foreground: #fbf6ea;
+  --secondary: #e9e0cb;
+  --secondary-foreground: #1c2420;
+  --muted: #ece4d2;
+  --muted-foreground: #5f5a4c;
+  --accent: #e6dcc4;
+  --accent-foreground: #1c2420;
+  --destructive: var(--hk-red);
+  --border: #cfc3a6;
+  --input: #cfc3a6;
+  --ring: var(--hk-green);
+
+  --table: var(--hk-green);
+  --pond: #fbf6ea;
+  --tile-face: #fffaf0;
+  --tile-edge: #cdbf9f;
+  --tile-ink: #1c2420;
+  --tile-back: #2f7d57;
+  --suit-characters: var(--hk-red);
+  --suit-dots: #23457a;
+  --suit-bamboo: var(--hk-green);
+  --suit-flower: var(--hk-maroon);
+  --coach-tip: var(--hk-green);
+  --coach-good: var(--hk-green);
+  --coach-warn: var(--hk-red);
+  --turn: var(--hk-red);
+  --last-discard: var(--hk-red);
 
   --tile-w: 46px;
   --tile-h: 62px;
@@ -57,71 +58,69 @@
   --tile-h-sm: 38px;
 }
 
-[data-theme=dark], .dark {
-  --background: oklch(0.2 0.006 60);
-  --foreground: oklch(0.95 0.005 80);
-  --card: oklch(0.25 0.006 60);
-  --card-foreground: oklch(0.95 0.005 80);
-  --popover: oklch(0.25 0.006 60);
-  --popover-foreground: oklch(0.95 0.005 80);
-  --primary: oklch(0.7 0.14 40);
-  --primary-foreground: oklch(0.18 0.01 60);
-  --secondary: oklch(0.3 0.006 60);
-  --secondary-foreground: oklch(0.95 0.005 80);
-  --muted: oklch(0.3 0.006 60);
-  --muted-foreground: oklch(0.72 0.01 70);
-  --accent: oklch(0.32 0.006 60);
-  --accent-foreground: oklch(0.95 0.005 80);
-  --destructive: oklch(0.7 0.19 22);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.14 40);
-
-  --table: oklch(0.23 0.006 60);
-  --pond: oklch(0.27 0.01 70);
-  --tile-face: oklch(0.95 0.01 90);
-  --tile-edge: oklch(0.65 0.02 85);
-  --tile-back: oklch(0.45 0.05 160);
-  --coach-tip: oklch(0.7 0.14 40);
-  --coach-good: oklch(0.72 0.13 155);
-  --coach-warn: oklch(0.8 0.14 75);
-  --turn: oklch(0.7 0.14 40);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) {
-    --background: oklch(0.2 0.006 60);
-    --foreground: oklch(0.95 0.005 80);
-    --card: oklch(0.25 0.006 60);
-    --card-foreground: oklch(0.95 0.005 80);
-    --popover: oklch(0.25 0.006 60);
-    --popover-foreground: oklch(0.95 0.005 80);
-    --primary: oklch(0.7 0.14 40);
-    --primary-foreground: oklch(0.18 0.01 60);
-    --secondary: oklch(0.3 0.006 60);
-    --secondary-foreground: oklch(0.95 0.005 80);
-    --muted: oklch(0.3 0.006 60);
-    --muted-foreground: oklch(0.72 0.01 70);
-    --accent: oklch(0.32 0.006 60);
-    --accent-foreground: oklch(0.95 0.005 80);
-    --border: oklch(1 0 0 / 12%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.7 0.14 40);
-    --table: oklch(0.23 0.006 60);
-    --pond: oklch(0.27 0.01 70);
-    --tile-face: oklch(0.95 0.01 90);
-    --tile-edge: oklch(0.65 0.02 85);
-    --tile-back: oklch(0.45 0.05 160);
-    --coach-tip: oklch(0.7 0.14 40);
-    --coach-good: oklch(0.72 0.13 155);
-    --coach-warn: oklch(0.8 0.14 75);
-    --turn: oklch(0.7 0.14 40);
-  }
-}
+[data-theme=dark], .dark { 
+  --paper: #10201a;
+  --hk-green-deep: #0f3a27;
+  --hk-green: #3f9c6e;
+  --hk-red: #e0525a;
+  --background: #10201a;
+  --foreground: #f2ebdb;
+  --card: #17291f;
+  --card-foreground: #f2ebdb;
+  --popover: #17291f;
+  --popover-foreground: #f2ebdb;
+  --primary: #3f9c6e;
+  --primary-foreground: #10201a;
+  --secondary: #213a2e;
+  --secondary-foreground: #f2ebdb;
+  --muted: #1d3328;
+  --muted-foreground: #b3ab95;
+  --accent: #24402f;
+  --accent-foreground: #f2ebdb;
+  --border: #35513f;
+  --input: #35513f;
+  --ring: #3f9c6e;
+  --table: #154d34;
+  --pond: #17291f;
+  --tile-face: #f6efdf;
+  --tile-edge: #9c8f73;
+  --tile-back: #2f7d57;
+  --suit-flower: #a8394b;
+ }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { 
+  --paper: #10201a;
+  --hk-green-deep: #0f3a27;
+  --hk-green: #3f9c6e;
+  --hk-red: #e0525a;
+  --background: #10201a;
+  --foreground: #f2ebdb;
+  --card: #17291f;
+  --card-foreground: #f2ebdb;
+  --popover: #17291f;
+  --popover-foreground: #f2ebdb;
+  --primary: #3f9c6e;
+  --primary-foreground: #10201a;
+  --secondary: #213a2e;
+  --secondary-foreground: #f2ebdb;
+  --muted: #1d3328;
+  --muted-foreground: #b3ab95;
+  --accent: #24402f;
+  --accent-foreground: #f2ebdb;
+  --border: #35513f;
+  --input: #35513f;
+  --ring: #3f9c6e;
+  --table: #154d34;
+  --pond: #17291f;
+  --tile-face: #f6efdf;
+  --tile-edge: #9c8f73;
+  --tile-back: #2f7d57;
+  --suit-flower: #a8394b;
+ } }
 
 @theme inline {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-serif: "Noto Serif TC", "Source Serif 4", Georgia, serif;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --font-zh: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -160,12 +159,16 @@
   --color-coach-warn: var(--coach-warn);
   --color-turn: var(--turn);
   --color-last-discard: var(--last-discard);
+  --color-hk-green: var(--hk-green);
+  --color-hk-red: var(--hk-red);
+  --color-hk-maroon: var(--hk-maroon);
+  --color-hk-green-deep: var(--hk-green-deep);
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background text-foreground font-sans antialiased; }
-  h1, h2, h3 { @apply font-serif; }
+  h1, h2, h3 { @apply font-display font-extrabold; }
 }
 
 @media (max-width: 700px) {
@@ -174,4 +177,29 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---- HK signage motifs ---- */
+@layer components {
+  /* Double-rule signboard frame: outer line, gap, inner line. Set --sign to recolor. */
+  .sign {
+    --sign: var(--hk-green);
+    border: 2px solid var(--sign);
+    box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px var(--sign);
+  }
+  .sign-red { --sign: var(--hk-red); }
+  /* Interlocking-circle lattice, as on 中式圖案 packaging. */
+  .lattice {
+    background-color: var(--table);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.5'%3E%3Ccircle cx='0' cy='0' r='22'/%3E%3Ccircle cx='44' cy='0' r='22'/%3E%3Ccircle cx='0' cy='44' r='22'/%3E%3Ccircle cx='44' cy='44' r='22'/%3E%3Ccircle cx='22' cy='22' r='22'/%3E%3Cpath d='M22 17l5 5-5 5-5-5z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  /* Round seal, like the 獨家 stamp. */
+  .seal {
+    display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px;
+    background: var(--hk-red); color: #fbf6ea;
+    box-shadow: inset 0 0 0 2px var(--hk-red), inset 0 0 0 3.5px #fbf6ea;
+  }
+  .seal-green { background: var(--hk-green); box-shadow: inset 0 0 0 2px var(--hk-green), inset 0 0 0 3.5px #fbf6ea; }
+  /* Thick rule with a thin rule under it. */
+  .rule-double { border-bottom: 4px solid var(--hk-green); box-shadow: 0 3px 0 var(--background), 0 4px 0 var(--hk-green); }
 }

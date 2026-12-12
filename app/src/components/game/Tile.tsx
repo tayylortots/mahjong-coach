@@ -42,7 +42,7 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
     sizes[size],
     back ? 'bg-tile-back border-tile-back' : 'bg-tile-face text-tile-ink',
     selected && '-translate-y-3',
-    suggested && 'outline-3 outline-offset-1 outline-primary',
+    suggested && 'outline-3 outline-offset-1 outline-hk-red',
     last && 'outline-2 outline-dashed outline-offset-1 outline-last-discard',
     onClick && 'cursor-pointer hover:-translate-y-1 focus-visible:outline-3 focus-visible:outline-ring',
     className,
@@ -65,7 +65,7 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
       {face}
       {size === 'md' && <span className="mt-1 font-sans text-[9px] text-neutral-500">{n.short}</span>}
       {suggested && (
-        <span className="absolute -top-[18px] left-1/2 -translate-x-1/2 font-sans text-[10px] font-semibold text-primary">Coach</span>
+        <span className="absolute -top-[20px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-hk-red px-1.5 font-zh text-[10px] font-bold leading-4 text-[#fbf6ea]">教練</span>
       )}
     </>
   )

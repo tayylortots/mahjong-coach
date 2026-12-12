@@ -9,26 +9,29 @@ import type { GameController } from '@/lib/game'
 import { RichText } from './RichText'
 
 const tone = {
-  tip: 'bg-muted',
-  good: 'bg-muted',
-  warn: 'bg-muted',
-  event: 'px-1 py-0 text-xs text-muted-foreground',
+  tip: 'border-b border-dashed border-hk-green/40 pb-3',
+  good: 'border-b border-dashed border-hk-green/40 pb-3',
+  warn: 'border-b border-dashed border-hk-green/40 pb-3',
+  event: 'text-xs text-muted-foreground',
 }
 
 // Tone shows in the label text instead of a colored edge.
 export function ToneLabel({ tone: t }: { tone: string }) {
   const label = t === 'warn' ? 'Heads up' : t === 'good' ? 'Nice!' : 'Coach'
   const color = t === 'warn' ? 'text-coach-warn' : t === 'good' ? 'text-coach-good' : 'text-muted-foreground'
-  return <span className={cn('mb-0.5 block text-xs font-semibold', color)}>{label}</span>
+  const zh = t === 'warn' ? '注意' : t === 'good' ? '好嘢' : '提示'
+  const box = t === 'warn' ? 'bg-hk-red text-[#fbf6ea]' : t === 'good' ? 'bg-hk-green text-[#fbf6ea]' : 'border-[1.5px] border-hk-green text-hk-green'
+  void color
+  return <span className={cn('mb-1.5 flex w-fit items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] font-bold', box)}><span className="font-zh">{zh}</span>{label}</span>
 }
 
 export function CoachLog({ c, className }: { c: GameController; className?: string }) {
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [c.messages.length])
   return (
-    <div className={cn('flex flex-col gap-2 overflow-y-auto px-4 py-3', className)} aria-live="polite">
+    <div className={cn('flex flex-col gap-3 overflow-y-auto px-4 py-3', className)} aria-live="polite">
       {c.messages.map((m) => (
-        <div key={m.id} className={cn('rounded-md px-3 py-2 text-sm', tone[m.tone])}>
+        <div key={m.id} className={cn('text-sm', tone[m.tone])}>
           {m.tone !== 'event' && <ToneLabel tone={m.tone} />}
           <RichText text={m.text} />
           {m.aside && <span className="mt-1 block text-xs text-muted-foreground"><RichText text={m.aside} /></span>}
@@ -55,8 +58,8 @@ export function ScoringGuide() {
     .sort((a, b) => a[1] - b[1])
   rows.push([H.allHonors, 'Limit'], [H.thirteenOrphans, 'Limit'])
   return (
-    <Collapsible className="border-t px-4 py-2 text-sm">
-      <CollapsibleTrigger className="group flex min-h-9 w-full items-center justify-between font-semibold">
+    <Collapsible className="border-t-2 border-hk-green px-4 py-2 text-sm">
+      <CollapsibleTrigger className="group flex min-h-9 w-full items-center justify-between font-bold text-hk-green">
         <span>Scoring guide <span className="font-zh">番數</span></span>
         <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" />
       </CollapsibleTrigger>
@@ -79,9 +82,9 @@ export function ScoringGuide() {
 // Desktop: a side panel next to the table, like a chat beside an artifact.
 export function CoachPanel({ c }: { c: GameController }) {
   return (
-    <aside aria-label="Coach" className="sticky top-4 flex h-[calc(100vh-6rem)] min-h-[420px] flex-col rounded-xl border bg-card max-lg:hidden">
-      <div className="flex items-center justify-between border-b px-4 py-3">
-        <h2 className="text-lg font-semibold">Coach</h2>
+    <aside aria-label="Coach" className="sign sticky top-4 flex h-[calc(100vh-8rem)] min-h-[420px] flex-col bg-card max-lg:hidden">
+      <div className="m-1 flex items-center justify-between bg-hk-green px-3 py-2.5 text-[#fbf6ea] [&_label]:text-[#fbf6ea] [&_[role=switch]]:border-[#fbf6ea] [&_[role=switch][data-state=checked]]:bg-hk-red [&_[role=switch][data-state=unchecked]]:bg-hk-green-deep">
+        <h2 className="flex items-baseline gap-2 text-lg uppercase"><span className="font-serif text-2xl font-black normal-case">教練</span>Coach</h2>
         <HintSwitch c={c} />
       </div>
       <CoachLog c={c} className="flex-1" />

@@ -13,9 +13,9 @@ export function ResultDialog({ c, onAgain }: { c: GameController; onAgain: () =>
   const p = draw ? null : g.players[r.seat]
   return (
     <Dialog open={c.showResult} onOpenChange={(o) => c.setShowResult(o)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sign max-h-[90vh] overflow-y-auto bg-card sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-2xl">
+          <DialogTitle className="text-3xl text-hk-red [&_.font-zh]:font-serif [&_.font-zh]:font-black">
             {draw ? <>Draw game <span className="font-zh">流局</span></> : you ? <>You won! <span className="font-zh">食糊</span></> : `${seatName(g, r.seat)} won`}
           </DialogTitle>
           <DialogDescription>

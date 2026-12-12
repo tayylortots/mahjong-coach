@@ -30,17 +30,20 @@ The coach never calculates with a language model: all hand math comes from the e
 
 ## Design iterations
 
-The live app is the **original** look (warm neutrals, clay accent). Earlier explorations are pinned by commit in `scripts/iterations.txt` and rebuilt as frozen pages under `app/dist/iterations/`, reachable from the **Design iterations ▾** menu in the header:
+The live app uses the **HK signage** look (cha chaan teng signboards: cream paper, signboard green, vermilion, double-rule frames, round seals, circle lattice). Earlier looks are pinned by commit in `scripts/iterations.txt` and rebuilt as frozen pages under `app/dist/iterations/`, reachable from the **Design iterations ▾** menu in the header:
 
 | Commit | Look |
 | --- | --- |
-| `8a8d34e` | Original: warm neutrals, clay accent (current base) |
+| `8a8d34e` | Original: warm neutrals, clay accent |
 | `96d7e45` | HK palette: teal, raspberry and salmon tokens |
-| `38318fa` | HK signage: cream paper, signboard green, vermilion, seals, lattice (branch `iter-hk-signage`) |
 
-Removed iterations (brutalist `494e406`, minimal brutalist `9b3e36b`) stay in git history and can be re-added to `scripts/iterations.txt`.
+Retired explorations (brutalist `494e406`, minimal brutalist `9b3e36b`) stay in git history and can be re-added to `scripts/iterations.txt`.
 
 To save a new iteration: commit it, add a line to `scripts/iterations.txt`, add it to `ITERATIONS` in `app/src/components/game/IterationsMenu.tsx`, then `npm run build`.
+
+## Coach chat
+
+The right-hand coach answers questions with Claude through the artifact's `sample` capability (no API key; only works when the page is open in claude.ai). Claude never does tile math: it calls page tools in `app/src/lib/coach.ts` (`hand_status`, `discard_options`, `claim_options`, `scoring_table`) that run the engine, and it only sees what the player can see. The left nav holds games in progress and standalone Q&A chats.
 
 ## Rules
 
@@ -49,5 +52,6 @@ Players pick a preset before each game: **Beginner** (0 faan minimum, easier bot
 ## Status
 
 - [x] v0: full game vs 3 bots, scoring, coach hints, discard pond, desktop + mobile
-- [ ] v1: Claude-written explanations, danger warnings, first-game tutorial
+- [x] Coach chat (ask questions mid-game) and standalone Q&A chats
+- [ ] v1: danger warnings, first-game tutorial
 - [ ] v2: after-game review and drills

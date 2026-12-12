@@ -30,16 +30,16 @@ The coach never calculates with a language model: all hand math comes from the e
 
 ## Design iterations
 
-The live app is the **original** look (warm neutrals, clay accent). Earlier explorations are kept as git tags and rebuilt as frozen pages under `app/dist/iterations/`, reachable from the **Design iterations ▾** menu in the header:
+The live app is the **original** look (warm neutrals, clay accent). Earlier explorations are pinned by commit in `scripts/iterations.txt` and rebuilt as frozen pages under `app/dist/iterations/`, reachable from the **Design iterations ▾** menu in the header:
 
-| Tag | Look |
+| Commit | Look |
 | --- | --- |
-| `iter/1-original` | Warm neutrals, clay accent (current) |
-| `iter/2-hk-palette` | Teal, raspberry and salmon tokens |
-| `iter/3-brutalist` | Thick outlines, hard shadows |
-| `iter/4-minimal-brutalist` | Hairlines, flat color blocks |
+| `8a8d34e` | Original: warm neutrals, clay accent (current base) |
+| `96d7e45` | HK palette: teal, raspberry and salmon tokens |
+| `494e406` | Brutalist: thick outlines, hard shadows |
+| `9b3e36b` | Minimal brutalist: hairlines, flat color blocks |
 
-To save a new iteration: commit it, `git tag iter/5-name`, add it to `ITERATIONS` in `app/src/components/game/IterationsMenu.tsx`, then `npm run build`.
+To save a new iteration: commit it, add a line to `scripts/iterations.txt`, add it to `ITERATIONS` in `app/src/components/game/IterationsMenu.tsx`, then `npm run build`.
 
 ## Rules
 

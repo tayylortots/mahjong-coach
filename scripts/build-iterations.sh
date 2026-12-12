@@ -1,19 +1,17 @@
 #!/usr/bin/env bash
-# Build each tagged design iteration (iter/*) into app/dist/iterations/<slug>/
+# Build each design iteration listed in scripts/iterations.txt into app/dist/iterations/<slug>/
 # so the current app can link to them. Run after `npm run build` in app/.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/app/dist/iterations"
 mkdir -p "$OUT"
-for tag in $(git -C "$ROOT" tag --list 'iter/*' | grep -v 'iter/1-original'); do
-  slug="${tag#iter/}"
+grep -v '^#' "$ROOT/scripts/iterations.txt" | while read -r slug tag; do
+  [ -z "$slug" ] && continue
   tmp="$(mktemp -d)"
   git -C "$ROOT" archive "$tag" app engine | tar -x -C "$tmp"
   ln -s "$ROOT/app/node_modules" "$tmp/app/node_modules"
   cp "$tmp/engine/engine.js" "$tmp/app/src/lib/engine.js"
   (cd "$tmp/app" && npx vite build --outDir "$OUT/$slug" --emptyOutDir --logLevel error)
-  name="$(git -C "$ROOT" tag -l --format='%(contents:subject)' "$tag")"
-  [ -z "$name" ] && name="$slug"
   # A small bar so viewers can get back to the current version.
   python3 - "$OUT/$slug/index.html" "$slug" <<'PY'
 import sys, html

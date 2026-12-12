@@ -1,0 +1,4 @@
+# slug                 commit   (design iterations kept for comparison; the live app is the original)
+2-hk-palette           96d7e45
+3-brutalist            494e406
+4-minimal-brutalist    9b3e36b

@@ -5,8 +5,8 @@ import { HUMAN, type GameController } from '@/lib/game'
 import { Tile } from './Tile'
 import { Melds } from './Melds'
 import { RichText } from './RichText'
+import { ToneLabel } from './CoachPanel'
 
-const toneBorder = { tip: 'border-l-coach-tip', good: 'border-l-coach-good', warn: 'border-l-coach-warn', event: 'border-l-border' }
 
 export function HandArea({ c }: { c: GameController }) {
   const g = c.game!
@@ -43,7 +43,8 @@ export function HandArea({ c }: { c: GameController }) {
 
       {/* Phones: newest coach tip pinned above the hand while it's your move */}
       {pending && tip && (
-        <div className={cn('mt-3 rounded-md border-l-4 bg-muted px-3 py-2 text-sm lg:hidden', toneBorder[tip.tone])}>
+        <div className="mt-3 rounded-md bg-muted px-3 py-2 text-sm lg:hidden">
+          <ToneLabel tone={tip.tone} />
           <RichText text={tip.text} />
         </div>
       )}

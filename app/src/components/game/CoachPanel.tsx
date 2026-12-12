@@ -9,10 +9,17 @@ import type { GameController } from '@/lib/game'
 import { RichText } from './RichText'
 
 const tone = {
-  tip: 'border-l-4 border-l-coach-tip bg-muted',
-  good: 'border-l-4 border-l-coach-good bg-muted',
-  warn: 'border-l-4 border-l-coach-warn bg-muted',
+  tip: 'bg-muted',
+  good: 'bg-muted',
+  warn: 'bg-muted',
   event: 'px-1 py-0 text-xs text-muted-foreground',
+}
+
+// Tone shows in the label text instead of a colored edge.
+export function ToneLabel({ tone: t }: { tone: string }) {
+  const label = t === 'warn' ? 'Heads up' : t === 'good' ? 'Nice!' : 'Coach'
+  const color = t === 'warn' ? 'text-coach-warn' : t === 'good' ? 'text-coach-good' : 'text-muted-foreground'
+  return <span className={cn('mb-0.5 block text-xs font-semibold', color)}>{label}</span>
 }
 
 export function CoachLog({ c, className }: { c: GameController; className?: string }) {
@@ -22,7 +29,7 @@ export function CoachLog({ c, className }: { c: GameController; className?: stri
     <div className={cn('flex flex-col gap-2 overflow-y-auto px-4 py-3', className)} aria-live="polite">
       {c.messages.map((m) => (
         <div key={m.id} className={cn('rounded-md px-3 py-2 text-sm', tone[m.tone])}>
-          {m.tone !== 'event' && <span className="mb-0.5 block text-xs font-semibold text-muted-foreground">Coach</span>}
+          {m.tone !== 'event' && <ToneLabel tone={m.tone} />}
           <RichText text={m.text} />
           {m.aside && <span className="mt-1 block text-xs text-muted-foreground"><RichText text={m.aside} /></span>}
         </div>

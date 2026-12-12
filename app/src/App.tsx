@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { MessageCircle } from 'lucide-react'
+import { Menu, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Input } from '@/components/ui/input'
@@ -8,14 +8,21 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { MJ } from '@/lib/mj'
-import { GameController } from '@/lib/game'
+import { Sessions } from '@/lib/sessions'
+import { askCoach } from '@/lib/coach'
+import { Sidebar } from '@/components/game/Sidebar'
+import { ChatView } from '@/components/game/ChatView'
+import { ChatInput } from '@/components/game/ChatInput'
+import { IterationsMenu } from '@/components/game/IterationsMenu'
 import { Board } from '@/components/game/Board'
 import { CoachLog, CoachPanel, HintSwitch, ScoringGuide } from '@/components/game/CoachPanel'
 import { ResultDialog } from '@/components/game/ResultDialog'
 
 export default function App() {
-  const c = useMemo(() => new GameController(), [])
-  useSyncExternalStore(c.subscribe, c.getVersion)
+  const s = useMemo(() => new Sessions(), [])
+  useSyncExternalStore(s.subscribe, s.getVersion)
+  const [navOpen, setNavOpen] = useState(false)
+  const active = s.active
 
   const [preset, setPreset] = useState('beginner')
   const [cMin, setCMin] = useState(1)
@@ -27,7 +34,8 @@ export default function App() {
       ? MJ.makeRules('classic', { id: 'custom', name: 'Custom', minFaan: cMin, maxFaan: cMax, flowers: cFlowers, botSkill: cMin === 0 ? 'easy' : 'normal' })
       : MJ.makeRules(preset)
 
-  useEffect(() => { if (!c.game) c.start(MJ.makeRules('beginner')) }, [c])
+  useEffect(() => { if (!s.list.length) s.newGame(MJ.makeRules('beginner')) }, [s])
+  const newGame = () => s.newGame(rules())
 
   const presets = [...Object.values(MJ.RULE_PRESETS), { id: 'custom', name: 'Custom', blurb: 'Pick your own minimum, cap and flowers.' }]
 
@@ -35,6 +43,15 @@ export default function App() {
     <div className="min-h-screen">
       <header className="rule-double mx-2 mb-2 flex flex-wrap items-center justify-between gap-4 px-2 pb-3 pt-4 sm:mx-4">
         <div className="flex items-center gap-3 sm:gap-4">
+          <Sheet open={navOpen} onOpenChange={setNavOpen}>
+            <SheetTrigger asChild>
+              <button type="button" aria-label="Games and questions" className="seal seal-green size-10 shrink-0 lg:hidden"><Menu className="size-5" /></button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72 gap-0 overflow-y-auto bg-background p-4">
+              <SheetHeader className="p-0 pb-3"><SheetTitle className="text-hk-green">Games and questions</SheetTitle></SheetHeader>
+              <Sidebar s={s} onNewGame={newGame} onPick={() => setNavOpen(false)} />
+            </SheetContent>
+          </Sheet>
           <h1 className="font-serif text-4xl font-black leading-none text-hk-red sm:text-5xl" lang="zh-Hant">麻雀教室</h1>
           <div className="flex flex-col text-hk-green">
             <span className="font-display text-base font-extrabold uppercase leading-none sm:text-xl">Mahjong Coach</span>
@@ -45,7 +62,8 @@ export default function App() {
             <span className="block text-[9px] font-bold uppercase leading-tight">Hong Kong rules</span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <IterationsMenu />
           <ToggleGroup
             type="single"
             variant="outline"
@@ -54,7 +72,7 @@ export default function App() {
               if (!v) return
               setPreset(v)
               const p = MJ.RULE_PRESETS[v]
-              c.say(`Rules set to **${p ? p.name : 'Custom'}**${p?.blurb ? `: ${p.blurb}` : ''} This applies from your next game.`, 'event')
+              if (active?.kind === 'game') active.c.say(`Rules set to **${p ? p.name : 'Custom'}**${p?.blurb ? `: ${p.blurb}` : ''} This applies from your next game.`, 'event')
             }}
             aria-label="Table rules"
             spacing={0.5}
@@ -77,32 +95,37 @@ export default function App() {
               <Label className="font-normal"><Switch checked={cFlowers} onCheckedChange={setCFlowers} /> Flowers</Label>
             </div>
           )}
-          <Button size="lg" className="h-10 bg-hk-red hover:bg-hk-red/90 [--primary:var(--hk-red)]" onClick={() => c.start(rules())}>New game 開局</Button>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-[1400px] gap-4 p-2 sm:p-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0">
-          <Board c={c} />
-          {/* Phones and tablets: the full coach log lives in a bottom sheet */}
-          <div className="mt-2 flex items-center justify-between gap-2 lg:hidden">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="lg"><MessageCircle /> Coach log</Button>
-              </SheetTrigger>
-              <SheetContent side="bottom" className="h-[75vh] gap-0">
-                <SheetHeader className="border-b"><SheetTitle>Coach</SheetTitle></SheetHeader>
-                <CoachLog c={c} className="flex-1" />
-                <ScoringGuide />
-              </SheetContent>
-            </Sheet>
-            <HintSwitch c={c} />
-          </div>
-        </div>
-        <CoachPanel c={c} />
+      <main className="mx-auto grid max-w-[1700px] gap-4 p-2 sm:p-4 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_360px]">
+        <Sidebar s={s} onNewGame={newGame} className="sticky top-4 self-start max-lg:hidden" />
+        {active?.kind === 'chat' && <div className="min-w-0 xl:col-span-2"><ChatView c={active.c} /></div>}
+        {active?.kind === 'game' && (
+          <>
+            <div className="min-w-0">
+              <Board c={active.c} />
+              {/* Below the three-column width, the coach chat opens in a bottom sheet */}
+              <div className="mt-3 flex items-center justify-between gap-2 xl:hidden">
+                <Sheet>
+                  <SheetTrigger asChild>
+                    <Button variant="outline" size="lg"><MessageCircle /> Ask the coach <span className="font-zh">教練</span></Button>
+                  </SheetTrigger>
+                  <SheetContent side="bottom" className="h-[80vh] gap-0 bg-card">
+                    <SheetHeader className="border-b-2 border-hk-green"><SheetTitle className="flex items-baseline gap-2 text-hk-green"><span className="font-serif text-xl font-black">教練</span>Coach</SheetTitle></SheetHeader>
+                    <CoachLog c={active.c} className="flex-1" />
+                    <ScoringGuide />
+                    <ChatInput conv={active.c} onAsk={(q) => void askCoach(active.c, q, active.c)} placeholder="Ask about your hand, a rule, a move…" />
+                  </SheetContent>
+                </Sheet>
+                <HintSwitch c={active.c} />
+              </div>
+            </div>
+            <CoachPanel c={active.c} />
+            <ResultDialog c={active.c} onAgain={newGame} />
+          </>
+        )}
       </main>
-
-      <ResultDialog c={c} onAgain={() => c.start(rules())} />
     </div>
   )
 }

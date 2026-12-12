@@ -38,6 +38,12 @@ export interface MJApi {
   adviseClaim(g: GameState, seat: number, o: ClaimOptions): Advice & { action: string }
   botTurn(g: GameState, seat: number): { type: 'win' | 'kong' | 'discard'; tile: Tile }
   botClaim(g: GameState, seat: number): Claim
+  toCounts(tiles: Tile[]): number[]
+  shanten(counts: number[], meldCount?: number): number
+  unseenFor(g: GameState, seat: number): number[]
+  usefulTiles(counts: number[], meldCount: number, unseen: number[]): { tiles: Tile[]; total: number }
+  waits(g: GameState, seat: number): { tile: Tile; faan: number }[]
+  rankDiscards(g: GameState, seat: number): (Ranked & { usefulTiles: Tile[] })[]
 }
 
 // Bundlers may load the engine as CommonJS (default export) or as a script that sets globalThis.MJ.

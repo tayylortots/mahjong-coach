@@ -1,9 +1,9 @@
+import { Conversation } from './conversation'
 import { MJ, type Claim, type ClaimOptions, type GameState, type Rules, type SelfOptions, type Tile } from './mj'
 
 export const HUMAN = 0
 
-export type Tone = 'tip' | 'good' | 'warn' | 'event'
-export interface CoachMsg { id: number; tone: Tone; text: string; aside?: string }
+export type { Tone, CoachMsg } from './conversation'
 
 export type Pending =
   | { kind: 'turn'; opts: SelfOptions; resolve: (a: TurnAction) => void }
@@ -21,32 +21,14 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
  * Runs one hand: bots play automatically, the human answers through `pending`.
  * The engine mutates `game` in place; `version` bumps on every change so React re-renders.
  */
-export class GameController {
+export class GameController extends Conversation {
   game: GameState | null = null
   pending: Pending | null = null
   selected: Tile | null = null
   suggestion: Tile | null = null
-  messages: CoachMsg[] = []
   hints = true
   showResult = false
-  version = 0
   private gameId = 0
-  private msgId = 0
-  private listeners = new Set<() => void>()
-
-  subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn) } }
-  getVersion = () => this.version
-  private emit() { this.version++; this.listeners.forEach((f) => f()) }
-
-  say(text: string, tone: Tone = 'tip', aside?: string) {
-    this.messages = [...this.messages, { id: ++this.msgId, tone, text, aside }]
-    this.emit()
-  }
-
-  get lastTip() {
-    for (let i = this.messages.length - 1; i >= 0; i--) if (this.messages[i].tone !== 'event') return this.messages[i]
-    return null
-  }
 
   setHints(on: boolean) { this.hints = on; this.emit() }
   setShowResult(on: boolean) { this.showResult = on; this.emit() }
@@ -74,7 +56,7 @@ export class GameController {
   start(rules: Rules) {
     const id = ++this.gameId
     this.pending = null; this.selected = null; this.suggestion = null; this.showResult = false
-    this.messages = []
+    this.clearMessages()
     const g = MJ.newGame({ rules, seed: (Math.random() * 2 ** 31) | 0 })
     this.game = g
     this.say('Welcome! You sit at the 東 East seat, so you go first. Your goal: build **4 sets + 1 pair**. A set is a pong (three of a kind, like 五五五) or a chow (a run in one suit, like 三四五).')

@@ -44,7 +44,7 @@ export function HandArea({ c }: { c: GameController }) {
 
       {/* Phones: newest coach tip pinned above the hand while it's your move */}
       {pending && tip && (
-        <div className="mt-3 border-y-2 border-dashed border-hk-green/40 py-2 text-sm lg:hidden">
+        <div className="mt-3 border-y-2 border-dashed border-hk-green/40 py-2 text-sm xl:hidden">
           <ToneLabel tone={tip.tone} />
           <RichText text={tip.text} />
         </div>

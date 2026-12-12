@@ -1,0 +1,36 @@
+import { askCoach, STARTERS, type ChatSession } from '@/lib/coach'
+import { CoachLog } from './CoachPanel'
+import { ChatInput } from './ChatInput'
+
+/** A standalone Q&A chat with the coach, shown in the center column. */
+export function ChatView({ c }: { c: ChatSession }) {
+  const ask = (q: string) => {
+    if (c.title === 'New question') c.setTitle(q.length > 40 ? q.slice(0, 40) + '…' : q)
+    void askCoach(c, q)
+  }
+  const empty = !c.messages.length
+  return (
+    <section aria-label="Ask the coach" className="sign mx-auto flex h-[calc(100vh-8rem)] min-h-[460px] w-full max-w-3xl flex-col bg-card">
+      <div className="m-1 flex items-baseline gap-2 bg-hk-green px-4 py-3 text-[#fbf6ea]">
+        <h2 className="flex items-baseline gap-2 text-lg uppercase"><span className="font-serif text-2xl font-black normal-case">問答</span>Ask the coach</h2>
+      </div>
+      <CoachLog c={c} className="flex-1 px-5">
+        {empty && (
+          <div className="m-auto flex max-w-md flex-col items-center gap-4 py-8 text-center">
+            <span className="seal size-20 font-serif text-4xl font-black">問</span>
+            <p className="text-muted-foreground">Ask anything about Hong Kong mahjong: rules, scoring, strategy, etiquette.</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {STARTERS.map((q) => (
+                <button key={q} type="button" onClick={() => ask(q)}
+                  className="rounded-full border-2 border-hk-green px-3 py-1.5 text-sm font-semibold text-hk-green hover:bg-hk-green hover:text-[#fbf6ea] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </CoachLog>
+      <ChatInput conv={c} onAsk={ask} placeholder="Ask a question about mahjong…" />
+    </section>
+  )
+}

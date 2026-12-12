@@ -6,6 +6,9 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { cn } from '@/lib/utils'
 import { MJ } from '@/lib/mj'
 import type { GameController } from '@/lib/game'
+import type { Conversation } from '@/lib/conversation'
+import { askCoach } from '@/lib/coach'
+import { ChatInput } from './ChatInput'
 import { RichText } from './RichText'
 
 const tone = {
@@ -13,30 +16,34 @@ const tone = {
   good: 'border-b border-dashed border-hk-green/40 pb-3',
   warn: 'border-b border-dashed border-hk-green/40 pb-3',
   event: 'text-xs text-muted-foreground',
+  answer: 'border-b border-dashed border-hk-green/40 pb-3',
+  user: 'ml-8 self-end rounded-2xl rounded-br-sm bg-hk-green px-3 py-2 text-[#fbf6ea]',
 }
 
 // Tone shows in the label text instead of a colored edge.
 export function ToneLabel({ tone: t }: { tone: string }) {
-  const label = t === 'warn' ? 'Heads up' : t === 'good' ? 'Nice!' : 'Coach'
+  const label = t === 'warn' ? 'Heads up' : t === 'good' ? 'Nice!' : t === 'answer' ? 'Coach' : 'Tip'
   const color = t === 'warn' ? 'text-coach-warn' : t === 'good' ? 'text-coach-good' : 'text-muted-foreground'
-  const zh = t === 'warn' ? '注意' : t === 'good' ? '好嘢' : '提示'
-  const box = t === 'warn' ? 'bg-hk-red text-[#fbf6ea]' : t === 'good' ? 'bg-hk-green text-[#fbf6ea]' : 'border-[1.5px] border-hk-green text-hk-green'
+  const zh = t === 'warn' ? '注意' : t === 'good' ? '好嘢' : t === 'answer' ? '教練' : '提示'
+  const box = t === 'warn' ? 'bg-hk-red text-[#fbf6ea]' : t === 'good' || t === 'answer' ? 'bg-hk-green text-[#fbf6ea]' : 'border-[1.5px] border-hk-green text-hk-green'
   void color
   return <span className={cn('mb-1.5 flex w-fit items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] font-bold', box)}><span className="font-zh">{zh}</span>{label}</span>
 }
 
-export function CoachLog({ c, className }: { c: GameController; className?: string }) {
+export function CoachLog({ c, className, children }: { c: Conversation; className?: string; children?: React.ReactNode }) {
   const end = useRef<HTMLDivElement>(null)
-  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [c.messages.length])
+  const last = c.messages[c.messages.length - 1]
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [c.messages.length, last?.text])
   return (
     <div className={cn('flex flex-col gap-3 overflow-y-auto px-4 py-3', className)} aria-live="polite">
       {c.messages.map((m) => (
-        <div key={m.id} className={cn('text-sm', tone[m.tone])}>
-          {m.tone !== 'event' && <ToneLabel tone={m.tone} />}
-          <RichText text={m.text} />
+        <div key={m.id} className={cn('text-sm [overflow-wrap:anywhere]', tone[m.tone])}>
+          {m.tone !== 'event' && m.tone !== 'user' && <ToneLabel tone={m.tone} />}
+          {m.pending && !m.text ? <span className="animate-pulse text-muted-foreground">Thinking…</span> : <span className={cn('whitespace-pre-wrap', m.error && 'text-muted-foreground')}><RichText text={m.text} /></span>}
           {m.aside && <span className="mt-1 block text-xs text-muted-foreground"><RichText text={m.aside} /></span>}
         </div>
       ))}
+      {children}
       <div ref={end} />
     </div>
   )
@@ -82,13 +89,14 @@ export function ScoringGuide() {
 // Desktop: a side panel next to the table, like a chat beside an artifact.
 export function CoachPanel({ c }: { c: GameController }) {
   return (
-    <aside aria-label="Coach" className="sign sticky top-4 flex h-[calc(100vh-8rem)] min-h-[420px] flex-col bg-card max-lg:hidden">
+    <aside aria-label="Coach" className="sign sticky top-4 flex h-[calc(100vh-8rem)] min-h-[460px] flex-col bg-card max-xl:hidden">
       <div className="m-1 flex items-center justify-between bg-hk-green px-3 py-2.5 text-[#fbf6ea] [&_label]:text-[#fbf6ea] [&_[role=switch]]:border-[#fbf6ea] [&_[role=switch][data-state=checked]]:bg-hk-red [&_[role=switch][data-state=unchecked]]:bg-hk-green-deep">
         <h2 className="flex items-baseline gap-2 text-lg uppercase"><span className="font-serif text-2xl font-black normal-case">教練</span>Coach</h2>
         <HintSwitch c={c} />
       </div>
       <CoachLog c={c} className="flex-1" />
       <ScoringGuide />
+      <ChatInput conv={c} onAsk={(q) => void askCoach(c, q, c)} placeholder="Ask about your hand, a rule, a move…" />
     </aside>
   )
 }

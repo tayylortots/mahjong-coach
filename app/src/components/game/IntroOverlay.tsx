@@ -143,7 +143,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
       const N = perSide * 4
       const tiles = Array.from({ length: N }, () => { const el = tileEl(k); el.style.opacity = '0'; L.appendChild(el); return el })
       const cur = tiles.map(() => {
-        const a = rand(0, Math.PI * 2), d = Math.sqrt(Math.random()) * r * 0.95
+        const a = rand(0, Math.PI * 2), d = Math.sqrt(Math.random()) * r * 0.72
         return { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, rot: rand(-180, 180) }
       })
       await Promise.all(tiles.map((el, i) => play(el, [
@@ -157,7 +157,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
       // and overlap, so different sections churn at different times. The motion is simulated up
       // front, then played back as smooth per-tile paths.
       const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]]
-      const base = dirs.map(([dx, dy]) => ({ x: cx + dx * r * 0.4, y: cy + dy * r * 0.4 }))
+      const base = dirs.map(([dx, dy]) => ({ x: cx + dx * r * 0.16, y: cy + dy * r * 0.16 }))
       const bursts: { g: number; start: number; dur: number; spin: number; phase: number; period: number }[] = []
       for (let round = 0; round < 3; round++) {
         const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5)
@@ -168,7 +168,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
       }
       const T = Math.max(...bursts.map((q) => q.start + q.dur)) + 0.25
       const dt = 1 / 40, steps = Math.ceil(T / dt)
-      const rho = r * 0.34, sigma = r * 0.34
+      const rho = r * 0.3, sigma = r * 0.32
       const st = cur.map((p) => ({ ...p, vx: 0, vy: 0, vr: 0 }))
       const track = st.map((p) => [{ x: p.x, y: p.y, rot: p.rot }])
       for (let n = 1; n <= steps; n++) {
@@ -186,29 +186,37 @@ export function IntroOverlay({ c }: { c: GameController }) {
             const f = env * Math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma))
             if (f < 0.01) continue
             // drag along with the hand, swirl around it, and a little pull in so tiles stay gathered
-            p.vx += (hvx * 1.0 - dy * q.spin * 2.4 - dx * 0.35) * f * dt * 9
-            p.vy += (hvy * 1.0 + dx * q.spin * 2.4 - dy * 0.35) * f * dt * 9
+            p.vx += (hvx * 1.4 - dy * q.spin * 1.2 - dx * 0.6) * f * dt * 9
+            p.vy += (hvy * 1.4 + dx * q.spin * 1.2 - dy * 0.6) * f * dt * 9
             p.vr += q.spin * 900 * f * dt * (0.4 + Math.random() * 1.2)
           }
         }
+        // keep the pile centred: hands churn it in place rather than dragging the whole mass away
+        const mvx = st.reduce((a, p) => a + p.vx, 0) / st.length, mvy = st.reduce((a, p) => a + p.vy, 0) / st.length
+        const mx = st.reduce((a, p) => a + p.x, 0) / st.length, my = st.reduce((a, p) => a + p.y, 0) / st.length
+        for (const p of st) { p.vx -= mvx * 0.7 + (mx - cx) * 1.5 * dt; p.vy -= mvy * 0.7 + (my - cy) * 1.5 * dt }
         // tiles bump each other apart instead of stacking up
-        const gapMin = tw * 1.05
+        const gapMin = tw * 0.95
         for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) {
           const a = st[i], c2 = st[j]
           const dx = c2.x - a.x, dy = c2.y - a.y, d = Math.hypot(dx, dy) || 0.01
           if (d < gapMin) {
-            const push = ((gapMin - d) / d) * 6
+            const push = ((gapMin - d) / d) * 4
             a.vx -= dx * push * dt * 6; a.vy -= dy * push * dt * 6; c2.vx += dx * push * dt * 6; c2.vy += dy * push * dt * 6
           }
         }
         for (const p of st) {
-          // the pile slumps back toward the middle only once a tile strays far out
+          // the pile slumps back together so it never opens big gaps
           const off = Math.hypot(p.x - cx, p.y - cy)
-          if (off > r * 0.6) { p.vx += (cx - p.x) * 0.8 * dt; p.vy += (cy - p.y) * 0.8 * dt }
+          // a steady settle toward the middle (constant strength, so holes near the centre refill too)
+          if (off > r * 0.12) {
+            const k2 = (off > r * 0.5 ? 1.6 : 1) * r * 0.9
+            p.vx += ((cx - p.x) / off) * k2 * dt; p.vy += ((cy - p.y) / off) * k2 * dt
+          }
           p.vx *= 0.93; p.vy *= 0.93; p.vr *= 0.9
           p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt
           const d = Math.hypot(p.x - cx, p.y - cy)
-          if (d > r * 0.97) { p.x = cx + ((p.x - cx) / d) * r * 0.97; p.y = cy + ((p.y - cy) / d) * r * 0.97; p.vx *= -0.3; p.vy *= -0.3 }
+          if (d > r * 0.8) { p.x = cx + ((p.x - cx) / d) * r * 0.8; p.y = cy + ((p.y - cy) / d) * r * 0.8; p.vx *= -0.3; p.vy *= -0.3 }
         }
         if (n % 2 === 0 || n === steps) st.forEach((p, i) => track[i].push({ x: p.x, y: p.y, rot: p.rot }))
       }
@@ -262,8 +270,10 @@ export function IntroOverlay({ c }: { c: GameController }) {
         const [x, y] = seatPos[s]
         const spread = (Math.floor(i / 4) - 4) * tw * 0.35
         const side = s === 1 || s === 3
-        const tx = side ? x - (s === 1 ? 1 : -1) * th * 1.1 : x + spread
-        const ty = side ? y + spread : y - (s === 0 ? 1 : -1) * th * 1.1
+        // Land past each seat's wind caption (yours sits above your tile, the others' below), not on it.
+        const inset = s === HUMAN ? th * 2.4 : th * 1.8 // your red tag sits on the table side of your tile
+        const tx = side ? x - (s === 1 ? 1 : -1) * inset : x + spread
+        const ty = side ? y + spread : y - (s === 0 ? 1 : -1) * inset
         return play(el, [{}, { transform: at(tx, ty, side ? 90 : 0, 0.8), opacity: 1 }], { duration: 650, delay: Math.floor(i / 4) * 110 + (i % 4) * 25 })
       }))
       setCaption('All 13 tiles dealt. Ready to play!')

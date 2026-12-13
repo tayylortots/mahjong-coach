@@ -13,7 +13,7 @@ function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; c
   const turn = g.phase !== 'end' && g.turn === seat
   return (
     <div className={cn('sign relative flex min-h-0 flex-col bg-card p-1', turn && 'sign-red', className)}>
-      {turn && <span className="seal absolute -top-3 -right-3 z-10 size-10 font-zh text-xs font-bold" aria-label="Playing">出牌</span>}
+      {turn && <span className="seal seal-stamp absolute -top-3 -right-3 z-10 size-10 font-zh text-xs font-bold" aria-label="Playing">出牌</span>}
       <div className={cn('min-h-0 flex-1 overflow-y-auto p-1.5 sm:p-2.5', inner)}>
       <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs uppercase sm:text-sm">
         <span className="seal seal-green size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> {seatName(g, seat)}

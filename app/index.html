@@ -9,19 +9,25 @@
     <!-- Non-blocking, so the loading screen paints before the fonts arrive -->
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <style>
-      /* Loading screen: plain CSS/JS so it shows before the app bundle arrives. HK signage tokens inlined. */
+      /* Loading screen: plain CSS/JS so it shows before the app bundle arrives. HK signage tokens inlined.
+         The whole screen is the table; the signboard floats in the middle and tiles bump off it. */
       #boot {
-        --g: #1f6e4a; --r: #c62a2f; --paper: #f2ebdb; --card: #fbf6ea; --face: #fffaf0; --edge: #cdbf9f; --navy: #23457a; --ink: #1c2420;
-        position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px;
-        background: var(--paper); color: var(--ink);
-        font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-        transition: opacity .35s ease;
+        --g: #1f6e4a; --r: #c62a2f; --paper: #f2ebdb; --card: #fbf6ea; --face: #fffaf0; --edge: #cdbf9f; --ink: #1c2420;
+        position: fixed; inset: 0; z-index: 9999; overflow: hidden; touch-action: none; cursor: grab;
+        color: var(--ink); font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        background-color: #f6efdf;
+        background-image: radial-gradient(circle at 50% 50%, transparent 17px, rgba(31,110,74,.1) 18px, transparent 19.5px);
+        background-size: 40px 40px;
+        transition: opacity .4s ease;
       }
+      #boot:active { cursor: grabbing; }
       #boot.done { opacity: 0; pointer-events: none; }
+      #boot::after { content: ""; position: absolute; inset: 8px; border: 2px solid var(--g); outline: 2px solid var(--g); outline-offset: 3px; pointer-events: none; }
       #boot .b-card {
-        width: min(560px, 100%); background: var(--card); padding: 16px;
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+        width: min(440px, calc(100% - 48px)); background: var(--card); padding: 16px; cursor: default;
         border: 2px solid var(--g); outline: 2px solid var(--g); outline-offset: 3px;
-        display: flex; flex-direction: column; gap: 12px;
+        display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(28,36,32,.12);
       }
       #boot .b-head { display: flex; align-items: center; gap: 12px; }
       #boot .b-seal {
@@ -37,30 +43,21 @@
       #boot .b-dots span:nth-child(2) { animation-delay: .15s; }
       #boot .b-dots span:nth-child(3) { animation-delay: .3s; }
       @keyframes bdot { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
-      #boot .b-tray {
-        position: relative; height: 210px; overflow: hidden; touch-action: none; cursor: grab;
-        background-color: #f6efdf;
-        background-image: radial-gradient(circle at 50% 50%, transparent 13px, rgba(31,110,74,.1) 14px, transparent 15.5px);
-        background-size: 30px 30px;
-        border: 2px solid var(--g); outline: 2px solid var(--g); outline-offset: 3px; border-radius: 6px;
-      }
-      #boot .b-tray:active { cursor: grabbing; }
+      #boot .b-bar { height: 6px; border-radius: 9999px; background: rgba(31,110,74,.18); overflow: hidden; }
+      #boot .b-bar i { display: block; width: 40%; height: 100%; border-radius: 9999px; background: var(--r); animation: bbar 1.3s ease-in-out infinite; }
+      @keyframes bbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+      #boot .b-hint { font-size: 12px; color: #6b6552; }
       #boot .t {
-        position: absolute; left: 0; top: 0; border-radius: 5px; will-change: transform;
+        position: absolute; left: 0; top: 0; border-radius: 6px; will-change: transform; z-index: 1;
         display: grid; place-items: center; user-select: none;
         font: 700 20px/1 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
         background: var(--face); border: 1px solid var(--edge); box-shadow: 0 3px 0 var(--edge);
       }
-      #boot .t.back { background: #2f7d57; border-color: #cdbf9f; box-shadow: 0 3px 0 #cdbf9f; }
+      #boot .t.back { background: #2f7d57; color: transparent !important; }
       #boot .hand {
-        position: absolute; left: 0; top: 0; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 9999px;
+        position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 9999px; z-index: 1;
         border: 2px dashed rgba(198,42,47,.55); opacity: 0; transition: opacity .3s; pointer-events: none;
       }
-      #boot .b-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-      #boot .b-hint { font-size: 12px; color: #6b6552; }
-      #boot .b-bar { flex: 1 1 120px; max-width: 200px; height: 6px; border-radius: 9999px; background: rgba(31,110,74,.18); overflow: hidden; }
-      #boot .b-bar i { display: block; width: 40%; height: 100%; border-radius: 9999px; background: var(--r); animation: bbar 1.3s ease-in-out infinite; }
-      @keyframes bbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
       @media (prefers-reduced-motion: reduce) {
         #boot .b-dots span, #boot .b-bar i { animation: none; }
         #boot .b-bar i { width: 100%; opacity: .5; }
@@ -69,6 +66,7 @@
   </head>
   <body>
     <div id="boot" role="status" aria-live="polite" aria-label="Loading Mahjong Coach">
+      <div class="hand" aria-hidden="true"></div>
       <div class="b-card">
         <div class="b-head">
           <span class="b-seal" aria-hidden="true">麻雀</span>
@@ -77,63 +75,81 @@
             <div class="b-sub"><b>Setting up the table</b> <span lang="zh-Hant">擺枱中</span><span class="b-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></div>
           </div>
         </div>
-        <div class="b-tray" id="boot-tray" aria-hidden="true"><div class="hand"></div></div>
-        <div class="b-foot">
-          <span class="b-hint">Push the tiles around while you wait.</span>
-          <span class="b-bar" aria-hidden="true"><i></i></span>
-        </div>
+        <span class="b-bar" aria-hidden="true"><i></i></span>
+        <span class="b-hint">Drag to shove the tiles around. Tap a tile to flip it.</span>
       </div>
     </div>
     <script>
-      // Loading tray: shove tiles with the mouse or a finger. Same feel as the intro wash:
-      // a "hand" pushes and drags nearby tiles, tiles carry momentum, slow with friction, and never overlap.
-      // When nobody is touching them, a ghost hand stirs them so the page visibly stays alive.
+      // Loading screen: the whole page is the table. Shove tiles with the mouse or a finger. Same feel as the
+      // intro wash: a "hand" pushes and drags nearby tiles, tiles carry momentum, slow with friction, never
+      // overlap, and bump off the signboard. When nobody is touching them, a ghost hand stirs them.
       (function () {
-        var boot = document.getElementById('boot'), tray = document.getElementById('boot-tray')
-        var ring = tray.querySelector('.hand')
+        var boot = document.getElementById('boot'), card = boot.querySelector('.b-card'), ring = boot.querySelector('.hand')
         var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
         var start = performance.now(), raf = 0
-        var faces = [['中', '#c62a2f'], ['發', '#1f6e4a'], ['東', '#23457a'], ['南', '#23457a'], ['西', '#23457a'], ['北', '#23457a'], ['中', '#c62a2f'], ['發', '#1f6e4a']]
-        var N = 14, W = 0, H = 0, tw = 32, th = 44, tiles = []
-        function size() {
-          var b = tray.getBoundingClientRect(); W = b.width; H = b.height
-          tw = Math.max(24, Math.min(34, W / 15)); th = tw * 1.36
-          tiles.forEach(function (t) { t.el.style.width = tw + 'px'; t.el.style.height = th + 'px'; t.el.style.fontSize = th * 0.45 + 'px' })
+        var faces = [['中', '#c62a2f'], ['發', '#1f6e4a'], ['東', '#23457a'], ['南', '#23457a'], ['西', '#23457a'], ['北', '#23457a']]
+        var W = 0, H = 0, tw = 36, th = 49, N = 0, tiles = [], box = { l: 0, t: 0, r: 0, b: 0 }
+        function measure() {
+          W = innerWidth; H = innerHeight
+          tw = Math.max(28, Math.min(46, Math.min(W, H) / 14)); th = tw * 1.36
+          var c = card.getBoundingClientRect(), m = 6
+          box = { l: c.left - m, t: c.top - m, r: c.right + m, b: c.bottom + m }
         }
+        measure()
+        // Fill the table loosely: roughly one tile per 9 tile-areas of open space, 16 to 48 tiles.
+        N = Math.round(Math.max(16, Math.min(48, (W * H - (box.r - box.l) * (box.b - box.t)) / (tw * th * 9))))
         for (var i = 0; i < N; i++) {
-          var el = document.createElement('div'), f = faces[i]
-          el.className = 't' + (f ? '' : ' back')
-          if (f) { el.textContent = f[0]; el.style.color = f[1] }
-          tray.appendChild(el)
-          tiles.push({ el: el, x: 0, y: 0, vx: 0, vy: 0, a: (Math.random() - 0.5) * 40, va: 0 })
+          var el = document.createElement('div'), f = faces[Math.floor(i / 2) % faces.length], down = i % 2 === 1
+          el.className = 't' + (down ? ' back' : '')
+          el.textContent = f[0]; el.style.color = f[1]
+          boot.insertBefore(el, card)
+          var x, y, tries = 0
+          do { x = tw + Math.random() * (W - 2 * tw); y = th + Math.random() * (H - 2 * th) } while (tries++ < 50 && x > box.l - tw && x < box.r + tw && y > box.t - th && y < box.b + th)
+          tiles.push({ el: el, x: x, y: y, vx: 0, vy: 0, a: (Math.random() - 0.5) * 50, va: 0, down: down, flip: -1 })
         }
-        size()
-        tiles.forEach(function (t, i) { t.x = W * (0.15 + 0.7 * ((i % 7) / 6)) + (Math.random() - 0.5) * 10; t.y = H * (i < 7 ? 0.35 : 0.68) + (Math.random() - 0.5) * 10 })
-        addEventListener('resize', size)
+        function sizeTiles() { tiles.forEach(function (t) { t.el.style.width = tw + 'px'; t.el.style.height = th + 'px'; t.el.style.fontSize = th * 0.45 + 'px' }) }
+        sizeTiles()
+        addEventListener('resize', function () { measure(); sizeTiles() })
 
-        var hand = { x: -999, y: -999, vx: 0, vy: 0, last: -1e9 }
+        var hand = { x: -999, y: -999, vx: 0, vy: 0, last: -1e9, down: false }
+        var press = null // where a press started, and which tile it started on, to tell a tap from a drag
         function move(e) {
-          var b = tray.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, now = performance.now()
-          if (hand.last > now - 100) { var dt = Math.max(8, now - hand.last) / 1000; hand.vx = (x - hand.x) / dt; hand.vy = (y - hand.y) / dt }
-          hand.x = x; hand.y = y; hand.last = now
+          var now = performance.now()
+          if (hand.last > now - 100) { var dt = Math.max(8, now - hand.last) / 1000; hand.vx = (e.clientX - hand.x) / dt; hand.vy = (e.clientY - hand.y) / dt }
+          hand.x = e.clientX; hand.y = e.clientY; hand.last = now
         }
-        tray.addEventListener('pointermove', move)
-        tray.addEventListener('pointerdown', function (e) { move(e); try { tray.setPointerCapture(e.pointerId) } catch (_) {} })
-        tray.addEventListener('pointerleave', function () { hand.last = -1e9 })
+        boot.addEventListener('pointermove', move)
+        boot.addEventListener('pointerdown', function (e) {
+          if (card.contains(e.target)) return
+          move(e); hand.down = true
+          var el = e.target.closest && e.target.closest('.t')
+          press = { x: e.clientX, y: e.clientY, t: performance.now(), tile: el ? tiles.find(function (t) { return t.el === el }) : null }
+          try { boot.setPointerCapture(e.pointerId) } catch (_) {}
+        })
+        function release(e) {
+          if (press && press.tile && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8 && performance.now() - press.t < 500) {
+            press.tile.flip = 0 // start a flip
+          }
+          press = null; hand.down = false
+        }
+        boot.addEventListener('pointerup', release)
+        boot.addEventListener('pointercancel', release)
+        boot.addEventListener('pointerleave', function () { hand.last = -1e9; hand.down = false })
 
         var prev = performance.now()
         function step(now) {
           var dt = Math.min(0.033, (now - prev) / 1000); prev = now
-          var user = now - hand.last < 1200
-          var hx, hy, hvx, hvy, live = true
-          if (user) { hx = hand.x; hy = hand.y; hvx = hand.vx; hvy = hand.vy; hand.vx *= 0.8; hand.vy *= 0.8 }
+          var user = now - hand.last < 1200, live = true, hx, hy, hvx, hvy
+          // a press that hasn't moved yet might be a tap: don't shove the tile out from under it
+          var dragging = hand.down && !(press && Math.hypot(hand.x - press.x, hand.y - press.y) < 8)
+          if (user) { hx = hand.x; hy = hand.y; hvx = hand.vx; hvy = hand.vy; hand.vx *= 0.8; hand.vy *= 0.8; live = dragging }
           else if (!reduced) {
-            // ghost hand: a slow looping path through the tray
+            // ghost hand: a slow looping path around the signboard
             var s = (now - start) / 1000
-            hx = W / 2 + Math.cos(s * 1.3) * W * 0.32 + Math.sin(s * 0.7) * W * 0.06
-            hy = H / 2 + Math.sin(s * 2.1) * H * 0.28
-            hvx = (-Math.sin(s * 1.3) * 1.3 * W * 0.32 + Math.cos(s * 0.7) * 0.7 * W * 0.06)
-            hvy = Math.cos(s * 2.1) * 2.1 * H * 0.28
+            hx = W / 2 + Math.cos(s * 0.9) * W * 0.36 + Math.sin(s * 0.5) * W * 0.05
+            hy = H / 2 + Math.sin(s * 1.6) * H * 0.34
+            hvx = -Math.sin(s * 0.9) * 0.9 * W * 0.36 + Math.cos(s * 0.5) * 0.5 * W * 0.05
+            hvy = Math.cos(s * 1.6) * 1.6 * H * 0.34
           } else live = false
           ring.style.opacity = !user && live ? '1' : '0'
           if (live) ring.style.transform = 'translate(' + hx + 'px,' + hy + 'px)'
@@ -152,8 +168,8 @@
             t.vx *= 0.92; t.vy *= 0.92; t.va *= 0.9
             t.x += t.vx * dt; t.y += t.vy * dt; t.a += t.va * dt * 60
           })
-          // solid tiles: push overlapping pairs apart, keep inside the tray
-          var D = th * 1.04, padX = tw * 0.6, padY = th * 0.55
+          // solid tiles: push overlapping pairs apart, bounce off the frame and the signboard
+          var D = th * 1.04, padX = tw * 0.6 + 14, padY = th * 0.55 + 14, hw = tw * 0.6, hh = th * 0.55
           for (var it = 0; it < 3; it++) {
             for (var i = 0; i < N; i++) for (var j = i + 1; j < N; j++) {
               var a = tiles[i], c = tiles[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy)
@@ -169,22 +185,38 @@
               if (t.x > W - padX) { t.x = W - padX; t.vx = -Math.abs(t.vx) * 0.4 }
               if (t.y < padY) { t.y = padY; t.vy = Math.abs(t.vy) * 0.4 }
               if (t.y > H - padY) { t.y = H - padY; t.vy = -Math.abs(t.vy) * 0.4 }
+              // signboard: push out through the nearest side
+              var l = box.l - hw, r = box.r + hw, tp = box.t - hh, b = box.b + hh
+              if (t.x > l && t.x < r && t.y > tp && t.y < b) {
+                var dl = t.x - l, dr = r - t.x, dtp = t.y - tp, db = b - t.y, m = Math.min(dl, dr, dtp, db)
+                if (m === dl) { t.x = l; t.vx = -Math.abs(t.vx) * 0.4 } else if (m === dr) { t.x = r; t.vx = Math.abs(t.vx) * 0.4 }
+                else if (m === dtp) { t.y = tp; t.vy = -Math.abs(t.vy) * 0.4 } else { t.y = b; t.vy = Math.abs(t.vy) * 0.4 }
+              }
             })
           }
-          tiles.forEach(function (t) { t.el.style.transform = 'translate(' + (t.x - tw / 2) + 'px,' + (t.y - th / 2) + 'px) rotate(' + t.a + 'deg)' })
+          tiles.forEach(function (t) {
+            // flip: squash to edge-on, swap face and back at the midpoint, open back out (about 0.35s)
+            var sx = 1, lift = 1
+            if (t.flip >= 0) {
+              t.flip += dt / 0.35
+              if (t.flip >= 0.5 && !t.swapped) { t.down = !t.down; t.el.classList.toggle('back', t.down); t.swapped = true }
+              if (t.flip >= 1) { t.flip = -1; t.swapped = false } else { sx = Math.max(0.02, Math.abs(Math.cos(t.flip * Math.PI))); lift = 1 + 0.12 * Math.sin(t.flip * Math.PI) }
+            }
+            t.el.style.transform = 'translate(' + (t.x - tw / 2) + 'px,' + (t.y - th / 2) + 'px) rotate(' + t.a + 'deg) scale(' + sx * lift + ',' + lift + ')'
+          })
           raf = requestAnimationFrame(step)
         }
         raf = requestAnimationFrame(step)
 
-        // The app calls this once it has rendered. Stay up at least a moment so it never just flashes.
-        // Add ?loading to the address to keep the loading screen up for review.
+        // The app calls this once it has rendered. The loading screen stays up for at least 5 seconds
+        // so there is time to play with it. Add ?loading to the address to keep it up for review.
         var hold = new URLSearchParams(location.search).has('loading')
         window.__mjBootDone = function () {
           if (hold) return
-          var wait = Math.max(0, 900 - (performance.now() - start))
+          var wait = Math.max(0, 5000 - (performance.now() - start))
           setTimeout(function () {
             boot.classList.add('done')
-            setTimeout(function () { cancelAnimationFrame(raf); boot.remove() }, 400)
+            setTimeout(function () { cancelAnimationFrame(raf); boot.remove() }, 450)
           }, wait)
         }
       })()

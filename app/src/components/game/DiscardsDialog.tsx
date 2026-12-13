@@ -28,6 +28,7 @@ export function DiscardsDialog({ g, open, onOpenChange, view, onView }: {
           </DialogTitle>
           <DialogDescription className="text-xs">
             Every tile thrown so far. A tile someone called for a set moves into their sets instead.
+            {view === 'count' && <> Dots show how many of the 4 copies you can see: thrown, in someone's sets, or in your hand. When all 4 are seen, nobody can draw or claim that tile.</>}
           </DialogDescription>
         </DialogHeader>
 
@@ -83,9 +84,6 @@ function TileCount({ g }: { g: GameState }) {
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-muted-foreground">
-        Dots show how many of the 4 copies you can see: thrown, in someone's sets, or in your hand. When all 4 are seen, nobody can draw or claim that tile.
-      </p>
       {SUITS.map((s) => (
         <section key={s.zh} className="flex flex-col gap-2">
           <h3 className="flex items-center gap-2 text-xs font-bold uppercase">

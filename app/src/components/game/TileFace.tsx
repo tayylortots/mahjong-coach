@@ -15,8 +15,8 @@ function Dot({ x, y, r, c }: { x: number; y: number; r: number; c: string }) {
   return (
     <g>
       <circle cx={x} cy={y} r={r} fill={c} />
-      <circle cx={x} cy={y} r={r * 0.64} fill={F} />
-      <circle cx={x} cy={y} r={r * 0.36} fill={c} />
+      <circle cx={x} cy={y} r={r * 0.56} fill={F} />
+      <circle cx={x} cy={y} r={r * 0.3} fill={c} />
     </g>
   )
 }
@@ -57,12 +57,11 @@ function Dots({ n }: { n: number }) {
 }
 
 // ---------- Bamboo 索 ----------
-function Stick({ x, y, h, c = G, rot = 0 }: { x: number; y: number; h: number; c?: string; rot?: number }) {
-  const w = 4
+function Stick({ x, y, h, c = G, rot = 0, w = 5 }: { x: number; y: number; h: number; c?: string; rot?: number; w?: number }) {
   return (
     <g transform={`rotate(${rot} ${x} ${y + h / 2})`}>
       <rect x={x - w / 2} y={y} width={w} height={h} rx={w / 2} fill={c} />
-      <rect x={x - w / 2} y={y + h / 2 - 0.45} width={w} height={0.9} fill={F} />
+      <rect x={x - w / 2} y={y + h / 2 - 0.45} width={w} height={1.1} fill={F} />
       <rect x={x - 0.45} y={y + 1.2} width={0.9} height={h / 2 - 2} rx={0.45} fill={F} opacity={0.55} />
     </g>
   )
@@ -86,8 +85,8 @@ function Bamboo({ n }: { n: number }) {
     </>
     case 8: return <>
       {/* W over M, the traditional 8 Bamboo */}
-      {[6, 12, 18, 24].map((x, i) => <Stick key={`t${x}`} x={x} y={3} h={14} rot={i % 2 ? 18 : -18} />)}
-      {[6, 12, 18, 24].map((x, i) => <Stick key={`b${x}`} x={x} y={23} h={14} rot={i % 2 ? -18 : 18} />)}
+      {[4.5, 11.5, 18.5, 25.5].map((x, i) => <Stick key={`t${x}`} x={x} y={3} h={14} w={4.4} rot={i % 2 ? 14 : -14} />)}
+      {[4.5, 11.5, 18.5, 25.5].map((x, i) => <Stick key={`b${x}`} x={x} y={23} h={14} w={4.4} rot={i % 2 ? -14 : 14} />)}
     </>
     default: return <>{[7, 15, 23].flatMap((x) => [2, 14.5, 27].map((y) => <Stick key={`${x}${y}`} x={x} y={y} h={11} c={x === 15 ? R : G} />))}</>
   }
@@ -113,7 +112,7 @@ function Bird() {
       <circle cx={16.8} cy={9.2} r={1.3} fill={F} />
       <circle cx={17} cy={9.2} r={0.6} fill={B} />
       {/* perch */}
-      <rect x={6} y={29.2} width={18} height={1.6} rx={0.8} fill={B} />
+      <rect x={5} y={29} width={20} height={2.4} rx={1.2} fill={B} />
     </>
   )
 }
@@ -122,8 +121,8 @@ function Bird() {
 function WhiteDragon() {
   return (
     <>
-      <rect x={4.5} y={5} width={21} height={30} rx={1.5} fill="none" stroke={B} strokeWidth={2.2} />
-      <rect x={7.5} y={8} width={15} height={24} rx={0.8} fill="none" stroke={B} strokeWidth={0.9} />
+      <rect x={4.5} y={5} width={21} height={30} rx={1.5} fill="none" stroke={B} strokeWidth={3} />
+      <rect x={7.5} y={8} width={15} height={24} rx={0.8} fill="none" stroke={B} strokeWidth={1.5} />
     </>
   )
 }
@@ -133,8 +132,8 @@ const NUM_ZH = ['一', '二', '三', '四']
 
 function Corner({ i, season }: { i: number; season: boolean }) {
   return season
-    ? <text x={3} y={9} fontSize={8} fontWeight={700} fill={B} fontFamily="var(--font-display)">{i + 1}</text>
-    : <text x={27} y={9} fontSize={7} fontWeight={700} fill={B} textAnchor="end" fontFamily="var(--font-zh)">{NUM_ZH[i]}</text>
+    ? <text x={3} y={9} fontSize={9} fontWeight={800} fill={B} fontFamily="var(--font-display)">{i + 1}</text>
+    : <text x={27} y={9} fontSize={8} fontWeight={700} fill={B} textAnchor="end" fontFamily="var(--font-zh)">{NUM_ZH[i]}</text>
 }
 
 function Blossom({ x, y, r, c = R, petals = 5 }: { x: number; y: number; r: number; c?: string; petals?: number }) {
@@ -154,8 +153,8 @@ function Leaf({ d, c = G }: { d: string; c?: string }) { return <path d={d} fill
 const PLANTS: (() => React.ReactNode)[] = [
   // 梅 Plum: dark branch, red blossoms
   () => <>
-    <path d="M6 37 Q10 28 14 25 Q19 21 22 13" stroke={B} strokeWidth={1.8} fill="none" strokeLinecap="round" />
-    <path d="M14 25 Q9 21 8 15" stroke={B} strokeWidth={1.2} fill="none" strokeLinecap="round" />
+    <path d="M6 37 Q10 28 14 25 Q19 21 22 13" stroke={B} strokeWidth={2.6} fill="none" strokeLinecap="round" />
+    <path d="M14 25 Q9 21 8 15" stroke={B} strokeWidth={2} fill="none" strokeLinecap="round" />
     <Blossom x={22} y={13} r={5} /><Blossom x={8.5} y={15} r={3.6} /><Blossom x={16} y={30} r={3.4} />
   </>,
   // 蘭 Orchid: long blades, small red flower
@@ -166,14 +165,14 @@ const PLANTS: (() => React.ReactNode)[] = [
   </>,
   // 菊 Chrysanthemum: many-petalled head on a stem
   () => <>
-    <path d="M15 38 L15 22" stroke={G} strokeWidth={1.6} />
+    <path d="M15 38 L15 22" stroke={G} strokeWidth={2.4} />
     <Leaf d="M15 32 Q8 31 6 25 Q12 26 15 30 Z" /><Leaf d="M15 29 Q22 28 24 22 Q18 23 15 27 Z" />
     <Blossom x={15} y={16} r={8} petals={12} /><circle cx={15} cy={16} r={2.6} fill={B} />
   </>,
   // 竹 Bamboo: two stalks with nodes and leaves
   () => <>
     {[11, 19].map((x, j) => <g key={x}>
-      <rect x={x - 1.4} y={j ? 10 : 6} width={2.8} height={j ? 28 : 32} rx={1} fill={G} />
+      <rect x={x - 1.4} y={j ? 10 : 6} width={3.6} height={j ? 28 : 32} rx={1.2} fill={G} />
       {[14, 22, 30].map((y) => <rect key={y} x={x - 1.9} y={y + j * 2} width={3.8} height={0.9} fill={F} />)}
     </g>)}
     <Leaf d="M19 12 Q25 8 28 9 Q24 13 19 13 Z" /><Leaf d="M11 9 Q5 5 3 7 Q7 11 11 10 Z" c={B} />
@@ -181,24 +180,24 @@ const PLANTS: (() => React.ReactNode)[] = [
   </>,
   // 春 Spring: a sprout with a bud opening
   () => <>
-    <path d="M15 38 Q14 28 15 20" stroke={G} strokeWidth={1.6} fill="none" />
+    <path d="M15 38 Q14 28 15 20" stroke={G} strokeWidth={2.4} fill="none" />
     <Leaf d="M15 31 Q7 30 5 23 Q12 24 15 29 Z" /><Leaf d="M15 26 Q23 24 25 18 Q18 19 15 24 Z" />
     <Blossom x={15} y={15} r={6} /><circle cx={15} cy={15} r={1.6} fill={B} />
   </>,
   // 夏 Summer: lotus over a pad
   () => <>
-    <ellipse cx={15} cy={33} rx={11} ry={3.6} fill={G} /><path d="M15 33 L15 24" stroke={G} strokeWidth={1.4} />
+    <ellipse cx={15} cy={33} rx={11} ry={3.6} fill={G} /><path d="M15 33 L15 24" stroke={G} strokeWidth={2.2} />
     <path d="M15 24 Q8 21 8 13 Q12 17 15 24 Z" fill={R} /><path d="M15 24 Q22 21 22 13 Q18 17 15 24 Z" fill={R} />
     <path d="M15 24 Q11 16 15 9 Q19 16 15 24 Z" fill={R} /><path d="M15 24 Q13 19 15 15 Q17 19 15 24 Z" fill={F} />
   </>,
   // 秋 Autumn: a branch of red and navy leaves
   () => <>
-    <path d="M7 38 Q13 26 22 12" stroke={B} strokeWidth={1.5} fill="none" strokeLinecap="round" />
+    <path d="M7 38 Q13 26 22 12" stroke={B} strokeWidth={2.4} fill="none" strokeLinecap="round" />
     <Leaf d="M22 12 Q28 6 26 3 Q19 6 22 12 Z" c={R} /><Leaf d="M18 19 Q11 15 9 9 Q17 11 18 19 Z" c={R} />
     <Leaf d="M15 25 Q22 24 26 19 Q18 18 15 25 Z" c={G} /><Leaf d="M11 31 Q4 30 3 24 Q10 25 11 31 Z" c={R} />
   </>,
   // 冬 Winter: a navy snowflake
-  () => <g stroke={B} strokeWidth={1.6} strokeLinecap="round">
+  () => <g stroke={B} strokeWidth={2.4} strokeLinecap="round">
     {[0, 60, 120].map((a) => <line key={a} x1={15} y1={11} x2={15} y2={33} transform={`rotate(${a} 15 22)`} />)}
     {[0, 60, 120, 180, 240, 300].map((a) => <g key={a} transform={`rotate(${a} 15 22)`}>
       <line x1={15} y1={15} x2={12} y2={12.5} /><line x1={15} y1={15} x2={18} y2={12.5} />

@@ -4,7 +4,7 @@ import { TileArt } from './TileFace'
 
 /*
  * Tile component. Dots, bamboo, White dragon and flowers are flat vector art (TileFace.tsx);
- * characters, winds, 中 and 發 are serif glyphs. Names show on hover (title) and to screen readers.
+ * characters, winds, 中 and 發 are bold Noto Sans TC glyphs, like the intro's wind tiles. Names show on hover (title) and to screen readers.
  * States: suggested (coach pick), selected (lifted), last (latest discard), back (face down).
  * Sizes: md (hand), sm (melds, pond, opponents), xs (pond on phones).
  */
@@ -26,8 +26,10 @@ const sizes: Record<Size, string> = {
   xs: 'w-[22px] h-[30px] rounded-[3px] shadow-[0_2px_0_var(--tile-edge)]',
   inline: 'w-[17px] h-[23px] rounded-[3px] shadow-[0_1px_0_var(--tile-edge)]',
 }
-const glyph: Record<Size, string> = { md: 'text-[21px]', sm: 'text-sm', xs: 'text-[11px]', inline: 'text-[10px]' }
-const sub: Record<Size, string> = { md: 'text-[13px]', sm: 'text-[9px]', xs: 'text-[8px]', inline: 'text-[7px] -mt-px' }
+// Glyph sizes follow the intro's wind tiles: bold Noto Sans TC at ~45% of tile height.
+const glyph: Record<Size, string> = { md: 'text-[calc(var(--tile-h)*0.45)]', sm: 'text-[calc(var(--tile-h-sm)*0.45)]', xs: 'text-[13px]', inline: 'text-[10px]' }
+const num: Record<Size, string> = { md: 'text-[calc(var(--tile-h)*0.36)]', sm: 'text-[calc(var(--tile-h-sm)*0.36)]', xs: 'text-[11px]', inline: 'text-[8px]' }
+const sub: Record<Size, string> = { md: 'text-[calc(var(--tile-h)*0.28)]', sm: 'text-[calc(var(--tile-h-sm)*0.28)]', xs: 'text-[8px]', inline: 'text-[6px]' }
 
 // Glyph colours follow the traditional tiles: navy numbers and winds, red 中, green 發.
 function glyphColor(k: TileKind) {
@@ -56,11 +58,11 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
   const isArt = (tile >= 9 && tile < 27) || tile === 33 || tile >= 34
   const face = isArt ? pic : tile < 9 ? (
     <>
-      <span className={cn('font-serif font-black text-suit-dots', glyph[size])}>{n.zh[0]}</span>
-      <span className={cn('mt-px font-serif font-bold text-hk-red', sub[size])}>{n.zh[1]}</span>
+      <span className={cn('font-zh font-bold text-suit-dots', num[size])}>{n.zh[0]}</span>
+      <span className={cn('mt-[0.08em] font-zh font-bold text-hk-red', sub[size])}>{n.zh[1]}</span>
     </>
   ) : (
-    <span className={cn('font-serif font-black', glyph[size], glyphColor(tile))}>{n.zh}</span>
+    <span className={cn('font-zh font-bold', glyph[size], glyphColor(tile))}>{n.zh}</span>
   )
   const label = `${n.zh} ${n.en}`
   const content = (

@@ -85,11 +85,11 @@ function Actions({ c }: { c: GameController }) {
             Kong 槓 {zh(k.tile)}
           </Button>
         ))}
+        <span className="text-xs text-muted-foreground/70">{c.selected != null ? 'or tap the tile again' : 'Select a tile'}</span>
         <Button size="lg" disabled={c.selected == null} onClick={() => c.selected != null && c.answerTurn({ type: 'discard', tile: c.selected })}
           className="disabled:opacity-40">
           {c.selected != null ? <>Discard {zh(c.selected)} {MJ.tileName(c.selected).en}</> : 'Discard'}
         </Button>
-        <span className="text-xs text-muted-foreground/70">{c.selected != null ? 'or tap the tile again' : 'Select a tile'}</span>
       </>
     )
   } else {
@@ -113,5 +113,5 @@ function Actions({ c }: { c: GameController }) {
       </>
     )
   }
-  return <div className="mt-3 flex min-h-11 flex-wrap items-center gap-2 [&_button]:min-h-11">{body}</div>
+  return <div className="mt-3 flex min-h-11 flex-wrap items-center justify-end gap-2 [&_button]:min-h-11">{body}</div>
 }

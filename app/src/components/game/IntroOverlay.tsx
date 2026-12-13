@@ -152,52 +152,70 @@ export function IntroOverlay({ c }: { c: GameController }) {
       ], { duration: 550, delay: rand(0, 160), easing: 'cubic-bezier(.2,.8,.3,1)' })))
       if (cancelled) return
 
-      // Each player's hands work the part of the pile nearest their seat.
+      // Each player scrubs the part of the pile nearest them: their hand makes loose circles,
+      // and tiles near the hand get pushed along with momentum and friction. Bursts are staggered
+      // and overlap, so different sections churn at different times. The motion is simulated up
+      // front, then played back as smooth per-tile paths.
       const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]]
-      const hands = dirs.map(([dx, dy]) => ({ x: cx + dx * r * 0.42, y: cy + dy * r * 0.42 }))
-      const group = cur.map((p) => {
-        let best = 0
-        hands.forEach((h, g) => { if (Math.hypot(p.x - h.x, p.y - h.y) < Math.hypot(p.x - hands[best].x, p.y - hands[best].y)) best = g })
-        return best
-      })
-      // Burst schedule: 3 rounds; within a round players start at staggered, shuffled times and overlap.
-      const bursts: { g: number; start: number; dur: number; turn: number }[] = []
+      const base = dirs.map(([dx, dy]) => ({ x: cx + dx * r * 0.4, y: cy + dy * r * 0.4 }))
+      const bursts: { g: number; start: number; dur: number; spin: number; phase: number; period: number }[] = []
       for (let round = 0; round < 3; round++) {
         const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5)
         order.forEach((g, n) => bursts.push({
-          g, start: round * 900 + n * 220 + rand(0, 120), dur: rand(650, 850),
-          turn: (g % 2 ? 1 : -1) * (round % 2 ? -1 : 1) * rand(70, 120),
+          g, start: round * 0.95 + n * 0.22 + rand(0, 0.12), dur: rand(0.75, 1.0),
+          spin: (g % 2 ? 1 : -1) * (round % 2 ? -1 : 1), phase: rand(0, Math.PI * 2), period: rand(0.55, 0.8),
         }))
       }
-      const waits: Promise<unknown>[] = []
-      for (const b of bursts.sort((p, q) => p.start - q.start)) {
-        const h = hands[b.g]
-        tiles.forEach((el, i) => {
-          if (group[i] !== b.g) return
-          const from = cur[i]
-          const dx = from.x - h.x, dy = from.y - h.y
-          const pts = [1 / 3, 2 / 3, 1].map((f) => {
-            const a = (b.turn * f * Math.PI) / 180, jr = 1 + rand(-0.12, 0.12)
-            return {
-              x: h.x + (dx * Math.cos(a) - dy * Math.sin(a)) * jr,
-              y: h.y + (dx * Math.sin(a) + dy * Math.cos(a)) * jr,
-              rot: from.rot + b.turn * f + rand(-20, 20),
-            }
-          })
-          // Keep tiles on the table.
-          const to = pts[2]
-          const d = Math.hypot(to.x - cx, to.y - cy)
-          if (d > r * 0.98) { to.x = cx + ((to.x - cx) / d) * r * 0.98; to.y = cy + ((to.y - cy) / d) * r * 0.98 }
-          waits.push(play(el, [
-            { transform: at(from.x, from.y, from.rot), opacity: 1 },
-            { transform: at(pts[0].x, pts[0].y, pts[0].rot), offset: 0.33 },
-            { transform: at(pts[1].x, pts[1].y, pts[1].rot), offset: 0.66 },
-            { transform: at(to.x, to.y, to.rot), opacity: 1 },
-          ], { duration: b.dur, delay: b.start + rand(0, 90), easing: 'ease-in-out' }))
-          cur[i] = to
-        })
+      const T = Math.max(...bursts.map((q) => q.start + q.dur)) + 0.25
+      const dt = 1 / 40, steps = Math.ceil(T / dt)
+      const rho = r * 0.26, sigma = r * 0.32
+      const st = cur.map((p) => ({ ...p, vx: 0, vy: 0, vr: 0 }))
+      const track = st.map((p) => [{ x: p.x, y: p.y, rot: p.rot }])
+      for (let n = 1; n <= steps; n++) {
+        const t = n * dt
+        for (const q of bursts) {
+          const u = (t - q.start) / q.dur
+          if (u <= 0 || u >= 1) continue
+          const env = Math.sin(Math.PI * u) ** 2
+          const w = (q.spin * 2 * Math.PI) / q.period
+          const ang = q.phase + w * (t - q.start)
+          const hx = base[q.g].x + Math.cos(ang) * rho, hy = base[q.g].y + Math.sin(ang) * rho
+          const hvx = -Math.sin(ang) * rho * w, hvy = Math.cos(ang) * rho * w
+          for (const p of st) {
+            const dx = p.x - hx, dy = p.y - hy
+            const f = env * Math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma))
+            if (f < 0.01) continue
+            // drag along with the hand, swirl around it, and a little pull in so tiles stay gathered
+            p.vx += (hvx * 0.55 - dy * q.spin * 1.6 - dx * 0.35) * f * dt * 6
+            p.vy += (hvy * 0.55 + dx * q.spin * 1.6 - dy * 0.35) * f * dt * 6
+            p.vr += q.spin * 420 * f * dt * (0.6 + Math.random() * 0.8)
+          }
+        }
+        // tiles bump each other apart instead of stacking up
+        const gapMin = tw * 1.05
+        for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) {
+          const a = st[i], c2 = st[j]
+          const dx = c2.x - a.x, dy = c2.y - a.y, d = Math.hypot(dx, dy) || 0.01
+          if (d < gapMin) {
+            const push = ((gapMin - d) / d) * 4
+            a.vx -= dx * push * dt * 6; a.vy -= dy * push * dt * 6; c2.vx += dx * push * dt * 6; c2.vy += dy * push * dt * 6
+          }
+        }
+        for (const p of st) {
+          // the pile slumps back toward the middle only once a tile strays far out
+          const off = Math.hypot(p.x - cx, p.y - cy)
+          if (off > r * 0.6) { p.vx += (cx - p.x) * 0.8 * dt; p.vy += (cy - p.y) * 0.8 * dt }
+          p.vx *= 0.9; p.vy *= 0.9; p.vr *= 0.88
+          p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt
+          const d = Math.hypot(p.x - cx, p.y - cy)
+          if (d > r * 0.97) { p.x = cx + ((p.x - cx) / d) * r * 0.97; p.y = cy + ((p.y - cy) / d) * r * 0.97; p.vx *= -0.3; p.vy *= -0.3 }
+        }
+        if (n % 2 === 0 || n === steps) st.forEach((p, i) => track[i].push({ x: p.x, y: p.y, rot: p.rot }))
       }
-      await Promise.all(waits)
+      await Promise.all(tiles.map((el, i) => play(el,
+        track[i].map((q) => ({ transform: at(q.x, q.y, q.rot), opacity: 1 })),
+        { duration: T * 1000, easing: 'linear' })))
+      st.forEach((p, i) => { cur[i] = p })
       if (cancelled) return
       const wallPos = (i: number) => {
         const s = Math.floor(i / perSide), j = (i % perSide) - (perSide - 1) / 2

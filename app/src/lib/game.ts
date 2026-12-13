@@ -71,7 +71,7 @@ export class GameController extends Conversation {
     const seatLine = myWind === 0
       ? 'You drew the 東 East seat, so you deal and go first.'
       : `You drew the ${MJ.WIND_ZH[myWind]} ${MJ.WIND_EN[myWind]} seat. 東 East (${seatName(g, dealer)}) deals and goes first; play moves to the right, so your turn comes after ${seatName(g, (HUMAN + 3) % 4)}.`
-    this.say(`Welcome! ${seatLine} Your goal: build **4 sets + 1 pair**. A set is a pong (three of a kind, like 五五五) or a chow (a run in one suit, like 三四五).`)
+    this.say(`Welcome! ${seatLine} Your goal: build **4 sets + 1 pair**. A set is a pong (three of a kind, like 五萬五萬五萬) or a chow (a run in one suit, like 三索四索五索).`)
     this.say('Each turn you draw one tile and discard one. I count how many tiles you are **away from ready**. Ready (聽牌) means one more tile wins. My pick gets a highlight in your hand.')
     if (rules.minFaan > 0) this.say(`This table needs at least ${rules.minFaan} faan to win. Open the scoring guide to see what earns faan.`, 'warn')
     const fl = g.players[HUMAN].flowers

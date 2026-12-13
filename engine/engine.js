@@ -565,7 +565,7 @@
       removeTiles(hand, [best.tile]);
       const fake = { ...state, players: state.players.map((x) => (x.seat === seat ? { ...x, hand } : x)) };
       const w = waits(fake, seat);
-      const names = w.map((x) => tileName(x.tile).zh).join(' ');
+      const names = w.map((x) => (isHonor(x.tile) ? label(x.tile) : tileName(x.tile).zh)).join(', ');
       text = `Discard ${name}. Your hand will be ready (聽牌): any of ${names} wins it.`;
       const min = state.rules.minFaan;
       const good = w.filter((x) => x.faan >= min);

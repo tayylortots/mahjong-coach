@@ -3,12 +3,12 @@ import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
-import { MJ } from '@/lib/mj'
 import type { GameController } from '@/lib/game'
 import type { Conversation } from '@/lib/conversation'
 import { askCoach } from '@/lib/coach'
 import { ChatInput } from './ChatInput'
 import { RichText } from './RichText'
+import { ScoringTable } from './ScoringTable'
 
 const tone = {
   tip: 'border-b border-dashed border-hk-green/40 pb-3',
@@ -38,8 +38,8 @@ export function CoachLog({ c, className, children }: { c: Conversation; classNam
       {c.messages.map((m) => (
         <div key={m.id} className={cn('text-sm [overflow-wrap:anywhere]', tone[m.tone])}>
           {m.tone !== 'event' && m.tone !== 'user' && <ToneLabel tone={m.tone} />}
-          {m.pending && !m.text ? <span className="animate-pulse text-muted-foreground">Thinking…</span> : <span className={cn('whitespace-pre-wrap', m.error && 'text-muted-foreground')}><RichText text={m.text} /></span>}
-          {m.aside && <span className="mt-1 block text-xs text-muted-foreground"><RichText text={m.aside} /></span>}
+          {m.pending && !m.text ? <span className="animate-pulse text-muted-foreground">Thinking…</span> : <span className={cn('whitespace-pre-wrap', m.error && 'text-muted-foreground')}><RichText text={m.text} tiles /></span>}
+          {m.aside && <span className="mt-1 block text-xs text-muted-foreground"><RichText text={m.aside} tiles /></span>}
         </div>
       ))}
       {children}
@@ -57,27 +57,6 @@ export function HintSwitch({ c }: { c: GameController }) {
   )
 }
 
-/** The faan table, opened from the 番 button beside the chat box. */
-export function ScoringTable() {
-  const F = MJ.DEFAULT_FAAN, H = MJ.HAND
-  const rows: [[string, string], number | string][] = Object.keys(F)
-    .map((k) => [H[k], F[k]] as [[string, string], number])
-    .sort((a, b) => a[1] - b[1])
-  rows.push([H.allHonors, 'Limit'], [H.thirteenOrphans, 'Limit'])
-  return (
-    <table className="w-full text-sm">
-      <tbody>
-        {rows.map(([n, f]) => (
-          <tr key={n[0]} className="border-b border-border/60 last:border-0">
-            <td className="py-1.5"><span className="font-zh font-bold">{n[0]}</span> {n[1]}</td>
-            <td className="py-1.5 text-right tabular-nums">{f}{typeof f === 'number' ? ' faan' : ''}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
 export function ScoringButton() {
   return (
     <Popover>
@@ -85,10 +64,10 @@ export function ScoringButton() {
         <button type="button" aria-label="Scoring guide" title="Scoring guide 番數"
           className="seal seal-green size-10 shrink-0 font-zh text-base font-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">番</button>
       </PopoverTrigger>
-      <PopoverContent side="top" align="start" sideOffset={10} className="sign w-80 bg-card p-3">
+      <PopoverContent side="top" align="start" sideOffset={10} className="sign w-[min(26rem,calc(100vw-1.5rem))] bg-card p-3">
         <h3 className="mb-1 flex items-baseline gap-2 text-base text-hk-green"><span className="font-serif text-lg font-black">番數</span>Scoring guide</h3>
         <p className="mb-2 text-xs text-muted-foreground">Faan this app awards. House rules vary between real tables.</p>
-        <div className="max-h-[50vh] overflow-y-auto pr-1"><ScoringTable /></div>
+        <div className="max-h-[60vh] overflow-y-auto pr-1"><ScoringTable /></div>
       </PopoverContent>
     </Popover>
   )

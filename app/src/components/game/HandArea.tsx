@@ -46,7 +46,7 @@ export function HandArea({ c }: { c: GameController }) {
       {pending && tip && (
         <div className="mt-3 border-y-2 border-dashed border-hk-green/40 py-2 text-sm lg:mt-2 lg:py-1 lg:text-[13px] xl:hidden">
           <ToneLabel tone={tip.tone} />
-          <RichText text={tip.text} />
+          <RichText text={tip.text} tiles />
         </div>
       )}
 

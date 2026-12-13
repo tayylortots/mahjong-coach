@@ -6,7 +6,7 @@ import { MJ, type Tile as TileKind } from '@/lib/mj'
  * States: suggested (coach pick), selected (lifted), last (latest discard), back (face down).
  * Sizes: md (hand), sm (melds, pond, opponents), xs (pond on phones).
  */
-type Size = 'md' | 'sm' | 'xs'
+type Size = 'md' | 'sm' | 'xs' | 'inline'
 interface TileProps {
   tile?: TileKind
   size?: Size
@@ -22,9 +22,10 @@ const sizes: Record<Size, string> = {
   md: 'w-[var(--tile-w)] h-[var(--tile-h)] rounded-md shadow-[0_3px_0_var(--tile-edge)]',
   sm: 'w-[var(--tile-w-sm)] h-[var(--tile-h-sm)] rounded-[4px] shadow-[0_2px_0_var(--tile-edge)]',
   xs: 'w-[22px] h-[30px] rounded-[3px] shadow-[0_2px_0_var(--tile-edge)]',
+  inline: 'w-[17px] h-[23px] rounded-[3px] shadow-[0_1px_0_var(--tile-edge)]',
 }
-const glyph: Record<Size, string> = { md: 'text-[22px]', sm: 'text-sm', xs: 'text-[11px]' }
-const sub: Record<Size, string> = { md: 'text-[13px]', sm: 'text-[9px]', xs: 'text-[8px]' }
+const glyph: Record<Size, string> = { md: 'text-[22px]', sm: 'text-sm', xs: 'text-[11px]', inline: 'text-[10px]' }
+const sub: Record<Size, string> = { md: 'text-[13px]', sm: 'text-[9px]', xs: 'text-[8px]', inline: 'text-[7px] -mt-px' }
 
 function suitColor(k: TileKind) {
   if (MJ.isSuited(k)) return ['text-suit-characters', 'text-suit-dots', 'text-suit-bamboo'][Math.floor(k / 9)]

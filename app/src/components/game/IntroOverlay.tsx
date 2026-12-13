@@ -163,12 +163,12 @@ export function IntroOverlay({ c }: { c: GameController }) {
         const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5)
         order.forEach((g, n) => bursts.push({
           g, start: round * 0.95 + n * 0.22 + rand(0, 0.12), dur: rand(0.75, 1.0),
-          spin: (g % 2 ? 1 : -1) * (round % 2 ? -1 : 1), phase: rand(0, Math.PI * 2), period: rand(0.55, 0.8),
+          spin: (g % 2 ? 1 : -1) * (round % 2 ? -1 : 1), phase: rand(0, Math.PI * 2), period: rand(0.4, 0.6),
         }))
       }
       const T = Math.max(...bursts.map((q) => q.start + q.dur)) + 0.25
       const dt = 1 / 40, steps = Math.ceil(T / dt)
-      const rho = r * 0.26, sigma = r * 0.32
+      const rho = r * 0.34, sigma = r * 0.34
       const st = cur.map((p) => ({ ...p, vx: 0, vy: 0, vr: 0 }))
       const track = st.map((p) => [{ x: p.x, y: p.y, rot: p.rot }])
       for (let n = 1; n <= steps; n++) {
@@ -186,9 +186,9 @@ export function IntroOverlay({ c }: { c: GameController }) {
             const f = env * Math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma))
             if (f < 0.01) continue
             // drag along with the hand, swirl around it, and a little pull in so tiles stay gathered
-            p.vx += (hvx * 0.55 - dy * q.spin * 1.6 - dx * 0.35) * f * dt * 6
-            p.vy += (hvy * 0.55 + dx * q.spin * 1.6 - dy * 0.35) * f * dt * 6
-            p.vr += q.spin * 420 * f * dt * (0.6 + Math.random() * 0.8)
+            p.vx += (hvx * 1.0 - dy * q.spin * 2.4 - dx * 0.35) * f * dt * 9
+            p.vy += (hvy * 1.0 + dx * q.spin * 2.4 - dy * 0.35) * f * dt * 9
+            p.vr += q.spin * 900 * f * dt * (0.4 + Math.random() * 1.2)
           }
         }
         // tiles bump each other apart instead of stacking up
@@ -197,7 +197,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
           const a = st[i], c2 = st[j]
           const dx = c2.x - a.x, dy = c2.y - a.y, d = Math.hypot(dx, dy) || 0.01
           if (d < gapMin) {
-            const push = ((gapMin - d) / d) * 4
+            const push = ((gapMin - d) / d) * 6
             a.vx -= dx * push * dt * 6; a.vy -= dy * push * dt * 6; c2.vx += dx * push * dt * 6; c2.vy += dy * push * dt * 6
           }
         }
@@ -205,7 +205,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
           // the pile slumps back toward the middle only once a tile strays far out
           const off = Math.hypot(p.x - cx, p.y - cy)
           if (off > r * 0.6) { p.vx += (cx - p.x) * 0.8 * dt; p.vy += (cy - p.y) * 0.8 * dt }
-          p.vx *= 0.9; p.vy *= 0.9; p.vr *= 0.88
+          p.vx *= 0.93; p.vy *= 0.93; p.vr *= 0.9
           p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt
           const d = Math.hypot(p.x - cx, p.y - cy)
           if (d > r * 0.97) { p.x = cx + ((p.x - cx) / d) * r * 0.97; p.y = cy + ((p.y - cy) / d) * r * 0.97; p.vx *= -0.3; p.vy *= -0.3 }

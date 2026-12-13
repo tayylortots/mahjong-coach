@@ -90,8 +90,8 @@
         fitLogo()
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitLogo(); measure() })
         measure()
-        // Fill the table loosely: roughly one tile per 9 tile-areas of open space, 16 to 48 tiles.
-        N = Math.round(Math.max(16, Math.min(48, (W * H - (box.r - box.l) * (box.b - box.t)) / (tw * th * 9))))
+        // Fill the table: roughly one tile per 4.5 tile-areas of open space, 28 to 90 tiles.
+        N = Math.round(Math.max(28, Math.min(90, (W * H - (box.r - box.l) * (box.b - box.t)) / (tw * th * 4.5))))
         for (var i = 0; i < N; i++) {
           var el = document.createElement('div'), f = faces[Math.floor(i / 2) % faces.length], down = i % 2 === 1
           el.className = 't' + (down ? ' back' : '')

@@ -18,7 +18,9 @@ const STAGES = [
 // Chinese dice: the 1 and 4 faces have red pips.
 const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+/** Pace of the whole intro: raise to slow everything down. */
+const SLOW = 1.4
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms * SLOW))
 const rand = (a: number, b: number) => a + Math.random() * (b - a)
 
 /** A tile drawn like the Tile component: cream face or green back, tile-edge outline and lip. */
@@ -64,7 +66,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
     const anims: Animation[] = []
     const L = layer.current!
     const play = (el: HTMLElement, frames: Keyframe[], o: KeyframeAnimationOptions) => {
-      const a = el.animate(frames, { fill: 'forwards', easing: 'cubic-bezier(.25,.7,.3,1)', ...o })
+      const a = el.animate(frames, { fill: 'forwards', easing: 'cubic-bezier(.25,.7,.3,1)', ...o, duration: Number(o.duration ?? 0) * SLOW, delay: Number(o.delay ?? 0) * SLOW })
       anims.push(a)
       return a.finished.catch(() => undefined)
     }
@@ -84,6 +86,8 @@ export function IntroOverlay({ c }: { c: GameController }) {
 
       // 1. Draw seats.
       setStage(0)
+      await sleep(900)
+      if (cancelled) return
       const row = (i: number) => cx + (i - 1.5) * (tw + 10 * k)
       const pos = [0, 1, 2, 3]
       const winds = pos.map((s) => { const el = tileEl(k); el.style.transform = at(row(s), cy); L.appendChild(el); return el })
@@ -115,6 +119,8 @@ export function IntroOverlay({ c }: { c: GameController }) {
 
       // 2. Wash: tiles spread out and swirl, then stack into four walls.
       setStage(1); setCaption('')
+      await sleep(900)
+      if (cancelled) return
       const N = perSide * 4
       const tiles = Array.from({ length: N }, () => { const el = tileEl(k); el.style.opacity = '0'; L.appendChild(el); return el })
       await Promise.all(tiles.map((el, i) => {
@@ -139,6 +145,8 @@ export function IntroOverlay({ c }: { c: GameController }) {
 
       // 3. Roll three dice inside the walls.
       setStage(2); setCaption('')
+      await sleep(900)
+      if (cancelled) return
       const ds = Math.min(40 * k, (2 * r - th) / 3.8)
       const dice = [0, 1, 2].map((i) => {
         const d = document.createElement('div')
@@ -151,7 +159,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
         L.appendChild(d)
         return d
       })
-      const spin = setInterval(() => dice.forEach((d) => diceFace(d, 1 + Math.floor(Math.random() * 6), ds / 40)), 90)
+      const spin = setInterval(() => dice.forEach((d) => diceFace(d, 1 + Math.floor(Math.random() * 6), ds / 40)), 110)
       await Promise.all(dice.map((d, i) => play(d, [
         { transform: `translate(${rand(-r * 0.5, r * 0.5)}px, ${rand(-r * 0.4, r * 0.4)}px) rotate(0deg)`, opacity: 0 },
         { opacity: 1, offset: 0.1 },
@@ -166,6 +174,8 @@ export function IntroOverlay({ c }: { c: GameController }) {
 
       // 4. Deal: tiles go out to the four hands, starting with East.
       setStage(3); setCaption('')
+      await sleep(900)
+      if (cancelled) return
       dice.forEach((d) => play(d, [{ opacity: 1 }, { opacity: 0 }], { duration: 350 }))
       const order = [0, 1, 2, 3].map((n) => (g.dealer + n) % 4)
       await Promise.all(tiles.map((el, i) => {

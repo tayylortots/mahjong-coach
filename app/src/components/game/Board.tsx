@@ -17,7 +17,6 @@ function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; c
       <div className={cn('min-h-0 flex-1 overflow-y-auto p-1.5 sm:p-2.5', inner)}>
       <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs uppercase sm:text-sm">
         <span className="seal seal-green size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> {seatName(g, seat)}
-        <FlowerTray p={p} className="ml-auto" />
         <span className="w-full font-sans text-xs font-normal normal-case text-muted-foreground">{p.hand.length} in hand</span>
       </h2>
       <div className={cn('mt-1.5 flex flex-wrap gap-px', !reveal && 'max-sm:hidden')}>
@@ -25,6 +24,7 @@ function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; c
           ? MJ.sortTiles(p.hand).map((t, i) => <Tile key={i} tile={t} size="xs" />)
           : p.hand.map((_, i) => <Tile key={i} back size="xs" />)}
       </div>
+      {p.flowers.length > 0 && <div className="mt-1.5"><FlowerTray p={p} /></div>}
       <Melds p={p} reveal={reveal} size="xs" />
       </div>
     </div>

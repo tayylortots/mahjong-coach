@@ -180,12 +180,12 @@
         }
         raf = requestAnimationFrame(step)
 
-        // The app calls this once it has rendered. The loading screen stays up for at least 5 seconds
+        // The app calls this once it has rendered. The loading screen stays up for at least 7 seconds
         // so there is time to play with it. Add ?loading to the address to keep it up for review.
         var hold = new URLSearchParams(location.search).has('loading')
         window.__mjBootDone = function () {
           if (hold) return
-          var wait = Math.max(0, 5000 - (performance.now() - start))
+          var wait = Math.max(0, 7000 - (performance.now() - start))
           setTimeout(function () {
             boot.classList.add('done')
             setTimeout(function () { cancelAnimationFrame(raf); boot.remove() }, 450)

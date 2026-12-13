@@ -6,6 +6,8 @@ import { HandArea } from './HandArea'
 import { FlowerTray, Melds } from './Melds'
 import { IntroOverlay } from './IntroOverlay'
 import { Bursts } from './Bursts'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { DiscardsDialog, type DiscardsView } from './DiscardsDialog'
 
 function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; className?: string; inner?: string }) {
   const p = g.players[seat]
@@ -32,37 +34,91 @@ function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; c
 }
 
 // Discard pond: you at the bottom, South bot right, West bot across, North bot left.
+// On desktop each zone shows as many recent discards as fit; older ones fold into a "+N" chip
+// that opens the full discards view. Below lg the pond grows with its content instead.
 function Pond({ g }: { g: GameState }) {
-  const area = ['[grid-area:b] justify-center content-end', '[grid-area:r] content-center', '[grid-area:t] justify-center', '[grid-area:l] justify-end content-center']
-  const last = g.lastDiscard
+  const [open, setOpen] = useState(false)
+  const [view, setView] = useState<DiscardsView>('player')
+  const show = (v: DiscardsView) => { setView(v); setOpen(true) }
+  const area = ['[grid-area:b]', '[grid-area:r]', '[grid-area:t]', '[grid-area:l]']
+  const align = ['justify-center content-end', 'content-center', 'justify-center content-start', 'justify-end content-center']
   return (
     <div className="sign bg-pond p-1 sm:min-h-72 lg:h-full lg:min-h-0">
     <div
-      className="grid h-full gap-2 overflow-y-auto p-2 sm:p-3"
+      className="grid h-full gap-2 overflow-y-auto p-2 sm:p-3 lg:grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:overflow-hidden"
       style={{ gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)', gridTemplateAreas: '"t t t" "l c r" "b b b"' }}
       aria-label="Discards"
     >
       {g.players.map((p) => (
-        <div
-          key={p.seat}
-          aria-label={`${seatName(g, p.seat)} discards`}
-          className={cn('flex flex-wrap gap-0.5 p-1', area[p.seat], (p.seat === 0 || p.seat === 2) && 'mx-auto w-full max-w-[300px]', last?.from === p.seat && 'bg-hk-red/5')}
-        >
-          {p.discards.map((t, i) => (
-            // The newest tile slides in from its player's side (class discard-in, direction from the seat).
-            <span key={i} className={i === p.discards.length - 1 ? `discard-in discard-from-${p.seat} inline-flex` : 'contents'}>
-              <Tile tile={t} size="sm" className="max-sm:hidden" last={last?.from === p.seat && i === p.discards.length - 1} />
-              <Tile tile={t} size="xs" className="sm:hidden" last={last?.from === p.seat && i === p.discards.length - 1} />
-            </span>
-          ))}
-        </div>
+        <Zone key={p.seat} g={g} seat={p.seat} className={area[p.seat]} align={align[p.seat]} onMore={() => show('player')} />
       ))}
       <div className="flex min-w-16 flex-col items-center justify-center gap-1 p-1 text-center text-[11px] text-hk-green [grid-area:c] sm:min-w-28 lg:min-w-20">
-        <span className="seal size-14 font-serif text-3xl font-black sm:size-20 sm:text-5xl lg:size-[clamp(48px,8vh,80px)] lg:text-[clamp(26px,4.6vh,48px)]" aria-label={`${MJ.WIND_EN[g.roundWind]} round`}>{MJ.WIND_ZH[g.roundWind]}</span>
+        <span className="seal size-14 font-serif text-3xl font-black sm:size-20 sm:text-5xl lg:size-[clamp(44px,7vh,80px)] lg:text-[clamp(24px,4vh,48px)]" aria-label={`${MJ.WIND_EN[g.roundWind]} round`}>{MJ.WIND_ZH[g.roundWind]}</span>
         <span className="font-bold uppercase">{MJ.WIND_EN[g.roundWind]} round</span>
         <span><b>{g.wall.length}</b> in wall</span>
+        <button type="button" onClick={() => show('count')}
+          className="mt-1 rounded-full border-2 border-hk-green px-2 py-1 font-bold uppercase leading-none hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
+          <span className="font-zh">棄牌</span> All discards
+        </button>
       </div>
     </div>
+    <DiscardsDialog g={g} open={open} onOpenChange={setOpen} view={view} onView={setView} />
+    </div>
+  )
+}
+
+const GAP = 2 // gap-0.5 between pond tiles
+const PAD = 4 // p-1 inside a zone
+
+function Zone({ g, seat, className, align, onMore }: { g: GameState; seat: number; className: string; align: string; onMore: () => void }) {
+  const p = g.players[seat]
+  const last = g.lastDiscard
+  const ref = useRef<HTMLDivElement>(null)
+  const [cap, setCap] = useState(Infinity)
+
+  // Measure how many pond tiles fit in this zone (desktop only, where the zone has a fixed size).
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => {
+      if (!window.matchMedia('(min-width: 1024px)').matches) return setCap(Infinity)
+      const probe = el.querySelector<HTMLElement>('[data-pond-tile]')
+      if (!probe) return setCap(Infinity)
+      const tw = probe.offsetWidth, th = probe.offsetHeight + 2 // + tile edge shadow
+      const cols = Math.max(1, Math.floor((el.clientWidth - PAD * 2 + GAP) / (tw + GAP)))
+      const rows = Math.max(1, Math.floor((el.clientHeight - PAD * 2 + GAP) / (th + GAP)))
+      setCap(cols * rows)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [p.discards.length > 0])
+
+  const n = p.discards.length
+  const hidden = n > cap ? n - (cap - 1) : 0 // keep one slot for the chip
+  return (
+    <div className={cn('relative min-h-0 min-w-0', className)}>
+      <div
+        ref={ref}
+        aria-label={`${seatName(g, seat)} discards`}
+        className={cn('flex flex-wrap gap-0.5 p-1 lg:absolute lg:inset-0 lg:overflow-hidden', align, (seat === 0 || seat === 2) && 'mx-auto w-full max-w-[300px]', last?.from === seat && 'bg-hk-red/5')}
+      >
+        {hidden > 0 && (
+          <button type="button" onClick={onMore}
+            aria-label={`${hidden} older discards from ${seatName(g, seat)}. Show all discards`}
+            className="inline-flex h-[var(--tile-h-sm)] w-[var(--tile-w-sm)] items-center justify-center rounded-[4px] border-2 border-dashed border-hk-green/60 font-display text-xs font-bold text-hk-green hover:bg-hk-green/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
+            +{hidden}
+          </button>
+        )}
+        {p.discards.map((t, i) => i < hidden ? null : (
+          // The newest tile slides in from its player's side (class discard-in, direction from the seat).
+          <span key={i} data-pond-tile className={cn('inline-flex', i === n - 1 && `discard-in discard-from-${seat}`)}>
+            <Tile tile={t} size="sm" className="max-sm:hidden" last={last?.from === seat && i === n - 1} />
+            <Tile tile={t} size="xs" className="sm:hidden" last={last?.from === seat && i === n - 1} />
+          </span>
+        ))}
+      </div>
     </div>
   )
 }

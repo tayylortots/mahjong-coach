@@ -212,3 +212,25 @@
   /* Thick rule with a thin rule under it. */
   .rule-double { border-bottom: 4px solid var(--hk-green); box-shadow: 0 3px 0 var(--background), 0 4px 0 var(--hk-green); }
 }
+
+/* ---- Table motion ---- */
+/* A discarded tile slides in from its player's side of the table. */
+.discard-in { animation: discard-in 520ms cubic-bezier(.2,.8,.25,1) both; }
+.discard-from-0 { --dx: 0px; --dy: 70px; --dr: -8deg; }
+.discard-from-1 { --dx: 70px; --dy: 0px; --dr: 8deg; }
+.discard-from-2 { --dx: 0px; --dy: -70px; --dr: 8deg; }
+.discard-from-3 { --dx: -70px; --dy: 0px; --dr: -8deg; }
+@keyframes discard-in {
+  from { transform: translate(var(--dx), var(--dy)) rotate(var(--dr)) scale(1.35); opacity: 0; }
+  55% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+/* Signboard "pow": pops in with an overshoot, wobbles, then fades. */
+.pow { animation: pow-in 460ms cubic-bezier(.2,.9,.3,1.35) both, pow-out 320ms ease-in 1350ms forwards; }
+@keyframes pow-in {
+  0% { transform: scale(.2) rotate(-14deg); opacity: 0; }
+  60% { transform: scale(1.1) rotate(4deg); opacity: 1; }
+  80% { transform: scale(.97) rotate(-2deg); }
+  100% { transform: scale(1) rotate(-3deg); opacity: 1; }
+}
+@keyframes pow-out { to { transform: scale(1.08) rotate(-3deg); opacity: 0; } }

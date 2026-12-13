@@ -9,6 +9,12 @@ export type Pending =
   | { kind: 'turn'; opts: SelfOptions; resolve: (a: TurnAction) => void }
   | { kind: 'claim'; opts: ClaimOptions; resolve: (a: Claim) => void }
 
+export type BurstKind = 'pong' | 'chow' | 'kong' | 'flower' | 'win'
+export interface Burst { id: number; seat: number; kind: BurstKind; tile: Tile }
+
+/** Pacing, in ms. Raise to slow the table down. */
+export const PACE = { botThink: 1000, afterDiscard: 700, burst: 1300 }
+
 export type TurnAction = { type: 'discard'; tile: Tile } | { type: 'win' } | { type: 'kong'; tile: Tile }
 
 export const tileLabel = (k: Tile) => `${MJ.tileName(k).zh} ${MJ.tileName(k).en}`
@@ -31,7 +37,11 @@ export class GameController extends Conversation {
   /** True while the opening animation plays; the game waits for finishIntro(). */
   intro = false
   dice: [number, number, number] = [1, 1, 1]
+  /** Celebration bursts currently on screen (pong, chow, kong, flower, win). */
+  bursts: Burst[] = []
   private gameId = 0
+  private logSeen = 0
+  private burstId = 0
   private introDone: (() => void) | null = null
 
   setHints(on: boolean) { this.hints = on; this.emit() }
@@ -64,6 +74,8 @@ export class GameController extends Conversation {
     const dealer = opts.dealer ?? 0
     const g = MJ.newGame({ rules, seed: (Math.random() * 2 ** 31) | 0, dealer })
     this.game = g
+    this.logSeen = g.log.length
+    this.bursts = []
     const roll = () => 1 + Math.floor(Math.random() * 6)
     this.dice = [roll(), roll(), roll()]
     this.intro = !!opts.intro
@@ -151,6 +163,23 @@ export class GameController extends Conversation {
     this.emit()
   }
 
+  /** Turn new pong/chow/kong/flower/win events in the game log into bursts. Returns true if any. */
+  private scanLog(): boolean {
+    const g = this.game!
+    let any = false
+    for (; this.logSeen < g.log.length; this.logSeen++) {
+      const e = g.log[this.logSeen]
+      if (e.type === 'pong' || e.type === 'chow' || e.type === 'kong' || e.type === 'flower' || e.type === 'win') {
+        const id = ++this.burstId
+        this.bursts = [...this.bursts, { id, seat: e.seat, kind: e.type, tile: e.tile }]
+        setTimeout(() => { this.bursts = this.bursts.filter((b) => b.id !== id); this.emit() }, PACE.burst + 500)
+        any = true
+      }
+    }
+    if (any) this.emit()
+    return any
+  }
+
   private async loop(id: number) {
     const g = this.game!
     if (this.intro) await new Promise<void>((r) => { this.introDone = r })
@@ -160,7 +189,7 @@ export class GameController extends Conversation {
         if (g.turn === HUMAN) await this.humanTurn(id)
         else {
           this.emit()
-          await wait(450)
+          await wait(PACE.botThink)
           if (id !== this.gameId) return
           const seat = g.turn
           const a = MJ.botTurn(g, seat)
@@ -170,8 +199,13 @@ export class GameController extends Conversation {
         }
       } else if (g.phase === 'claim') {
         this.emit()
+        // Let everyone see the discard land before anyone reacts to it.
+        if (!MJ.hasAnyClaim(MJ.claimOptions(g, HUMAN))) await wait(PACE.afterDiscard)
+        if (id !== this.gameId) return
         await this.claimRound(id)
       }
+      if (this.scanLog()) await wait(PACE.burst)
+      if (id !== this.gameId) return
     }
     if (id !== this.gameId) return
     const r = g.result!

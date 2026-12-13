@@ -5,6 +5,7 @@ import { Tile } from './Tile'
 import { HandArea } from './HandArea'
 import { Melds } from './Melds'
 import { IntroOverlay } from './IntroOverlay'
+import { Bursts } from './Bursts'
 
 function SeatCard({ g, seat, className }: { g: GameState; seat: number; className?: string }) {
   const p = g.players[seat]
@@ -46,7 +47,8 @@ function Pond({ g }: { g: GameState }) {
           className={cn('flex flex-wrap gap-0.5 p-1', area[p.seat], (p.seat === 0 || p.seat === 2) && 'mx-auto w-full max-w-[300px]', last?.from === p.seat && 'bg-hk-red/5')}
         >
           {p.discards.map((t, i) => (
-            <span key={i} className="contents">
+            // The newest tile slides in from its player's side (class discard-in, direction from the seat).
+            <span key={i} className={i === p.discards.length - 1 ? `discard-in discard-from-${p.seat} inline-flex` : 'contents'}>
               <Tile tile={t} size="sm" className="max-sm:hidden" last={last?.from === p.seat && i === p.discards.length - 1} />
               <Tile tile={t} size="xs" className="sm:hidden" last={last?.from === p.seat && i === p.discards.length - 1} />
             </span>
@@ -75,6 +77,7 @@ export function Board({ c }: { c: GameController }) {
       <div className="min-h-0 [grid-area:pond]"><Pond g={g} /></div>
       <SeatCard g={g} seat={1} className="[grid-area:right]" />
       <div className="[grid-area:me]"><HandArea c={c} /></div>
+      <Bursts bursts={c.bursts} />
       {c.intro && <IntroOverlay c={c} />}
     </section>
   )

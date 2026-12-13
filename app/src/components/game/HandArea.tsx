@@ -85,7 +85,7 @@ function Actions({ c, flowers }: { c: GameController; flowers?: React.ReactNode 
             Kong 槓 {zh(k.tile)}
           </Button>
         ))}
-        <span className="text-xs text-muted-foreground/70">{c.selected != null ? 'or tap the tile again' : 'Select a tile'}</span>
+        {c.selected == null && <span className="text-xs text-muted-foreground/70">Select a tile</span>}
         <Button size="lg" disabled={c.selected == null} onClick={() => c.selected != null && c.answerTurn({ type: 'discard', tile: c.selected })}
           className="disabled:opacity-40">
           {c.selected != null ? <>Discard {zh(c.selected)} {MJ.tileName(c.selected).en}</> : 'Discard'}

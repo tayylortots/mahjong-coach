@@ -28,8 +28,9 @@
       }
       /* Logo: the English name, with the Chinese name underneath */
       #boot .b-logo { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-      #boot .b-en { white-space: nowrap; font: 800 clamp(26px, 6vw, 44px)/1 Archivo, "Helvetica Neue", Arial, sans-serif; letter-spacing: .02em; color: var(--g); }
-      #boot .b-zh { white-space: nowrap; font: 900 clamp(22px, 4.6vw, 34px)/1 "Noto Serif TC", "Noto Sans TC", "PingFang TC", serif; letter-spacing: .12em; color: var(--r); }
+      /* English is small and sized by script to exactly the width of the big Chinese name */
+      #boot .b-en { white-space: nowrap; font: 800 18px/1 Archivo, "Helvetica Neue", Arial, sans-serif; letter-spacing: .02em; color: var(--g); }
+      #boot .b-zh { white-space: nowrap; font: 900 clamp(56px, 16vw, 104px)/1 "Noto Serif TC", "Noto Sans TC", "PingFang TC", serif; color: var(--r); }
       #boot .b-sub { white-space: nowrap; font-size: 14px; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
       #boot .b-sub b { font-weight: 600; }
       #boot .b-dots span { display: inline-block; animation: bdot 1.8s ease-in-out infinite; }
@@ -79,6 +80,15 @@
           var c = card.getBoundingClientRect(), m = 10
           box = { l: c.left - m, t: c.top - m, r: c.right + m, b: c.bottom + m }
         }
+        // Size the English name to the Chinese name's width (again once web fonts arrive, and on resize).
+        var en = card.querySelector('.b-en'), zh = card.querySelector('.b-zh')
+        function fitLogo() {
+          en.style.fontSize = '18px'
+          var w = en.getBoundingClientRect().width, target = zh.getBoundingClientRect().width
+          if (w > 0 && target > 0) en.style.fontSize = (18 * target / w) + 'px'
+        }
+        fitLogo()
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitLogo(); measure() })
         measure()
         // Fill the table loosely: roughly one tile per 9 tile-areas of open space, 16 to 48 tiles.
         N = Math.round(Math.max(16, Math.min(48, (W * H - (box.r - box.l) * (box.b - box.t)) / (tw * th * 9))))
@@ -93,7 +103,7 @@
         }
         function sizeTiles() { tiles.forEach(function (t) { t.el.style.width = tw + 'px'; t.el.style.height = th + 'px'; t.el.style.fontSize = th * 0.45 + 'px' }) }
         sizeTiles()
-        addEventListener('resize', function () { measure(); sizeTiles() })
+        addEventListener('resize', function () { fitLogo(); measure(); sizeTiles() })
 
         var hand = { x: -999, y: -999, vx: 0, vy: 0, last: -1e9 }
         function move(e) {

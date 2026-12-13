@@ -35,7 +35,7 @@ export function HandArea({ c }: { c: GameController }) {
 
   return (
     <div className={cn('sign relative bg-card p-3 sm:p-4', myTurn && 'sign-red')}>
-      {myTurn && <span className="seal absolute -top-3 -right-3 size-11 font-zh text-xs font-bold">到你</span>}
+      {myTurn && <span className="seal seal-stamp absolute -top-3 -right-3 z-10 size-11 font-zh text-xs font-bold">到你</span>}
       <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 pr-8 text-sm uppercase">
         <span className="seal seal-green size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> You
         <span className="font-sans text-xs font-normal normal-case text-muted-foreground">Seat wind {MJ.WIND_EN[p.seatWind]}</span>

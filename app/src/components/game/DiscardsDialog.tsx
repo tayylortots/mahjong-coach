@@ -22,20 +22,21 @@ export function DiscardsDialog({ g, open, onOpenChange, view, onView }: {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sign flex max-h-[90vh] flex-col gap-4 bg-card p-4 sm:max-w-2xl sm:p-6">
-        <DialogHeader className="gap-2">
+        <DialogHeader className="text-left">
           <DialogTitle className="flex items-center gap-2 text-base uppercase">
             <span className="seal size-8 font-zh text-sm font-bold normal-case">棄</span> Discards <span className="font-zh normal-case">棄牌</span>
           </DialogTitle>
-          <DialogDescription className="text-xs">
-            Every tile thrown so far. A tile someone called for a set moves into their sets instead.
-            {view === 'count' && <> Dots show how many of the 4 copies you can see: thrown, in someone's sets, or in your hand. When all 4 are seen, nobody can draw or claim that tile.</>}
-          </DialogDescription>
         </DialogHeader>
 
         <ToggleGroup type="single" variant="outline" value={view} onValueChange={(v) => v && onView(v as DiscardsView)} className="self-start">
           <ToggleGroupItem value="player" className="px-3 data-[state=on]:bg-hk-green data-[state=on]:text-primary-foreground">By player <span className="font-zh">按玩家</span></ToggleGroupItem>
           <ToggleGroupItem value="count" className="px-3 data-[state=on]:bg-hk-green data-[state=on]:text-primary-foreground">Tile count <span className="font-zh">牌數</span></ToggleGroupItem>
         </ToggleGroup>
+
+        <DialogDescription className="text-left text-xs">
+          Every tile thrown so far. A tile someone called for a set moves into their sets instead.
+          {view === 'count' && <> Dots show how many of the 4 copies you can see: thrown, in someone's sets, or in your hand. When all 4 are seen, nobody can draw or claim that tile.</>}
+        </DialogDescription>
 
         <div className="min-h-0 flex-1 overflow-y-auto pr-1">
           {view === 'player' ? (

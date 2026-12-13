@@ -142,10 +142,35 @@ export function IntroOverlay({ c }: { c: GameController }) {
       setStage(1); setCaption('')
       const N = perSide * 4
       const tiles = Array.from({ length: N }, () => { const el = tileEl(k); el.style.opacity = '0'; L.appendChild(el); return el })
+      // Tiles are solid: keep centres at least about a tile's length apart (rotation-agnostic).
+      const D = th * 0.98
+      const R = Math.max(r * 0.8, Math.sqrt(N) * D * 0.62)
+      const separate = (ps: { x: number; y: number; vx?: number; vy?: number }[], passes: number) => {
+        for (let it = 0; it < passes; it++) {
+          for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+            const a = ps[i], c2 = ps[j]
+            let dx = c2.x - a.x, dy = c2.y - a.y, d = Math.hypot(dx, dy)
+            if (d >= D) continue
+            if (d < 0.01) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d = Math.hypot(dx, dy) }
+            const nx = dx / d, ny = dy / d, push = (D - d) / 2
+            a.x -= nx * push; a.y -= ny * push; c2.x += nx * push; c2.y += ny * push
+            if (a.vx !== undefined && a.vy !== undefined && c2.vx !== undefined && c2.vy !== undefined) {
+              // cancel the approaching part of their velocities so they don't keep grinding into each other
+              const rel = (c2.vx - a.vx) * nx + (c2.vy - a.vy) * ny
+              if (rel < 0) { a.vx += nx * rel * 0.5; a.vy += ny * rel * 0.5; c2.vx -= nx * rel * 0.5; c2.vy -= ny * rel * 0.5 }
+            }
+          }
+          for (const p of ps) {
+            const d = Math.hypot(p.x - cx, p.y - cy)
+            if (d > R) { p.x = cx + ((p.x - cx) / d) * R; p.y = cy + ((p.y - cy) / d) * R }
+          }
+        }
+      }
       const cur = tiles.map(() => {
         const a = rand(0, Math.PI * 2), d = Math.sqrt(Math.random()) * r * 0.72
         return { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, rot: rand(-180, 180) }
       })
+      separate(cur, 40)
       await Promise.all(tiles.map((el, i) => play(el, [
         { transform: at(cx, cy, 0, 0.6), opacity: 0 },
         { transform: at(cur[i].x, cur[i].y, cur[i].rot), opacity: 1 },
@@ -195,16 +220,6 @@ export function IntroOverlay({ c }: { c: GameController }) {
         const mvx = st.reduce((a, p) => a + p.vx, 0) / st.length, mvy = st.reduce((a, p) => a + p.vy, 0) / st.length
         const mx = st.reduce((a, p) => a + p.x, 0) / st.length, my = st.reduce((a, p) => a + p.y, 0) / st.length
         for (const p of st) { p.vx -= mvx * 0.7 + (mx - cx) * 1.5 * dt; p.vy -= mvy * 0.7 + (my - cy) * 1.5 * dt }
-        // tiles bump each other apart instead of stacking up
-        const gapMin = tw * 0.95
-        for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) {
-          const a = st[i], c2 = st[j]
-          const dx = c2.x - a.x, dy = c2.y - a.y, d = Math.hypot(dx, dy) || 0.01
-          if (d < gapMin) {
-            const push = ((gapMin - d) / d) * 4
-            a.vx -= dx * push * dt * 6; a.vy -= dy * push * dt * 6; c2.vx += dx * push * dt * 6; c2.vy += dy * push * dt * 6
-          }
-        }
         for (const p of st) {
           // the pile slumps back together so it never opens big gaps
           const off = Math.hypot(p.x - cx, p.y - cy)
@@ -216,8 +231,9 @@ export function IntroOverlay({ c }: { c: GameController }) {
           p.vx *= 0.93; p.vy *= 0.93; p.vr *= 0.9
           p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt
           const d = Math.hypot(p.x - cx, p.y - cy)
-          if (d > r * 0.8) { p.x = cx + ((p.x - cx) / d) * r * 0.8; p.y = cy + ((p.y - cy) / d) * r * 0.8; p.vx *= -0.3; p.vy *= -0.3 }
+          if (d > R) { p.vx *= -0.3; p.vy *= -0.3 }
         }
+        separate(st, 3)
         if (n % 2 === 0 || n === steps) st.forEach((p, i) => track[i].push({ x: p.x, y: p.y, rot: p.rot }))
       }
       await Promise.all(tiles.map((el, i) => play(el,
@@ -268,7 +284,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
       await Promise.all(tiles.map((el, i) => {
         const s = order[i % 4]
         const [x, y] = seatPos[s]
-        const spread = (Math.floor(i / 4) - 4) * tw * 0.35
+        const spread = (Math.floor(i / 4) - 4) * tw * 0.84 // side by side, no overlap (tiles land at 0.8 scale)
         const side = s === 1 || s === 3
         // Land past each seat's wind caption (yours sits above your tile, the others' below), not on it.
         const inset = s === HUMAN ? th * 2.4 : th * 1.8 // your red tag sits on the table side of your tile

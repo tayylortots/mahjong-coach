@@ -19,7 +19,7 @@ const STAGES = [
 const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }
 
 /** Pace of the whole intro: raise to slow everything down. */
-const SLOW = 1.4
+const SLOW = 1.2
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms * SLOW))
 const rand = (a: number, b: number) => a + Math.random() * (b - a)
 
@@ -58,6 +58,9 @@ export function IntroOverlay({ c }: { c: GameController }) {
   const [stage, setStage] = useState(0)
   const [caption, setCaption] = useState('')
   const [leaving, setLeaving] = useState(false)
+  const [waiting, setWaiting] = useState(false)
+  const [last, setLast] = useState(false)
+  const nextRef = useRef<() => void>(() => {})
 
   useEffect(() => {
     const g = c.game!
@@ -69,6 +72,13 @@ export function IntroOverlay({ c }: { c: GameController }) {
       const a = el.animate(frames, { fill: 'forwards', easing: 'cubic-bezier(.25,.7,.3,1)', ...o, duration: Number(o.duration ?? 0) * SLOW, delay: Number(o.delay ?? 0) * SLOW })
       anims.push(a)
       return a.finished.catch(() => undefined)
+    }
+    // Each step waits for Next; Next during motion jumps to the end of the motion.
+    let release: (() => void) | null = null
+    const waitNext = (final = false) => new Promise<void>((res) => { setLast(final); setWaiting(true); release = res })
+    nextRef.current = () => {
+      if (release) { const r = release; release = null; setWaiting(false); r(); return }
+      anims.forEach((a) => { if (a.playState === 'running' || a.playState === 'paused') a.finish() })
     }
     const at = (x: number, y: number, r = 0, s = 1) => `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`
 
@@ -86,8 +96,6 @@ export function IntroOverlay({ c }: { c: GameController }) {
 
       // 1. Draw seats.
       setStage(0)
-      await sleep(900)
-      if (cancelled) return
       const row = (i: number) => cx + (i - 1.5) * (tw + 10 * k)
       const pos = [0, 1, 2, 3]
       const winds = pos.map((s) => { const el = tileEl(k); el.style.transform = at(row(s), cy); L.appendChild(el); return el })
@@ -114,13 +122,11 @@ export function IntroOverlay({ c }: { c: GameController }) {
       await Promise.all(winds.map((el, s) => play(el, [{ transform: at(row(pos[s]), cy) }, { transform: at(seatPos[s][0], seatPos[s][1], 0, s === HUMAN ? 1.3 : 1) }], { duration: 850, delay: s * 120 })))
       const w = g.players[HUMAN].seatWind
       setCaption(`You drew ${MJ.WIND_ZH[w]} ${MJ.WIND_EN[w]}.${w === 0 ? ' East deals, so you go first.' : ' East deals and goes first.'}`)
-      await sleep(1300)
+      await waitNext()
       if (cancelled) return
 
       // 2. Wash: tiles spread out and swirl, then stack into four walls.
       setStage(1); setCaption('')
-      await sleep(900)
-      if (cancelled) return
       const N = perSide * 4
       const tiles = Array.from({ length: N }, () => { const el = tileEl(k); el.style.opacity = '0'; L.appendChild(el); return el })
       await Promise.all(tiles.map((el, i) => {
@@ -139,14 +145,12 @@ export function IntroOverlay({ c }: { c: GameController }) {
         return s === 0 ? [cx + j * gap, cy + r, 0] : s === 1 ? [cx + r, cy - j * gap, 90] : s === 2 ? [cx - j * gap, cy - r, 0] : [cx - r, cy + j * gap, 90]
       }
       await Promise.all(tiles.map((el, i) => { const [x, y, rot] = wallPos(i); return play(el, [{}, { transform: at(x, y, rot, 0.9), opacity: 1 }], { duration: 650, delay: i * 14 }) }))
-      setCaption('Four walls, one on each side of the table.')
-      await sleep(900)
+      setCaption('Four walls, one on each side of the table. Next, East rolls the dice.')
+      await waitNext()
       if (cancelled) return
 
       // 3. Roll three dice inside the walls.
       setStage(2); setCaption('')
-      await sleep(900)
-      if (cancelled) return
       const ds = Math.min(40 * k, (2 * r - th) / 3.8)
       const dice = [0, 1, 2].map((i) => {
         const d = document.createElement('div')
@@ -169,13 +173,11 @@ export function IntroOverlay({ c }: { c: GameController }) {
       clearInterval(spin)
       dice.forEach((d, i) => diceFace(d, c.dice[i], ds / 40))
       setCaption(`Total ${c.dice[0] + c.dice[1] + c.dice[2]}. Count that many stacks along the wall to break it.`)
-      await sleep(1400)
+      await waitNext()
       if (cancelled) return
 
       // 4. Deal: tiles go out to the four hands, starting with East.
       setStage(3); setCaption('')
-      await sleep(900)
-      if (cancelled) return
       dice.forEach((d) => play(d, [{ opacity: 1 }, { opacity: 0 }], { duration: 350 }))
       const order = [0, 1, 2, 3].map((n) => (g.dealer + n) % 4)
       await Promise.all(tiles.map((el, i) => {
@@ -187,8 +189,8 @@ export function IntroOverlay({ c }: { c: GameController }) {
         const ty = side ? y + spread : y - (s === 0 ? 1 : -1) * th * 1.1
         return play(el, [{}, { transform: at(tx, ty, side ? 90 : 0, 0.8), opacity: 1 }], { duration: 650, delay: Math.floor(i / 4) * 110 + (i % 4) * 25 })
       }))
-      setCaption('Ready. Have fun!')
-      await sleep(800)
+      setCaption('All 13 tiles dealt. Ready to play!')
+      await waitNext(true)
       if (cancelled) return
       setLeaving(true)
       await sleep(400)
@@ -218,10 +220,15 @@ export function IntroOverlay({ c }: { c: GameController }) {
             <span className="font-sans text-xs font-semibold normal-case text-muted-foreground">Step {stage + 1} of 4</span>
           </h2>
           <p className="mt-1 min-h-10 text-sm" aria-live="polite">{caption || s.note}</p>
+          <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => c.finishIntro()}>
+              Skip <span className="font-zh">跳過</span>
+            </Button>
+            <Button size="sm" onClick={() => nextRef.current()} className={waiting ? '' : 'opacity-70'}>
+              {last && waiting ? <>Start game <span className="font-zh">開始</span></> : <>Next <span aria-hidden>→</span></>}
+            </Button>
+          </div>
         </div>
-        <Button variant="outline" size="sm" className="shrink-0" onClick={() => c.finishIntro()}>
-          Skip <span className="font-zh">跳過</span>
-        </Button>
       </div>
       {/* Play area: cream panel like the discard pond */}
       <div ref={stageArea} className="sign relative min-h-0 flex-1 overflow-hidden bg-pond">

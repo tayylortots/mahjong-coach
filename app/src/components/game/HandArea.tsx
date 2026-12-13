@@ -70,7 +70,7 @@ function Actions({ c, flowers }: { c: GameController; flowers?: React.ReactNode 
   const zh = (t: TileKind) => MJ.tileName(t).zh
   let body: React.ReactNode = null
   if (!pending) {
-    body = g.phase !== 'end' && <span className="text-sm text-muted-foreground">Waiting for the other players…</span>
+    body = g.phase !== 'end' && <span className="text-xs text-muted-foreground/70">Waiting for the other players…</span>
   } else if (pending.kind === 'turn') {
     const o = pending.opts
     body = (

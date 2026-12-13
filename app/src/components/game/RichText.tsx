@@ -50,13 +50,17 @@ function zh(text: string, key: string): ReactNode[] {
 /** Renders **bold**, Chinese in the Chinese font, tile names as small tiles (tiles), and hover explanations for terms (glossary). */
 export function RichText({ text, tiles = false, glossary = false }: { text: string; tiles?: boolean; glossary?: boolean }) {
   const ctx: Ctx = glossary ? { seen: new Set() } : {}
+  // A blank line starts a new paragraph; the first stays inline so a tone label can sit before it.
   return (
     <>
-      {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) => {
-        const bold = part.startsWith('**') && part.endsWith('**')
-        const body = bold ? part.slice(2, -2) : part
-        const pieces = tiles ? withTiles(body, `p${i}`, ctx) : terms(body, `p${i}`, ctx)
-        return bold ? <strong key={i} className="font-semibold">{pieces}</strong> : <Fragment key={i}>{pieces}</Fragment>
+      {text.split('\n\n').map((para, pi) => {
+        const inner = para.split(/(\*\*[^*]+\*\*)/g).map((part, i) => {
+          const bold = part.startsWith('**') && part.endsWith('**')
+          const body = bold ? part.slice(2, -2) : part
+          const pieces = tiles ? withTiles(body, `p${pi}-${i}`, ctx) : terms(body, `p${pi}-${i}`, ctx)
+          return bold ? <strong key={i} className="font-semibold">{pieces}</strong> : <Fragment key={i}>{pieces}</Fragment>
+        })
+        return pi ? <span key={pi} className="mt-2 block">{inner}</span> : <Fragment key={pi}>{inner}</Fragment>
       })}
     </>
   )

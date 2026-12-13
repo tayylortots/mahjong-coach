@@ -43,6 +43,10 @@ export class GameController extends Conversation {
   private logSeen = 0
   private burstId = 0
   private introDone: (() => void) | null = null
+  /** Log position at the end of your last turn, to spot flowers you drew since. */
+  private turnMark = 0
+  /** Set when you just called a tile: opens your next tip. */
+  private claimLead: string | null = null
 
   setHints(on: boolean) { this.hints = on; this.emit() }
   setShowResult(on: boolean) { this.showResult = on; this.emit() }
@@ -90,6 +94,8 @@ export class GameController extends Conversation {
     if (fl.length) {
       this.say(`You were dealt ${fl.length} flower tile${fl.length > 1 ? 's' : ''} (${fl.map((f) => MJ.tileName(f).zh).join(' ')}). Flowers are set aside and replaced. A flower that matches your seat is worth bonus faan.`, 'event')
     }
+    this.turnMark = g.log.length
+    this.claimLead = null
     void this.loop(id)
   }
 
@@ -106,13 +112,33 @@ export class GameController extends Conversation {
     if (word) this.say(`${seatName(g, seat)} called ${word} on ${tileLabel(tile)}.`, 'event')
   }
 
+  /** A short celebratory line for what just happened to you: a call you made, or flowers you drew. */
+  private leadIn(): string {
+    const g = this.game!
+    const p = g.players[HUMAN]
+    const parts: string[] = []
+    if (this.claimLead) parts.push(this.claimLead)
+    const flowers = g.log.slice(this.turnMark).filter((e) => e.type === 'flower' && e.seat === HUMAN).map((e) => e.tile)
+    if (flowers.length) {
+      const names = flowers.map((f) => tileLabel(f)).join(' and ')
+      const own = flowers.some((f) => (f - 34) % 4 === p.seatWind)
+      parts.push(`**You drew a flower!** ${names} is set aside and you draw a replacement tile.${own ? ' It matches your seat, so it is worth 1 bonus faan.' : ''}`)
+    }
+    this.claimLead = null
+    this.turnMark = g.log.length
+    return parts.join(' ')
+  }
+
   private async humanTurn(id: number) {
     const g = this.game!
     const opts = MJ.selfOptions(g, HUMAN)
     this.suggestion = null
+    const lead = this.leadIn()
+    const withLead = (t: string) => (lead ? `${lead}\n\n${t}` : t)
     if (opts.win && opts.win.allowed) {
-      this.say(`You drew ${tileLabel(g.lastDrawn!)} and your hand is complete! Tap **Win 食糊** for ${opts.win.faan} faan.`, 'good')
+      this.say(withLead(`You drew ${tileLabel(g.lastDrawn!)} and your hand is complete! Tap **Win 食糊** for ${opts.win.faan} faan.`), 'good')
     } else {
+      if (lead && !this.hints) this.say(lead, 'good')
       if (opts.win && !opts.win.allowed) {
         this.say(`Your hand is complete, but it only scores ${opts.win.faan} faan and this table needs ${g.rules.minFaan}. Keep going and aim for a higher-scoring hand.`, 'warn')
       }
@@ -120,7 +146,7 @@ export class GameController extends Conversation {
       this.suggestion = s.tile
       if (this.hints) {
         const alt = s.ranked.slice(1, 3).filter((r) => r.shanten === s.ranked[0].shanten)
-        this.say(s.text, s.tone, alt.length ? `Also fine: ${alt.map((r) => tileLabel(r.tile)).join(', ')}.` : undefined)
+        this.say(withLead(s.text), s.tone, alt.length ? `Also fine: ${alt.map((r) => tileLabel(r.tile)).join(', ')}.` : undefined)
       }
     }
     const a = await this.ask<TurnAction>('turn', opts)
@@ -151,7 +177,12 @@ export class GameController extends Conversation {
     const r = MJ.resolveClaims(g, claims)
     if (r.type !== 'draw' && r.type !== 'win') {
       const e = [...g.log].reverse().find((x) => ['pong', 'kong', 'chow'].includes(x.type))
-      if (e) this.eventLine(e.type, e.seat, e.tile)
+      if (e && e.seat === HUMAN) {
+        const word = { pong: 'pong 碰', kong: 'kong 槓', chow: 'chow 上' }[e.type as 'pong' | 'kong' | 'chow']
+        this.claimLead = e.type === 'kong'
+          ? `**You got a ${word}!** You took ${tileLabel(e.tile)} and draw a replacement tile. It's your turn again.`
+          : `**You got a ${word}!** You took ${tileLabel(e.tile)}. It's your turn again, so pick a tile to discard.`
+      } else if (e) this.eventLine(e.type, e.seat, e.tile)
     }
   }
 

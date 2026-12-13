@@ -3,10 +3,10 @@ import type { Player } from '@/lib/mj'
 import { Tile } from './Tile'
 
 /** Called sets (pong, chow, kong), each in a dashed green frame. */
-export function Melds({ p, reveal, size = 'sm' }: { p: Player; reveal: boolean; size?: 'sm' | 'xs' }) {
+export function Melds({ p, reveal, size = 'sm', className = 'mt-1.5 pb-1' }: { p: Player; reveal: boolean; size?: 'sm' | 'xs'; className?: string }) {
   if (!p.melds.length) return null
   return (
-    <div className="mt-1.5 flex flex-wrap items-end gap-1.5 pb-1">
+    <div className={`flex flex-wrap items-end gap-1.5 ${className}`}>
       {p.melds.map((m, i) => (
         <span key={i} className="flex gap-px rounded-sm border border-dashed border-hk-green/50 p-0.5">
           {m.tiles.map((t, j) => (

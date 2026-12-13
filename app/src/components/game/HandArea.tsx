@@ -40,7 +40,6 @@ export function HandArea({ c }: { c: GameController }) {
         <span className="seal seal-green size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> You
         <span className="font-sans text-xs font-normal normal-case text-muted-foreground">Seat wind {MJ.WIND_EN[p.seatWind]}</span>
       </h2>
-      <Melds p={p} reveal />
 
       {/* Phones: newest coach tip pinned above the hand while it's your move */}
       {pending && tip && (
@@ -59,7 +58,8 @@ export function HandArea({ c }: { c: GameController }) {
           </>
         )}
       </div>
-      <Actions c={c} flowers={<FlowerTray p={p} />} />
+      {/* One row under the hand: your called sets and flowers on the left, actions on the right */}
+      <Actions c={c} flowers={<><Melds p={p} reveal className="" /><FlowerTray p={p} /></>} />
     </div>
   )
 }
@@ -114,8 +114,8 @@ function Actions({ c, flowers }: { c: GameController; flowers?: React.ReactNode 
     )
   }
   return (
-    <div className="mt-3 flex min-h-11 flex-wrap items-center gap-2">
-      {/* Flowers sit under the hand, on the left; actions on the right */}
+    <div className="mt-2 flex min-h-11 flex-wrap items-center gap-2">
+      
       {flowers}
       <div className="ml-auto flex flex-wrap items-center justify-end gap-2 [&_button]:min-h-11">{body}</div>
     </div>

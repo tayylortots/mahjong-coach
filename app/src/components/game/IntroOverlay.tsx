@@ -137,20 +137,67 @@ export function IntroOverlay({ c }: { c: GameController }) {
       await waitNext()
       if (cancelled) return
 
-      // 2. Wash: tiles spread out and swirl, then stack into four walls.
+      // 2. Wash: tiles spill into a pile, then four players each scrub their own section in
+      // overlapping bursts (different times, directions and speeds), like a real table.
       setStage(1); setCaption('')
       const N = perSide * 4
       const tiles = Array.from({ length: N }, () => { const el = tileEl(k); el.style.opacity = '0'; L.appendChild(el); return el })
-      await Promise.all(tiles.map((el, i) => {
-        const pts = [0, 1, 2, 3].map(() => [cx + rand(-r, r), cy + rand(-r, r), rand(-180, 180)])
-        return play(el, [
-          { transform: at(cx, cy, 0, 0.6), opacity: 0 },
-          { transform: at(pts[0][0], pts[0][1], pts[0][2]), opacity: 1, offset: 0.15 },
-          { transform: at(pts[1][0], pts[1][1], pts[1][2]), offset: 0.45 },
-          { transform: at(pts[2][0], pts[2][1], pts[2][2]), offset: 0.75 },
-          { transform: at(pts[3][0], pts[3][1], pts[3][2]), opacity: 1 },
-        ], { duration: 1600, delay: i * 10, easing: 'ease-in-out' })
-      }))
+      const cur = tiles.map(() => {
+        const a = rand(0, Math.PI * 2), d = Math.sqrt(Math.random()) * r * 0.95
+        return { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, rot: rand(-180, 180) }
+      })
+      await Promise.all(tiles.map((el, i) => play(el, [
+        { transform: at(cx, cy, 0, 0.6), opacity: 0 },
+        { transform: at(cur[i].x, cur[i].y, cur[i].rot), opacity: 1 },
+      ], { duration: 550, delay: rand(0, 160), easing: 'cubic-bezier(.2,.8,.3,1)' })))
+      if (cancelled) return
+
+      // Each player's hands work the part of the pile nearest their seat.
+      const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]]
+      const hands = dirs.map(([dx, dy]) => ({ x: cx + dx * r * 0.42, y: cy + dy * r * 0.42 }))
+      const group = cur.map((p) => {
+        let best = 0
+        hands.forEach((h, g) => { if (Math.hypot(p.x - h.x, p.y - h.y) < Math.hypot(p.x - hands[best].x, p.y - hands[best].y)) best = g })
+        return best
+      })
+      // Burst schedule: 3 rounds; within a round players start at staggered, shuffled times and overlap.
+      const bursts: { g: number; start: number; dur: number; turn: number }[] = []
+      for (let round = 0; round < 3; round++) {
+        const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5)
+        order.forEach((g, n) => bursts.push({
+          g, start: round * 900 + n * 220 + rand(0, 120), dur: rand(650, 850),
+          turn: (g % 2 ? 1 : -1) * (round % 2 ? -1 : 1) * rand(70, 120),
+        }))
+      }
+      const waits: Promise<unknown>[] = []
+      for (const b of bursts.sort((p, q) => p.start - q.start)) {
+        const h = hands[b.g]
+        tiles.forEach((el, i) => {
+          if (group[i] !== b.g) return
+          const from = cur[i]
+          const dx = from.x - h.x, dy = from.y - h.y
+          const pts = [1 / 3, 2 / 3, 1].map((f) => {
+            const a = (b.turn * f * Math.PI) / 180, jr = 1 + rand(-0.12, 0.12)
+            return {
+              x: h.x + (dx * Math.cos(a) - dy * Math.sin(a)) * jr,
+              y: h.y + (dx * Math.sin(a) + dy * Math.cos(a)) * jr,
+              rot: from.rot + b.turn * f + rand(-20, 20),
+            }
+          })
+          // Keep tiles on the table.
+          const to = pts[2]
+          const d = Math.hypot(to.x - cx, to.y - cy)
+          if (d > r * 0.98) { to.x = cx + ((to.x - cx) / d) * r * 0.98; to.y = cy + ((to.y - cy) / d) * r * 0.98 }
+          waits.push(play(el, [
+            { transform: at(from.x, from.y, from.rot), opacity: 1 },
+            { transform: at(pts[0].x, pts[0].y, pts[0].rot), offset: 0.33 },
+            { transform: at(pts[1].x, pts[1].y, pts[1].rot), offset: 0.66 },
+            { transform: at(to.x, to.y, to.rot), opacity: 1 },
+          ], { duration: b.dur, delay: b.start + rand(0, 90), easing: 'ease-in-out' }))
+          cur[i] = to
+        })
+      }
+      await Promise.all(waits)
       if (cancelled) return
       const wallPos = (i: number) => {
         const s = Math.floor(i / perSide), j = (i % perSide) - (perSide - 1) / 2

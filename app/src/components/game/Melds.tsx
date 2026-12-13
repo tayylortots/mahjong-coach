@@ -3,10 +3,10 @@ import type { Player } from '@/lib/mj'
 import { Tile } from './Tile'
 
 /** Called sets (pong, chow, kong), each in a dashed green frame. */
-export function Melds({ p, reveal, size = 'sm', className = 'mt-1.5 pb-1' }: { p: Player; reveal: boolean; size?: 'sm' | 'xs'; className?: string }) {
+export function Melds({ p, reveal, size = 'sm', className = '' }: { p: Player; reveal: boolean; size?: 'sm' | 'xs'; className?: string }) {
   if (!p.melds.length) return null
   return (
-    <div className={`flex flex-wrap items-end gap-1.5 ${className}`}>
+    <div className={`flex flex-wrap items-end gap-2 ${className}`}>
       {p.melds.map((m, i) => (
         <span key={i} className="flex gap-px rounded-sm border border-dashed border-hk-green/50 p-0.5">
           {m.tiles.map((t, j) => (
@@ -26,7 +26,7 @@ export function FlowerTray({ p, className = '' }: { p: Player; className?: strin
   if (!p.flowers.length) return null
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border border-dashed border-hk-maroon/45 bg-hk-maroon/5 py-0.5 pr-1.5 pl-0.5 normal-case ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border border-dashed border-hk-maroon/45 bg-hk-maroon/5 py-0.5 pr-2 pl-0.5 normal-case ${className}`}
       aria-label={`${p.flowers.length} flower${p.flowers.length > 1 ? 's' : ''}`}
     >
       <span className="seal seal-maroon size-5 font-zh text-[10px] font-bold" aria-hidden>花</span>

@@ -34,26 +34,26 @@ export function HandArea({ c }: { c: GameController }) {
   const tip = c.lastTip
 
   return (
-    <div className={cn('sign relative bg-card p-3 sm:p-4', myTurn && 'sign-red')}>
+    <div className={cn('sign relative flex flex-col gap-3 bg-card p-3 sm:p-4', myTurn && 'sign-red')}>
       {myTurn && <span className="seal seal-stamp absolute -top-3 -right-3 z-10 size-11 font-zh text-xs font-bold">到你</span>}
-      <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 pr-8 text-sm uppercase">
+      <h2 className="flex flex-wrap items-center gap-2 pr-8 text-sm uppercase">
         <span className="seal seal-green size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> You
         <span className="font-sans text-xs font-normal normal-case text-muted-foreground">Seat wind {MJ.WIND_EN[p.seatWind]}</span>
       </h2>
 
       {/* Phones: newest coach tip pinned above the hand while it's your move */}
       {pending && tip && (
-        <div className="mt-3 border-y-2 border-dashed border-hk-green/40 py-2 text-sm lg:mt-2 lg:py-1 lg:text-[13px] xl:hidden">
+        <div className="border-y-2 border-dashed border-hk-green/40 py-2 text-sm lg:text-[13px] xl:hidden">
           <ToneLabel tone={tip.tone} />
           <RichText text={tip.text} tiles glossary />
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-x-[3px] gap-y-5 pt-5">
+      <div className="flex flex-wrap items-end gap-x-1 gap-y-6 pt-2">
         {tiles}
         {drawn !== null && (
           <>
-            <span className="w-3" />
+            <span className="w-2" aria-hidden />
             <Tile tile={drawn} size="md" suggested={showHint && drawn === c.suggestion} selected={drawn === c.selected} onClick={() => c.select(drawn!)} />
           </>
         )}
@@ -117,10 +117,9 @@ function Actions({ c, flowers }: { c: GameController; flowers?: React.ReactNode 
     )
   }
   return (
-    <div className="mt-2 flex min-h-11 flex-wrap items-center gap-2">
-      
-      {flowers}
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-2 [&_button]:min-h-11">{body}</div>
+    <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-3">
+      <div className="flex flex-wrap items-center gap-2 empty:hidden">{flowers}</div>
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-3 [&_button]:min-h-11">{body}</div>
     </div>
   )
 }

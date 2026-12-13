@@ -196,6 +196,13 @@
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* ---- Spacing scale (4px grid) ----
+   4  (gap-1)  tiles in a row, tile-to-tag
+   8  (gap-2)  items inside a row: seal + label, sets, chips
+   12 (gap-3)  between rows/sections inside a panel; between buttons
+   16 (p-4)    panel padding (12 / p-3 on small screens); between board panels on sm+
+   Double-rule .sign frames take an extra 4px (p-1) outside their inner padding. */
+
 /* ---- HK signage motifs ---- */
 @layer components {
   /* Double-rule signboard frame: outer line, gap, inner line. Set --sign to recolor. */

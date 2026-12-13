@@ -26,8 +26,8 @@ const sizes: Record<Size, string> = {
   xs: 'w-[22px] h-[30px] rounded-[3px] shadow-[0_2px_0_var(--tile-edge)]',
   inline: 'w-[17px] h-[23px] rounded-[3px] shadow-[0_1px_0_var(--tile-edge)]',
 }
-const glyph: Record<Size, string> = { md: 'text-[28px]', sm: 'text-sm', xs: 'text-[11px]', inline: 'text-[10px]' }
-const sub: Record<Size, string> = { md: 'text-[16px]', sm: 'text-[9px]', xs: 'text-[8px]', inline: 'text-[7px] -mt-px' }
+const glyph: Record<Size, string> = { md: 'text-[21px]', sm: 'text-sm', xs: 'text-[11px]', inline: 'text-[10px]' }
+const sub: Record<Size, string> = { md: 'text-[13px]', sm: 'text-[9px]', xs: 'text-[8px]', inline: 'text-[7px] -mt-px' }
 
 // Glyph colours follow the traditional tiles: navy numbers and winds, red 中, green 發.
 function glyphColor(k: TileKind) {

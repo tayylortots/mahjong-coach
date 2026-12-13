@@ -45,7 +45,7 @@ function Pond({ g }: { g: GameState }) {
   return (
     <div className="sign bg-pond p-1 sm:min-h-72 lg:h-full lg:min-h-0">
     <div
-      className="grid h-full gap-2 overflow-y-auto p-2 sm:p-3 lg:grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:overflow-hidden"
+      className="grid h-full gap-2 overflow-y-auto p-2 sm:p-3 lg:gap-1 lg:p-2 lg:grid-rows-[minmax(calc(var(--tile-h-sm)+10px),1fr)_auto_minmax(calc(var(--tile-h-sm)+10px),1fr)] lg:overflow-hidden"
       style={{ gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)', gridTemplateAreas: '"t t t" "l c r" "b b b"' }}
       aria-label="Discards"
     >
@@ -53,11 +53,11 @@ function Pond({ g }: { g: GameState }) {
         <Zone key={p.seat} g={g} seat={p.seat} className={area[p.seat]} align={align[p.seat]} onMore={() => show('player')} />
       ))}
       <div className="flex min-w-16 flex-col items-center justify-center gap-1 p-1 text-center text-[11px] text-hk-green [grid-area:c] sm:min-w-28 lg:min-w-20">
-        <span className="seal size-14 font-serif text-3xl font-black sm:size-20 sm:text-5xl lg:size-[clamp(44px,7vh,80px)] lg:text-[clamp(24px,4vh,48px)]" aria-label={`${MJ.WIND_EN[g.roundWind]} round`}>{MJ.WIND_ZH[g.roundWind]}</span>
-        <span className="font-bold uppercase">{MJ.WIND_EN[g.roundWind]} round</span>
-        <span><b>{g.wall.length}</b> in wall</span>
+        <span className="seal size-14 font-serif text-3xl font-black sm:size-20 sm:text-5xl lg:size-[clamp(32px,6vh,80px)] lg:text-[clamp(18px,3.4vh,48px)]" aria-label={`${MJ.WIND_EN[g.roundWind]} round`}>{MJ.WIND_ZH[g.roundWind]}</span>
+        <span className="font-bold uppercase leading-tight">{MJ.WIND_EN[g.roundWind]} round</span>
+        <span className="leading-tight"><b>{g.wall.length}</b> in wall</span>
         <button type="button" onClick={() => show('count')}
-          className="mt-1 rounded-full border-2 border-hk-green px-2 py-1 font-bold uppercase leading-none hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
+          className="rounded-full border-2 border-hk-green px-2 py-1 font-bold uppercase leading-none hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
           <span className="font-zh">棄牌</span> All discards
         </button>
       </div>

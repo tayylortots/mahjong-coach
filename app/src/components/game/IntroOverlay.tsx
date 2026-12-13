@@ -90,7 +90,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
       const m = th * 0.9 // panel edge to a seat tile's center
       const seatPos = [[cx, H - m], [W - m, cy], [cx, m], [m, cy]]
       // Walls form a square inside the seats, sized so the four sides never touch.
-      const r = Math.min(W / 2 - m - tw * 1.6, H / 2 - m - th * 1.4)
+      const r = Math.min(W / 2 - m - tw * 1.9, H / 2 - m - th * 2.6)
       const perSide = 9
       const gap = Math.min(tw * 0.92, (2 * r - th) / perSide)
 
@@ -116,6 +116,18 @@ export function IntroOverlay({ c }: { c: GameController }) {
         el.style.background = 'var(--tile-face)'
         el.style.color = w === 0 ? 'var(--hk-red)' : 'var(--tile-ink)'
         el.textContent = MJ.WIND_ZH[w]
+        // English note under each wind; yours is a red "You" tag (above your tile, since you sit at the bottom).
+        const you = s === HUMAN
+        const lab = document.createElement('div')
+        Object.assign(lab.style, {
+          position: 'absolute', left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap',
+          [you ? 'bottom' : 'top']: `calc(100% + ${6 * k}px)`,
+          font: `700 ${Math.max(10, Math.round(11 * k))}px/1.2 var(--font-sans)`, letterSpacing: '0.02em',
+          color: you ? '#fbf6ea' : 'var(--hk-green)', background: you ? 'var(--hk-red)' : 'transparent',
+          padding: you ? '2px 8px' : '0', borderRadius: '9999px',
+        })
+        lab.textContent = you ? `You · ${MJ.WIND_EN[w]}` : MJ.WIND_EN[w]
+        el.appendChild(lab)
       })
       await Promise.all(winds.map((el, i) => play(el, [{ transform: `${at(row(pos[i]), cy)} scaleX(0)` }, { transform: `${at(row(pos[i]), cy)} scaleX(1)` }], { duration: 260, easing: 'ease-out' })))
       await sleep(500)

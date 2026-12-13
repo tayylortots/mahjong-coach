@@ -27,10 +27,10 @@
         display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: 8px; width: max-content; max-width: calc(100vw - 32px);
       }
       /* Logo: the English name, with the Chinese name underneath */
-      #boot .b-logo { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      #boot .b-logo { display: flex; flex-direction: column; align-items: center; gap: 2px; }
       /* English is small and sized by script to exactly the width of the big Chinese name */
       #boot .b-en { white-space: nowrap; font: 800 18px/1 Archivo, "Helvetica Neue", Arial, sans-serif; letter-spacing: .02em; color: var(--g); }
-      #boot .b-zh { white-space: nowrap; font: 900 clamp(40px, 10vw, 64px)/1 "Noto Serif TC", "Noto Sans TC", "PingFang TC", serif; color: var(--r); }
+      #boot .b-zh { white-space: nowrap; font: 900 clamp(40px, 10vw, 64px)/0.95 "Noto Serif TC", "Noto Sans TC", "PingFang TC", serif; color: var(--r); }
       #boot .b-sub { white-space: nowrap; font-size: 14px; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
       #boot .b-sub b { font-weight: 600; }
       #boot .b-dots span { display: inline-block; animation: bdot 1.8s ease-in-out infinite; }

@@ -1,6 +1,6 @@
 /** A message list that React can subscribe to. Shared by games (coach log) and Q&A chats. */
 export type Tone = 'tip' | 'good' | 'warn' | 'event' | 'user' | 'answer'
-export interface CoachMsg { id: number; tone: Tone; text: string; aside?: string; pending?: boolean; error?: boolean }
+export interface CoachMsg { id: number; tone: Tone; text: string; aside?: string; pending?: boolean; error?: boolean; followups?: string[] }
 
 export class Conversation {
   messages: CoachMsg[] = []

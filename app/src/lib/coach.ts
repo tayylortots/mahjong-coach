@@ -148,8 +148,41 @@ How to answer:
 - Rules here are Hong Kong style with this app's table settings; house rules vary between real tables, so mention that when it matters.
 - Plain text only: no headings, tables or lists of more than three items. **Bold** for a key term is fine.`
 
-/** Ask the coach a question. Streams the answer into the conversation. */
-export async function askCoach(conv: Conversation, question: string, game?: GameController) {
+const FOLLOWUP_RULE = `
+- After your answer, add one final line that starts with FOLLOW-UPS: and then three short questions a beginner would naturally ask next about this topic, separated by |. Each under 9 words, phrased as the player would ask them, and answerable by you. Nothing after that line.`
+
+const MARK = 'FOLLOW-UPS:'
+/** Split a (possibly still streaming) answer into the text to show and its follow-up questions. */
+function splitFollowups(raw: string): { text: string; followups: string[] } {
+  const i = raw.search(/\n?[ \t]*\**FOLLOW-?UPS\**:/i)
+  if (i >= 0) {
+    const tail = raw.slice(i).replace(/^\s*\**FOLLOW-?UPS\**:/i, '')
+    const followups = tail.split('|').map((q) => q.replace(/[*_]/g, '').trim()).filter((q) => q.length > 3).slice(0, 3)
+    return { text: raw.slice(0, i).trimEnd(), followups }
+  }
+  // Hide a marker that is only partly streamed in so far (e.g. a trailing "FOLL").
+  const nl = raw.lastIndexOf('\n')
+  const last = raw.slice(nl + 1).trim().replace(/^\*+/, '').toUpperCase()
+  if (last.length >= 2 && MARK.startsWith(last)) return { text: raw.slice(0, nl + 1).trimEnd(), followups: [] }
+  return { text: raw, followups: [] }
+}
+
+/** Beginner questions to suggest when the coach doesn't offer its own follow-ups. */
+const BACKUP = [
+  'What is a pong and a chow?',
+  'How does faan scoring work?',
+  'What does being ready mean?',
+  'When should I call pong?',
+  'What are flowers and seasons for?',
+  'Which tiles are safest to discard?',
+  'What is the minimum faan to win?',
+  'How do I win by self-draw?',
+  'What are honor tiles?',
+  'How do the seat winds work?',
+]
+
+/** Ask the coach a question. Streams the answer into the conversation. With suggest, the answer ends with follow-up questions to tap. */
+export async function askCoach(conv: Conversation, question: string, game?: GameController, opts: { suggest?: boolean } = {}) {
   const sample = await getSample()
   const prior = conv.messages.filter((m) => (m.tone === 'user' || m.tone === 'answer') && !m.error && !m.pending)
   conv.say(question, 'user')
@@ -166,7 +199,7 @@ export async function askCoach(conv: Conversation, question: string, game?: Game
   }
   if (history.length && history[history.length - 1].role === 'user') history.pop()
   const context = game?.game ? `\n\nWhat the player can see right now:\n${tableSnapshot(game)}` : '\n\nThe player is not in a game right now; this is a general question.'
-  history.push({ role: 'user', content: `${INSTRUCTIONS}${context}\n\nPlayer's question: ${question}` })
+  history.push({ role: 'user', content: `${INSTRUCTIONS}${opts.suggest ? FOLLOWUP_RULE : ''}${context}\n\nPlayer's question: ${question}` })
 
   const id = conv.say('', 'answer')
   conv.update(id, { pending: true })
@@ -177,12 +210,18 @@ export async function askCoach(conv: Conversation, question: string, game?: Game
   try {
     const res = await sample(history, {
       tools: game?.game ? gameTools(game) : [scoringTool()],
-      onText: ({ text }) => conv.update(id, { text }),
+      onText: ({ text }) => conv.update(id, { text: opts.suggest ? splitFollowups(text).text : text }),
       signal: ctrl.signal,
       modelTier: 'default',
       cache: false,
     })
-    conv.update(id, { text: res.text || '(No answer)', pending: false })
+    if (opts.suggest) {
+      const { text, followups } = splitFollowups(res.text || '')
+      const asked = new Set(conv.messages.filter((m) => m.tone === 'user').map((m) => m.text.toLowerCase()))
+      const fresh = followups.filter((q) => !asked.has(q.toLowerCase()))
+      const backup = BACKUP.filter((q) => !asked.has(q.toLowerCase()) && !fresh.includes(q))
+      conv.update(id, { text: text || '(No answer)', pending: false, followups: fresh.length ? fresh : backup.slice(0, 3) })
+    } else conv.update(id, { text: res.text || '(No answer)', pending: false })
   } catch (e) {
     const err = e as { code?: string; text?: string }
     const msg = err.code === 'rate_limited' ? 'Lots of questions at once. Give me a moment and ask again.'

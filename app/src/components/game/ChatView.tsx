@@ -1,4 +1,5 @@
 import { askCoach, STARTERS, type ChatSession } from '@/lib/coach'
+import { cn } from '@/lib/utils'
 import { CoachLog, ScoringButton } from './CoachPanel'
 import { ChatInput } from './ChatInput'
 
@@ -6,9 +7,12 @@ import { ChatInput } from './ChatInput'
 export function ChatView({ c }: { c: ChatSession }) {
   const ask = (q: string) => {
     if (c.title === 'New question') c.setTitle(q.length > 40 ? q.slice(0, 40) + '…' : q)
-    void askCoach(c, q)
+    void askCoach(c, q, undefined, { suggest: true })
   }
   const empty = !c.messages.length
+  const last = c.messages[c.messages.length - 1]
+  const next = !c.thinking && last?.tone === 'answer' && !last.pending && !last.error ? last.followups ?? [] : []
+  const chip = 'rounded-full border-2 border-hk-green px-3 py-1.5 text-sm font-semibold text-hk-green hover:bg-hk-green hover:text-[#fbf6ea] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red'
   return (
     <section aria-label="Ask the coach" className="sign mx-auto flex h-[calc(100dvh-8rem)] min-h-[460px] w-full max-w-3xl flex-col bg-card lg:h-full lg:min-h-0">
       <div className="m-1 flex items-baseline gap-2 bg-hk-green px-4 py-3 text-[#fbf6ea]">
@@ -21,11 +25,16 @@ export function ChatView({ c }: { c: ChatSession }) {
             <p className="text-muted-foreground">Ask anything about Hong Kong mahjong: rules, scoring, strategy, etiquette.</p>
             <div className="flex flex-wrap justify-center gap-2">
               {STARTERS.map((q) => (
-                <button key={q} type="button" onClick={() => ask(q)}
-                  className="rounded-full border-2 border-hk-green px-3 py-1.5 text-sm font-semibold text-hk-green hover:bg-hk-green hover:text-[#fbf6ea] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
-                  {q}
-                </button>
+                <button key={q} type="button" onClick={() => ask(q)} className={chip}>{q}</button>
               ))}
+            </div>
+          </div>
+        )}
+        {next.length > 0 && (
+          <div className="flex flex-col gap-2" aria-label="Suggested questions">
+            <span className="text-xs font-semibold text-muted-foreground">You could also ask <span className="font-zh">你可以再問</span></span>
+            <div className="flex flex-wrap gap-2">
+              {next.map((q) => <button key={q} type="button" onClick={() => ask(q)} className={cn(chip, 'text-left')}>{q}</button>)}
             </div>
           </div>
         )}

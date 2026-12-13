@@ -38,8 +38,8 @@ export function CoachLog({ c, className, children }: { c: Conversation; classNam
       {c.messages.map((m) => (
         <div key={m.id} className={cn('text-sm [overflow-wrap:anywhere]', tone[m.tone])}>
           {m.tone !== 'event' && m.tone !== 'user' && <ToneLabel tone={m.tone} />}
-          {m.pending && !m.text ? <span className="animate-pulse text-muted-foreground">Thinking…</span> : <span className={cn('whitespace-pre-wrap', m.error && 'text-muted-foreground')}><RichText text={m.text} tiles /></span>}
-          {m.aside && <span className="mt-1 block text-xs text-muted-foreground"><RichText text={m.aside} tiles /></span>}
+          {m.pending && !m.text ? <span className="animate-pulse text-muted-foreground">Thinking…</span> : <span className={cn('whitespace-pre-wrap', m.error && 'text-muted-foreground')}><RichText text={m.text} tiles glossary /></span>}
+          {m.aside && <span className="mt-1 block text-xs text-muted-foreground"><RichText text={m.aside} tiles glossary /></span>}
         </div>
       ))}
       {children}
@@ -66,7 +66,7 @@ export function ScoringButton() {
       </PopoverTrigger>
       <PopoverContent side="top" align="start" sideOffset={10} className="sign w-[min(26rem,calc(100vw-1.5rem))] bg-card p-3">
         <h3 className="mb-1 flex items-baseline gap-2 text-base text-hk-green"><span className="font-serif text-lg font-black">番數</span>Scoring guide</h3>
-        <p className="mb-2 text-xs text-muted-foreground">Faan this app awards. House rules vary between real tables.</p>
+        <p className="mb-2 text-xs text-muted-foreground"><RichText text="Faan this app awards for each pattern. House rules vary between real tables." glossary /></p>
         <div className="max-h-[60vh] overflow-y-auto pr-1"><ScoringTable /></div>
       </PopoverContent>
     </Popover>

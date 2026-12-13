@@ -1,5 +1,6 @@
 import { MJ } from '@/lib/mj'
 import { Tile } from './Tile'
+import { RichText } from './RichText'
 
 // "123m 55p" -> tile kinds; z = honors 1-7 (East South West North Red Green White); f = flowers 1-8.
 function T(code: string): number[][] {
@@ -44,7 +45,7 @@ export function ScoringTable() {
               <span className="text-sm"><span className="font-zh font-bold">{zh}</span> {en}</span>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${r.faan ? 'bg-hk-red text-[#fbf6ea]' : 'bg-hk-green text-[#fbf6ea]'}`}>{faan}</span>
             </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">{r.what}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground"><RichText text={r.what} glossary /></p>
             {r.example && (
               <div className="mt-1.5 flex flex-wrap items-end gap-x-1.5 gap-y-1" aria-hidden>
                 {T(r.example).map((g, i) => (

@@ -4,7 +4,7 @@ import { TileArt } from './TileFace'
 
 /*
  * Tile component. Dots, bamboo, White dragon and flowers are flat vector art (TileFace.tsx);
- * characters, winds, 中 and 發 are serif glyphs. md tiles add a small English label.
+ * characters, winds, 中 and 發 are serif glyphs. Names show on hover (title) and to screen readers.
  * States: suggested (coach pick), selected (lifted), last (latest discard), back (face down).
  * Sizes: md (hand), sm (melds, pond, opponents), xs (pond on phones).
  */
@@ -26,8 +26,8 @@ const sizes: Record<Size, string> = {
   xs: 'w-[22px] h-[30px] rounded-[3px] shadow-[0_2px_0_var(--tile-edge)]',
   inline: 'w-[17px] h-[23px] rounded-[3px] shadow-[0_1px_0_var(--tile-edge)]',
 }
-const glyph: Record<Size, string> = { md: 'text-[22px]', sm: 'text-sm', xs: 'text-[11px]', inline: 'text-[10px]' }
-const sub: Record<Size, string> = { md: 'text-[13px]', sm: 'text-[9px]', xs: 'text-[8px]', inline: 'text-[7px] -mt-px' }
+const glyph: Record<Size, string> = { md: 'text-[28px]', sm: 'text-sm', xs: 'text-[11px]', inline: 'text-[10px]' }
+const sub: Record<Size, string> = { md: 'text-[16px]', sm: 'text-[9px]', xs: 'text-[8px]', inline: 'text-[7px] -mt-px' }
 
 // Glyph colours follow the traditional tiles: navy numbers and winds, red 中, green 發.
 function glyphColor(k: TileKind) {
@@ -35,7 +35,7 @@ function glyphColor(k: TileKind) {
   if (k === 32) return 'text-hk-green'
   return 'text-suit-dots'
 }
-const art: Record<Size, string> = { md: 'size-full px-1 pt-1', sm: 'size-full p-[2px]', xs: 'size-full p-[2px]', inline: 'size-full p-px' }
+const art: Record<Size, string> = { md: 'size-full p-1', sm: 'size-full p-[2px]', xs: 'size-full p-[2px]', inline: 'size-full p-px' }
 
 export function Tile({ tile, size = 'sm', back, suggested, selected, last, onClick, className }: TileProps) {
   const base = cn(
@@ -65,12 +65,7 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
   const label = `${n.zh} ${n.en}`
   const content = (
     <>
-      {size === 'md' ? (
-        <>
-          <span className="flex min-h-0 w-full flex-1 flex-col items-center justify-center">{face}</span>
-          <span className="mb-1 w-full truncate px-px text-center font-sans text-[9px] leading-none text-neutral-500">{n.short === 'Chrysanthemum' ? 'Mum' : n.short}</span>
-        </>
-      ) : face}
+      {face}
       {suggested && (
         <span className="absolute -top-[20px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-hk-red px-1.5 font-zh text-[10px] font-bold leading-4 text-[#fbf6ea]">教練</span>
       )}

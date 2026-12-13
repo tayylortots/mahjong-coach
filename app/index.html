@@ -26,21 +26,10 @@
         position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; cursor: default;
         display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: 8px; width: max-content; max-width: calc(100vw - 32px);
       }
-      /* The app's header lockup, centred and larger */
-      #boot .b-logo { display: flex; align-items: center; gap: 16px; }
-      #boot .b-zh { white-space: nowrap; font: 900 clamp(40px, 9vw, 64px)/1 "Noto Serif TC", "Noto Sans TC", "PingFang TC", serif; color: var(--r); }
-      #boot .b-en { white-space: nowrap; display: flex; flex-direction: column; align-items: flex-start; color: var(--g); }
-      #boot .b-en b { font: 800 clamp(16px, 3.4vw, 24px)/1 Archivo, "Helvetica Neue", Arial, sans-serif; letter-spacing: .02em; }
-      #boot .b-en span { margin-top: 6px; font: 700 clamp(13px, 2.4vw, 16px)/1 "Noto Sans TC", "PingFang TC", sans-serif; }
-      #boot .b-hk { border-left: 2px solid var(--g); padding-left: 12px; color: var(--g); text-align: left; }
-      #boot .b-hk b { display: block; font: 900 36px/1 Archivo, "Helvetica Neue", Arial, sans-serif; }
-      #boot .b-hk span { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; }
-      @media (max-width: 480px) {
-        #boot .b-hk { display: none; }
-        #boot .b-logo { flex-direction: column; gap: 10px; }
-        #boot .b-zh { font-size: 52px; }
-        #boot .b-en { align-items: center; }
-      }
+      /* Logo: the English name, with the Chinese name underneath */
+      #boot .b-logo { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      #boot .b-en { white-space: nowrap; font: 800 clamp(26px, 6vw, 44px)/1 Archivo, "Helvetica Neue", Arial, sans-serif; letter-spacing: .02em; color: var(--g); }
+      #boot .b-zh { white-space: nowrap; font: 900 clamp(22px, 4.6vw, 34px)/1 "Noto Serif TC", "Noto Sans TC", "PingFang TC", serif; letter-spacing: .12em; color: var(--r); }
       #boot .b-sub { white-space: nowrap; font-size: 14px; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
       #boot .b-sub b { font-weight: 600; }
       #boot .b-dots span { display: inline-block; animation: bdot 1.8s ease-in-out infinite; }
@@ -67,9 +56,8 @@
     <div id="boot" role="status" aria-live="polite" aria-label="Loading Mahjong Coach">
       <div class="b-card">
         <div class="b-logo">
+          <span class="b-en">MAHJONG COACH</span>
           <span class="b-zh" lang="zh-Hant">麻雀教室</span>
-          <span class="b-en"><b>MAHJONG COACH</b><span lang="zh-Hant">港式 / 新手 / 教學</span></span>
-          <span class="b-hk"><b>HK</b><span>Hong Kong rules</span></span>
         </div>
         <div class="b-sub"><b>Setting up the table</b> <span lang="zh-Hant">擺枱中</span><span class="b-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></div>
         <span class="b-bar" aria-hidden="true"><i></i></span>

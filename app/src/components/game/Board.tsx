@@ -3,29 +3,30 @@ import { MJ, type GameState } from '@/lib/mj'
 import { seatName, type GameController } from '@/lib/game'
 import { Tile } from './Tile'
 import { HandArea } from './HandArea'
-import { Melds } from './Melds'
+import { FlowerTray, Melds } from './Melds'
 import { IntroOverlay } from './IntroOverlay'
 import { Bursts } from './Bursts'
 
-function SeatCard({ g, seat, className }: { g: GameState; seat: number; className?: string }) {
+function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; className?: string; inner?: string }) {
   const p = g.players[seat]
   const reveal = g.phase === 'end'
   const turn = g.phase !== 'end' && g.turn === seat
   return (
-    <div className={cn('sign relative bg-card p-2.5 sm:p-3.5', turn && 'sign-red', className)}>
-      {turn && <span className="seal absolute -top-3 -right-3 size-10 font-zh text-xs font-bold" aria-label="Playing">出牌</span>}
+    <div className={cn('sign relative flex min-h-0 flex-col bg-card p-1', turn && 'sign-red', className)}>
+      {turn && <span className="seal absolute -top-3 -right-3 z-10 size-10 font-zh text-xs font-bold" aria-label="Playing">出牌</span>}
+      <div className={cn('min-h-0 flex-1 overflow-y-auto p-1.5 sm:p-2.5', inner)}>
       <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs uppercase sm:text-sm">
         <span className="seal seal-green size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> {seatName(g, seat)}
-        <span className="w-full font-sans text-xs font-normal normal-case text-muted-foreground">
-          {p.hand.length} in hand{p.flowers.length ? ` · ${p.flowers.length} flower${p.flowers.length > 1 ? 's' : ''}` : ''}
-        </span>
+        <FlowerTray p={p} className="ml-auto" />
+        <span className="w-full font-sans text-xs font-normal normal-case text-muted-foreground">{p.hand.length} in hand</span>
       </h2>
       <div className={cn('mt-1.5 flex flex-wrap gap-px', !reveal && 'max-sm:hidden')}>
         {reveal
-          ? MJ.sortTiles(p.hand).map((t, i) => <Tile key={i} tile={t} />)
+          ? MJ.sortTiles(p.hand).map((t, i) => <Tile key={i} tile={t} size="xs" />)
           : p.hand.map((_, i) => <Tile key={i} back size="xs" />)}
       </div>
-      <Melds p={p} reveal={reveal} />
+      <Melds p={p} reveal={reveal} size="xs" />
+      </div>
     </div>
   )
 }
@@ -35,8 +36,9 @@ function Pond({ g }: { g: GameState }) {
   const area = ['[grid-area:b] justify-center content-end', '[grid-area:r] content-center', '[grid-area:t] justify-center', '[grid-area:l] justify-end content-center']
   const last = g.lastDiscard
   return (
+    <div className="sign bg-pond p-1.5 sm:min-h-72 lg:h-full lg:min-h-0">
     <div
-      className="sign grid gap-2 bg-pond p-3 sm:min-h-72 sm:p-4 lg:h-full lg:min-h-0 lg:overflow-y-auto"
+      className="grid h-full gap-2 overflow-y-auto p-1.5 sm:p-2.5"
       style={{ gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)', gridTemplateAreas: '"t t t" "l c r" "b b b"' }}
       aria-label="Discards"
     >
@@ -61,6 +63,7 @@ function Pond({ g }: { g: GameState }) {
         <span><b>{g.wall.length}</b> in wall</span>
       </div>
     </div>
+    </div>
   )
 }
 
@@ -72,7 +75,7 @@ export function Board({ c }: { c: GameController }) {
       aria-label="Mahjong table"
       className="lattice relative grid gap-3 rounded-md p-3 sm:gap-5 sm:p-5 lg:min-h-0 lg:flex-1 lg:grid-rows-[auto_minmax(150px,1fr)_auto] lg:gap-3 lg:p-3 2xl:gap-4 2xl:p-4 [grid-template-areas:'left_top_right'_'pond_pond_pond'_'me_me_me'] grid-cols-3 lg:[grid-template-areas:'top_top_top'_'left_pond_right'_'me_me_me'] lg:grid-cols-[minmax(124px,170px)_minmax(0,1fr)_minmax(124px,170px)]"
     >
-      <SeatCard g={g} seat={2} className="[grid-area:top] lg:flex lg:flex-wrap lg:items-center lg:gap-x-4 lg:py-2 [&>div]:lg:mt-0" />
+      <SeatCard g={g} seat={2} className="[grid-area:top]" inner="lg:flex lg:flex-wrap lg:items-center lg:gap-x-4 lg:py-1 lg:[&>div]:mt-0" />
       <SeatCard g={g} seat={3} className="[grid-area:left]" />
       <div className="min-h-0 [grid-area:pond]"><Pond g={g} /></div>
       <SeatCard g={g} seat={1} className="[grid-area:right]" />

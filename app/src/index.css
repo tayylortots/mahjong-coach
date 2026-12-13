@@ -179,7 +179,7 @@
   :root {
     --tile-h: clamp(44px, 6.4vh, 62px);
     --tile-w: calc(var(--tile-h) * 0.74);
-    --tile-h-sm: clamp(30px, 4.2vh, 38px);
+    --tile-h-sm: clamp(26px, 3.9vh, 38px);
     --tile-w-sm: calc(var(--tile-h-sm) * 0.74);
   }
 }
@@ -209,6 +209,7 @@
     box-shadow: inset 0 0 0 2px var(--hk-red), inset 0 0 0 3.5px #fbf6ea;
   }
   .seal-green { background: var(--hk-green); box-shadow: inset 0 0 0 2px var(--hk-green), inset 0 0 0 3.5px #fbf6ea; }
+  .seal-maroon { background: var(--hk-maroon); box-shadow: inset 0 0 0 1.5px var(--hk-maroon), inset 0 0 0 2.5px #fbf6ea; }
   /* Thick rule with a thin rule under it. */
   .rule-double { border-bottom: 4px solid var(--hk-green); box-shadow: 0 3px 0 var(--background), 0 4px 0 var(--hk-green); }
 }

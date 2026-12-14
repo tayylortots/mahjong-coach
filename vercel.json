@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "cd app && npm ci",
-  "buildCommand": "cd app && npm run build",
+  "installCommand": "if [ -d app ]; then cd app; fi; npm install --no-audit --no-fund",
+  "buildCommand": "if [ -d app ]; then cd app; fi; npm run build",
   "outputDirectory": "app/dist"
 }

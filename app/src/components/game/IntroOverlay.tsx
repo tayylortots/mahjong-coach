@@ -43,9 +43,11 @@ function diceFace(el: HTMLElement, n: number, k: number) {
   for (let i = 0; i < 9; i++) {
     const d = document.createElement('span')
     const on = PIPS[n].includes(i)
-    const s = (n === 1 ? 11 : 7) * k
+    const s = 7 * k
     Object.assign(d.style, {
       width: `${s}px`, height: `${s}px`, borderRadius: '9999px', justifySelf: 'center', alignSelf: 'center',
+      // The lone pip on the 1 face is bigger; scaling keeps it centred without changing the grid.
+      transform: n === 1 ? 'scale(1.6)' : '',
       background: on ? (n === 1 || n === 4 ? 'var(--hk-red)' : 'var(--tile-ink)') : 'transparent',
     })
     el.appendChild(d)
@@ -258,7 +260,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
         Object.assign(d.style, {
           position: 'absolute', left: `${cx + (i - 1) * ds * 1.25 - ds / 2}px`, top: `${cy - ds / 2}px`, width: `${ds}px`, height: `${ds}px`,
           borderRadius: `${ds * 0.2}px`, background: 'var(--tile-face)', border: '1.5px solid var(--tile-edge)', boxShadow: '0 2px 0 var(--tile-edge)',
-          display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', padding: `${ds * 0.14}px`,
+          display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gridTemplateRows: 'repeat(3,1fr)', padding: `${ds * 0.14}px`, boxSizing: 'border-box',
         })
         diceFace(d, 1 + ((i * 2) % 6), ds / 40)
         L.appendChild(d)

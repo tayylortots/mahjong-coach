@@ -17,6 +17,7 @@ interface TileProps {
   selected?: boolean
   last?: boolean
   onClick?: () => void
+  onKeyDown?: (e: React.KeyboardEvent) => void
   className?: string
 }
 
@@ -39,7 +40,7 @@ function glyphColor(k: TileKind) {
 }
 const art: Record<Size, string> = { md: 'size-full p-1', sm: 'size-full p-[2px]', xs: 'size-full p-[2px]', inline: 'size-full p-px' }
 
-export function Tile({ tile, size = 'sm', back, suggested, selected, last, onClick, className }: TileProps) {
+export function Tile({ tile, size = 'sm', back, suggested, selected, last, onClick, onKeyDown, className }: TileProps) {
   const base = cn(
     'relative flex flex-none flex-col items-center justify-center border border-tile-edge font-zh leading-none select-none',
     'transition-transform duration-150',
@@ -75,7 +76,7 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
   )
   if (onClick) {
     return (
-      <button type="button" className={base} onClick={onClick} aria-label={label} title={label} aria-pressed={selected} translate="no">
+      <button type="button" className={base} onClick={onClick} onKeyDown={onKeyDown} aria-label={label} title={label} aria-pressed={selected} translate="no">
         {content}
       </button>
     )

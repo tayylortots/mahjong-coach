@@ -71,6 +71,26 @@ export class GameController extends Conversation {
     p.resolve(a)
   }
 
+  /**
+   * The player's own tile order, once they've dragged tiles around (null = sorted). Tiles they
+   * no longer hold drop out; new tiles join at the right-hand end.
+   */
+  arrangement: Tile[] | null = null
+  /** Wall size when the player dragged their fresh draw into the hand, so it isn't set apart again. */
+  drawnPlacedAt = -1
+  arranged(hand: Tile[]): Tile[] {
+    if (!this.arrangement) return MJ.sortTiles(hand)
+    const left = [...hand]
+    const out: Tile[] = []
+    for (const t of this.arrangement) { const i = left.indexOf(t); if (i >= 0) { out.push(t); left.splice(i, 1) } }
+    return [...out, ...left]
+  }
+  setArrangement(a: Tile[] | null, drawnPlaced = false) {
+    this.arrangement = a
+    if (drawnPlaced && this.game) this.drawnPlacedAt = this.game.wall.length
+    this.emit()
+  }
+
   /** The match across hands: hand number, round wind, and who dealt first this round. */
   match = { hand: 1, roundWind: 0, roundStartDealer: 0 }
   private rules: Rules | null = null
@@ -103,6 +123,7 @@ export class GameController extends Conversation {
     const id = ++this.gameId
     this.pending = null; this.selected = null; this.suggestion = null; this.showResult = false
     this.rules = rules
+    this.arrangement = null; this.drawnPlacedAt = -1
     const dealer = opts.dealer ?? 0
     const next = opts.next
     if (!next) { this.clearMessages(); this.match = { hand: 1, roundWind: opts.roundWind ?? 0, roundStartDealer: dealer } }

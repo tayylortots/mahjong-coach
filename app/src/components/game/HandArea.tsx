@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { MJ, type Tile as TileKind } from '@/lib/mj'
@@ -24,22 +25,109 @@ export function HandArea({ c }: { c: GameController }) {
   const pending = c.pending
   const myTurn = g.phase === 'discard' && g.turn === HUMAN && pending?.kind === 'turn'
 
-  // Sorted hand with the freshly drawn tile set apart on the right.
-  const hand = MJ.sortTiles(p.hand)
+  // The hand in the player's own order (sorted until they rearrange), fresh draw set apart on the right.
+  const hand = c.arranged(p.hand)
   let drawn: TileKind | null = null
-  if (myTurn && g.lastDrawn != null && hand.includes(g.lastDrawn)) {
+  if (myTurn && g.lastDrawn != null && c.drawnPlacedAt !== g.wall.length && hand.includes(g.lastDrawn)) {
     drawn = g.lastDrawn
-    hand.splice(hand.indexOf(drawn), 1)
+    hand.splice(hand.lastIndexOf(drawn), 1)
   }
+  const list = drawn !== null ? [...hand, drawn] : hand
+  const drawnIdx = drawn !== null ? list.length - 1 : -1
+  // Stable keys (tile + which copy), so a dragged tile keeps its element while the others shift.
+  const seen = new Map<number, number>()
+  const keys = list.map((t, i) => { const n = (seen.get(t) ?? 0) + 1; seen.set(t, n); return i === drawnIdx ? `d${t}` : `${t}-${n}` })
+  const latest = useRef({ list, keys, drawnIdx })
+  latest.current = { list, keys, drawnIdx }
+
+  // ---- Rearranging: drag with mouse or finger; a press without movement is still a click ----
+  const rowRef = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ key: string; x0: number; y0: number; gx: number; gy: number; moved: boolean } | null>(null)
+  const justDragged = useRef(false)
+  const [dragKey, setDragKey] = useState<string | null>(null)
+  const [off, setOff] = useState({ x: 0, y: 0 })
+  const centre = (el: HTMLElement) => {
+    const rr = rowRef.current!.getBoundingClientRect()
+    return { x: rr.left + el.offsetLeft + el.offsetWidth / 2, y: rr.top + el.offsetTop + el.offsetHeight / 2 }
+  }
+  const moveTile = (from: number, to: number) => {
+    const { list, drawnIdx } = latest.current
+    if (drawnIdx >= 0 && from !== drawnIdx && to === drawnIdx) to = drawnIdx - 1 // the draw's spot stays the draw's
+    if (from === to || to < 0) return
+    const next = [...list]
+    const [t] = next.splice(from, 1)
+    next.splice(to, 0, t)
+    const placedDraw = from === drawnIdx
+    c.setArrangement(drawnIdx >= 0 && !placedDraw ? next.slice(0, -1) : next, placedDraw)
+  }
+  // Move and release are tracked on the window: the dragged tile's element moves in the page as it
+  // changes places, which would drop pointer capture on the element itself.
+  const onDown = (e: React.PointerEvent<HTMLElement>, key: string) => {
+    if (e.button !== 0) return
+    const c0 = centre(e.currentTarget)
+    drag.current = { key, x0: e.clientX, y0: e.clientY, gx: e.clientX - c0.x, gy: e.clientY - c0.y, moved: false }
+    const move = (ev: PointerEvent) => handlers.current.onMove(ev)
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); handlers.current.onUp() }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
+  const onMove = (e: PointerEvent) => {
+    const d = drag.current, row = rowRef.current
+    if (!d || !row) return
+    if (!d.moved) {
+      if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return
+      d.moved = true
+      setDragKey(d.key)
+    }
+    // Move the tile to the nearest slot (by layout position, ignoring the dragged tile's own offset).
+    const slots = [...row.querySelectorAll<HTMLElement>('[data-slot]')]
+    let best = -1, bd = Infinity
+    slots.forEach((el, i) => { const p0 = centre(el); const dd = Math.hypot(e.clientX - d.gx - p0.x, e.clientY - d.gy - p0.y); if (dd < bd) { bd = dd; best = i } })
+    const from = latest.current.keys.indexOf(d.key)
+    if (best >= 0 && from >= 0 && best !== from) moveTile(from, best)
+    const el = row.querySelector<HTMLElement>(`[data-key="${d.key}"]`)
+    if (el) { const p0 = centre(el); setOff({ x: e.clientX - d.gx - p0.x, y: e.clientY - d.gy - p0.y }) }
+  }
+  const onUp = () => {
+    if (drag.current?.moved) { justDragged.current = true; setTimeout(() => { justDragged.current = false }, 0) }
+    drag.current = null
+    setDragKey(null)
+    setOff({ x: 0, y: 0 })
+  }
+  const handlers = useRef({ onMove, onUp })
+  handlers.current = { onMove, onUp }
+  // Keyboard: Alt + left/right arrow moves the focused tile within the hand.
+  const onKey = (e: React.KeyboardEvent, i: number, key: string) => {
+    if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+    e.preventDefault()
+    const last = latest.current.drawnIdx >= 0 ? latest.current.drawnIdx - 1 : latest.current.list.length - 1
+    moveTile(i, Math.max(0, Math.min(last, i + (e.key === 'ArrowLeft' ? -1 : 1))))
+    requestAnimationFrame(() => rowRef.current?.querySelector<HTMLElement>(`[data-key="${key}"] button`)?.focus())
+  }
+
   const showHint = c.hints && myTurn && c.suggestion != null
-  let markedHint = drawn !== null && drawn === c.suggestion
-  let markedSel = drawn !== null && drawn === c.selected
-  const tiles = hand.map((t, i) => {
-    const sug = showHint && t === c.suggestion && !markedHint
+  let markedHint = false
+  let markedSel = false
+  const tiles = list.map((t, i) => {
+    const isDraw = i === drawnIdx
+    // The coach's pick and the selection mark one copy: the draw first if it's that tile, else the first copy.
+    const sug = showHint && t === c.suggestion && !markedHint && (isDraw || drawn !== c.suggestion)
     if (sug) markedHint = true
-    const sel = t === c.selected && !markedSel
+    const sel = t === c.selected && !markedSel && (isDraw || drawn !== c.selected)
     if (sel) markedSel = true
-    return <Tile key={i} tile={t} size="md" suggested={sug} selected={sel} onClick={myTurn ? () => c.select(t) : undefined} />
+    const key = keys[i]
+    const dragging = dragKey === key
+    return (
+      <span key={key} data-slot data-key={key}
+        className={cn('relative inline-flex touch-none', isDraw && 'ml-2', dragging ? 'z-20 cursor-grabbing drop-shadow-lg' : 'cursor-grab')}
+        style={dragging ? { transform: `translate(${off.x}px, ${off.y}px)` } : undefined}
+        onPointerDown={(e) => onDown(e, key)}>
+        <Tile tile={t} size="md" suggested={sug} selected={sel}
+          onClick={myTurn ? () => { if (!justDragged.current) c.select(t) } : undefined}
+          onKeyDown={myTurn && !isDraw ? (e) => onKey(e, i, key) : undefined} />
+      </span>
+    )
   })
   const tip = c.lastTip
 
@@ -50,6 +138,12 @@ export function HandArea({ c }: { c: GameController }) {
         <span key={p.seatWind} className="seal seal-green seal-stamp size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> You
         <span className="font-sans text-xs font-normal normal-case text-muted-foreground">Seat wind {MJ.WIND_EN[p.seatWind]}</span>
         {g.dealer === HUMAN && <span className="rounded-full bg-hk-red px-2 py-0.5 font-sans text-[10px] font-bold normal-case text-[#fbf6ea]">Dealer <span className="font-zh">莊</span></span>}
+        {c.arrangement && (
+          <button type="button" onClick={() => c.setArrangement(null)}
+            className="ml-auto rounded-full border-2 border-hk-green px-2 py-0.5 font-sans text-xs font-bold normal-case text-hk-green hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
+            Sort <span className="font-zh">排序</span>
+          </button>
+        )}
       </h2>
 
       {/* Phones: newest coach tip pinned above the hand while it's your move */}
@@ -60,14 +154,8 @@ export function HandArea({ c }: { c: GameController }) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-x-1 gap-y-6 pt-2">
+      <div ref={rowRef} className="relative flex flex-wrap items-end gap-x-1 gap-y-6 pt-2" aria-label="Your hand. Drag tiles to rearrange them.">
         {tiles}
-        {drawn !== null && (
-          <>
-            <span className="w-2" aria-hidden />
-            <Tile tile={drawn} size="md" suggested={showHint && drawn === c.suggestion} selected={drawn === c.selected} onClick={() => c.select(drawn!)} />
-          </>
-        )}
       </div>
       {/* One row under the hand: your called sets and flowers on the left, actions on the right */}
       <Actions c={c} flowers={<><Melds p={p} reveal className="" /><FlowerTray p={p} /></>} />

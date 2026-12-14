@@ -58,7 +58,7 @@ Players pick a preset before each game: **Beginner** (0 faan minimum, easier bot
 
 ## Deploying to Vercel (with the coach chat)
 
-The site deploys as a static app plus one server function, `api/coach.js`, which lets the coach
+The site deploys as a static app plus one server function, `app/api/coach.js` (with a small entry at `api/coach.js`), which lets the coach
 chat call Claude with your API key without the key ever reaching the browser. `vercel.json`
 tells Vercel to build inside `app/`.
 
@@ -69,7 +69,7 @@ tells Vercel to build inside `app/`.
    (default 60 requests per visitor per hour; one question is usually 2 or 3 requests).
 3. Redeploy (Deployments > ... > Redeploy) so the function picks up the key.
 
-Safeguards in `api/coach.js`: fixed mahjong-only system prompt, only the four coach tools,
+Safeguards in `app/api/coach.js` (with a small entry at `api/coach.js`): fixed mahjong-only system prompt, only the four coach tools,
 700-token answers, 40 KB request cap, same-site requests only, and a per-visitor hourly limit.
 That limit is kept in the function's memory, so it resets when Vercel starts a new instance;
 the Console spend limit is the hard stop. When it is reached the coach says it is resting and

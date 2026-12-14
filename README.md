@@ -55,3 +55,25 @@ Players pick a preset before each game: **Beginner** (0 faan minimum, easier bot
 - [x] Coach chat (ask questions mid-game) and standalone Q&A chats
 - [ ] v1: danger warnings, first-game tutorial
 - [ ] v2: after-game review and drills
+
+## Deploying to Vercel (with the coach chat)
+
+The site deploys as a static app plus one server function, `api/coach.js`, which lets the coach
+chat call Claude with your API key without the key ever reaching the browser. `vercel.json`
+tells Vercel to build inside `app/`.
+
+1. **Claude API**: in the Claude Console (platform.claude.com) add a small amount of credit,
+   set a **monthly spend limit** (Settings > Spend limits), and create an API key.
+2. **Vercel**: Project > Settings > Environment Variables, add `ANTHROPIC_API_KEY` with the key.
+   Optional: `COACH_MODEL` (default `claude-haiku-5-5`) and `COACH_HOURLY_LIMIT`
+   (default 60 requests per visitor per hour; one question is usually 2 or 3 requests).
+3. Redeploy (Deployments > ... > Redeploy) so the function picks up the key.
+
+Safeguards in `api/coach.js`: fixed mahjong-only system prompt, only the four coach tools,
+700-token answers, 40 KB request cap, same-site requests only, and a per-visitor hourly limit.
+That limit is kept in the function's memory, so it resets when Vercel starts a new instance;
+the Console spend limit is the hard stop. When it is reached the coach says it is resting and
+the rest of the game keeps working.
+
+Inside claude.ai the app still uses Claude through the artifact's `sample` capability and
+doesn't need the API.

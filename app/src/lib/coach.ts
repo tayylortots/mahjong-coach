@@ -1,7 +1,8 @@
 /*
- * The chat coach: answers the player's questions with Claude, through the artifact's
- * `sample` capability. Claude never does tile math itself: it calls these page tools,
- * which run the engine, and explains the results.
+ * The chat coach: answers the player's questions with Claude. Inside claude.ai it uses the
+ * artifact's `sample` capability; on a deployed site (e.g. Vercel) it uses /api/coach, which
+ * holds the API key (see api/coach.js). Claude never does tile math itself: it calls these
+ * page tools, which run the engine, and explains the results.
  */
 import { MJ, type GameState, type Tile } from './mj'
 import { HUMAN, seatName, tileLabel, type GameController } from './game'
@@ -20,21 +21,104 @@ type Sample = (input: string | ChatTurn[], opts?: {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 let samplePromise: Promise<Sample | null> | null = null
 
-/** Resolves Claude's sample function, or null where the page can't ask Claude (e.g. outside claude.ai). */
+/**
+ * Resolves the way to ask Claude: claude.ai's sample capability when the page runs there,
+ * otherwise this site's /api/coach. Artifacts run in a frame; a deployed site runs top-level,
+ * so a top-level page goes straight to the API without waiting for claude.ai.
+ */
 export function getSample(): Promise<Sample | null> {
   if (!samplePromise) {
     samplePromise = (async () => {
+      if (window.top === window) return apiSample
       for (let i = 0; i < 40; i++) {
         const c = (window as unknown as { claude?: { use?: (n: string) => Promise<unknown> } }).claude
         if (c?.use) {
-          try { return (await c.use('sample')) as Sample | null } catch { return null }
+          try { return ((await c.use('sample')) as Sample | null) ?? apiSample } catch { return apiSample }
         }
         await sleep(250)
       }
-      return null
+      return apiSample
     })()
   }
   return samplePromise
+}
+
+type ApiBlock = { type: 'text'; text: string } | { type: 'tool_use'; id: string; name: string; input: unknown } | { type: 'tool_result'; tool_use_id: string; content: string }
+type ApiMessage = { role: 'user' | 'assistant'; content: string | ApiBlock[] }
+
+/**
+ * Ask Claude through /api/coach. Same shape as claude.ai's sample: streams text to onText and
+ * runs tool calls here in the page (they need the live game), up to a few rounds.
+ */
+const apiSample: Sample = async (input, opts = {}) => {
+  const messages: ApiMessage[] = typeof input === 'string' ? [{ role: 'user', content: input }] : input.map((m) => ({ ...m }))
+  const tools = opts.tools ?? []
+  const defs = tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema ?? { type: 'object', properties: {} } }))
+  let shown = ''
+  for (let round = 0; round < 5; round++) {
+    let res: Response
+    try {
+      res = await fetch('/api/coach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages, tools: defs }), signal: opts.signal })
+    } catch (e) {
+      if (opts.signal?.aborted) throw { code: 'aborted', text: shown || undefined }
+      throw { code: 'unavailable', text: shown || undefined, cause: e }
+    }
+    if (!res.ok) {
+      let j: { code?: string } = {}
+      try { j = await res.json() } catch { /* not JSON, e.g. no API on this host */ }
+      throw { code: j.code ?? (res.status === 404 ? 'not_available' : 'unavailable'), text: shown || undefined }
+    }
+    // Parse Claude's server-sent events.
+    const blocks: ({ type: 'text'; text: string } | { type: 'tool_use'; id: string; name: string; json: string })[] = []
+    let stop = ''
+    const reader = res.body!.getReader()
+    const dec = new TextDecoder()
+    let buf = ''
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buf += dec.decode(value, { stream: true })
+      let cut: number
+      while ((cut = buf.indexOf('\n\n')) >= 0) {
+        const chunk = buf.slice(0, cut)
+        buf = buf.slice(cut + 2)
+        const line = chunk.split('\n').find((l) => l.startsWith('data:'))
+        if (!line) continue
+        let ev: { type: string; index?: number; content_block?: { type: string; id?: string; name?: string }; delta?: { type?: string; text?: string; partial_json?: string; stop_reason?: string }; error?: { type?: string } }
+        try { ev = JSON.parse(line.slice(5)) } catch { continue }
+        if (ev.type === 'content_block_start' && ev.content_block) {
+          blocks[ev.index!] = ev.content_block.type === 'tool_use'
+            ? { type: 'tool_use', id: ev.content_block.id!, name: ev.content_block.name!, json: '' }
+            : { type: 'text', text: '' }
+        } else if (ev.type === 'content_block_delta' && ev.delta) {
+          const b = blocks[ev.index!]
+          if (ev.delta.type === 'text_delta' && b?.type === 'text') {
+            b.text += ev.delta.text ?? ''
+            shown += ev.delta.text ?? ''
+            opts.onText?.({ text: shown, delta: ev.delta.text ?? '' })
+          } else if (ev.delta.type === 'input_json_delta' && b?.type === 'tool_use') b.json += ev.delta.partial_json ?? ''
+        } else if (ev.type === 'message_delta') stop = ev.delta?.stop_reason ?? stop
+        else if (ev.type === 'error') throw { code: ev.error?.type === 'overloaded_error' ? 'rate_limited' : 'unavailable', text: shown || undefined }
+      }
+    }
+    if (stop !== 'tool_use') return { text: shown, truncated: stop === 'max_tokens' }
+
+    // Run the tools here, then send their results back for the next round.
+    const content: ApiBlock[] = blocks.filter(Boolean).flatMap((b): ApiBlock[] =>
+      b.type === 'text' ? (b.text.trim() ? [{ type: 'text', text: b.text }] : []) : [{ type: 'tool_use', id: b.id, name: b.name, input: b.json ? JSON.parse(b.json) : {} }])
+    messages.push({ role: 'assistant', content })
+    const results: ApiBlock[] = []
+    for (const b of content) {
+      if (b.type !== 'tool_use') continue
+      const tool = tools.find((t) => t.name === b.name)
+      let out: unknown
+      try { out = tool ? await tool.execute((b.input ?? {}) as Record<string, unknown>) : { error: 'Unknown tool' } } catch (e) { out = { error: String((e as Error)?.message ?? e) } }
+      results.push({ type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(out).slice(0, 6000) })
+    }
+    messages.push({ role: 'user', content: results })
+    if (shown.trim()) shown += '\n\n'
+  }
+  return { text: shown }
 }
 
 export class ChatSession extends Conversation {
@@ -226,6 +310,9 @@ export async function askCoach(conv: Conversation, question: string, game?: Game
     const err = e as { code?: string; text?: string }
     const msg = err.code === 'rate_limited' ? 'Lots of questions at once. Give me a moment and ask again.'
       : err.code === 'not_granted' ? 'Chat with the coach was not allowed on this page.'
+      : err.code === 'resting' ? 'The coach is resting for now. The game, tips and scoring guide still work.'
+      : err.code === 'not_configured' || err.code === 'not_available' ? 'Chat with the coach isn\'t available on this link. The game, tips and scoring guide still work.'
+      : err.code === 'too_large' ? 'This conversation has got long. Start a new question to keep going.'
       : ctrl.signal.aborted ? (err.text || 'Stopped.')
       : 'Sorry, I could not answer that just now. Try again?'
     conv.update(id, { text: err.text ? `${err.text}\n\n${msg}` : msg, pending: false, error: true })

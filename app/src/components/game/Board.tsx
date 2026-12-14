@@ -57,8 +57,7 @@ function Pond({ g, hand }: { g: GameState; hand: number }) {
       <div className="flex min-w-16 flex-col items-center justify-center gap-1 p-1 text-center text-[11px] text-hk-green [grid-area:c] sm:min-w-28 lg:min-w-20">
         <span className="seal size-14 font-serif text-3xl font-black sm:size-20 sm:text-5xl lg:size-[clamp(32px,6vh,80px)] lg:text-[clamp(18px,3.4vh,48px)]" aria-label={`${MJ.WIND_EN[g.roundWind]} round`}>{MJ.WIND_ZH[g.roundWind]}</span>
         <span className="font-bold uppercase leading-tight">{MJ.WIND_EN[g.roundWind]} round</span>
-        <span className="leading-tight">Hand {hand}</span>
-        <span className="leading-tight"><b>{g.wall.length}</b> in wall</span>
+        <span className="whitespace-nowrap leading-tight">Hand {hand}<span aria-hidden> · </span><span className="sr-only">, </span><b>{g.wall.length}</b> in wall</span>
         <button type="button" onClick={() => show('count')}
           className="rounded-full border-2 border-hk-green px-2 py-1 font-bold uppercase leading-none hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
           <span className="font-zh">棄牌</span> All discards

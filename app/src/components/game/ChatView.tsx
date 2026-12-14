@@ -31,7 +31,7 @@ export function ChatView({ c }: { c: ChatSession }) {
           </div>
         )}
         {next.length > 0 && (
-          <div className="flex flex-col gap-2" aria-label="Suggested questions">
+          <div className="msg-in flex flex-col gap-2" aria-label="Suggested questions">
             <span className="text-xs font-semibold text-muted-foreground">You could also ask <span className="font-zh">你可以再問</span></span>
             <div className="flex flex-wrap gap-2">
               {next.map((q) => <button key={q} type="button" onClick={() => ask(q)} className={cn(chip, 'text-left')}>{q}</button>)}

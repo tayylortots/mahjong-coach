@@ -32,13 +32,18 @@ export function ToneLabel({ tone: t }: { tone: string }) {
 export function CoachLog({ c, className, children }: { c: Conversation; className?: string; children?: React.ReactNode }) {
   const end = useRef<HTMLDivElement>(null)
   const last = c.messages[c.messages.length - 1]
+  // Messages already here when the log mounts (e.g. switching back to a game) don't animate; new ones do.
+  const seen = useRef<Set<number> | null>(null)
+  if (!seen.current) seen.current = new Set(c.messages.map((m) => m.id))
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [c.messages.length, last?.text])
   return (
     <div className={cn('flex flex-col gap-3 overflow-y-auto px-4 py-3', className)} aria-live="polite">
       {c.messages.map((m) => (
-        <div key={m.id} className={cn('text-sm [overflow-wrap:anywhere]', tone[m.tone])}>
+        <div key={m.id} className={cn('relative text-sm [overflow-wrap:anywhere]', tone[m.tone], !seen.current!.has(m.id) && (m.tone === 'user' ? 'msg-in' : m.tone === 'event' ? 'msg-in' : 'msg-in msg-glow'))}>
           {m.tone !== 'event' && m.tone !== 'user' && <ToneLabel tone={m.tone} />}
-          {m.pending && !m.text ? <span className="animate-pulse text-muted-foreground">Thinking…</span> : <span className={cn('whitespace-pre-wrap', m.error && 'text-muted-foreground')}><RichText text={m.text} tiles glossary /></span>}
+          {m.pending && !m.text
+            ? <span className="inline-flex items-baseline text-muted-foreground" role="status">Thinking<span className="wait-dots ml-px" aria-hidden><span>.</span><span>.</span><span>.</span></span></span>
+            : <span className={cn('whitespace-pre-wrap', m.error && 'text-muted-foreground')}><RichText text={m.text} tiles glossary />{m.pending && <span className="stream-caret" aria-hidden />}</span>}
           {m.aside && <span className="mt-1 block text-xs text-muted-foreground"><RichText text={m.aside} tiles glossary /></span>}
         </div>
       ))}

@@ -192,6 +192,21 @@
   100% { opacity: 1; transform: scale(1) rotate(0); }
 }
 
+/* Coach messages: new ones slide up and fade in; coach messages also get a soft green
+   highlight that fades out, so a new tip or answer is easy to spot. */
+.msg-in { animation: msg-in .32s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes msg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.msg-glow { isolation: isolate; }
+.msg-glow::before {
+  content: ""; position: absolute; inset: -4px -8px 4px; border-radius: 6px; z-index: -1; pointer-events: none;
+  background: color-mix(in oklab, var(--hk-green) 12%, transparent);
+  animation: msg-glow 1.6s ease-out .1s both;
+}
+@keyframes msg-glow { from { opacity: 1; } to { opacity: 0; } }
+/* While the coach is writing: a small red block cursor at the end of the text */
+.stream-caret { display: inline-block; width: .5em; height: 1em; margin-left: 2px; vertical-align: -.15em; border-radius: 1px; background: var(--hk-red); animation: caret-blink 1s steps(2, start) infinite; }
+@keyframes caret-blink { to { visibility: hidden; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

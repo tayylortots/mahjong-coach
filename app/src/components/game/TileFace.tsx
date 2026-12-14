@@ -59,10 +59,10 @@ function Dots({ n }: { n: number }) {
 // ---------- Bamboo 索 ----------
 function Stick({ x, y, h, c = G, rot = 0, w = 5 }: { x: number; y: number; h: number; c?: string; rot?: number; w?: number }) {
   return (
+    // A flat-cut bar with one joint line across the middle.
     <g transform={`rotate(${rot} ${x} ${y + h / 2})`}>
-      <rect x={x - w / 2} y={y} width={w} height={h} rx={w / 2} fill={c} />
-      <rect x={x - w / 2} y={y + h / 2 - 0.45} width={w} height={1.1} fill={F} />
-      <rect x={x - 0.45} y={y + 1.2} width={0.9} height={h / 2 - 2} rx={0.45} fill={F} opacity={0.55} />
+      <rect x={x - w / 2} y={y} width={w} height={h} rx={0.6} fill={c} />
+      <rect x={x - w / 2} y={y + h / 2 - 0.5} width={w} height={1} fill={F} />
     </g>
   )
 }

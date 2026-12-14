@@ -67,7 +67,9 @@ export function ScoringButton() {
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" aria-label="Scoring guide" title="Scoring guide 番數"
-          className="seal seal-green size-10 shrink-0 font-zh text-base font-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">番</button>
+          className="flex h-10 shrink-0 items-center gap-2 rounded-full border-2 border-hk-green bg-background pr-3 pl-1 text-sm font-semibold text-hk-green transition-colors hover:bg-hk-green/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
+          <span aria-hidden className="seal seal-green size-7 font-zh text-sm font-black">番</span>Scoring
+        </button>
       </PopoverTrigger>
       <PopoverContent side="top" align="start" sideOffset={10} className="sign w-[min(26rem,calc(100vw-1.5rem))] bg-card p-3">
         <h3 className="mb-1 flex items-baseline gap-2 text-base text-hk-green"><span className="font-serif text-lg font-black">番數</span>Scoring guide</h3>
@@ -87,7 +89,7 @@ export function CoachPanel({ c }: { c: GameController }) {
         <HintSwitch c={c} />
       </div>
       <CoachLog c={c} className="flex-1" />
-      <ChatInput conv={c} onAsk={(q) => void askCoach(c, q, c)} placeholder="Ask about your hand, a rule, a move…" leading={<ScoringButton />} />
+      <ChatInput conv={c} onAsk={(q) => void askCoach(c, q, c)} placeholder="Ask the coach…" leading={<ScoringButton />} />
     </aside>
   )
 }

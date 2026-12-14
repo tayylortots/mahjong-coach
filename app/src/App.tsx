@@ -73,7 +73,7 @@ export default function App() {
                     <HintSwitch c={active.c} />
                   </SheetHeader>
                   <CoachLog c={active.c} className="flex-1" />
-                  <ChatInput conv={active.c} onAsk={(q) => void askCoach(active.c, q, active.c)} placeholder="Ask about your hand, a rule, a move…" leading={<ScoringButton />} />
+                  <ChatInput conv={active.c} onAsk={(q) => void askCoach(active.c, q, active.c)} placeholder="Ask the coach…" leading={<ScoringButton />} />
                 </SheetContent>
               </Sheet>
             </div>

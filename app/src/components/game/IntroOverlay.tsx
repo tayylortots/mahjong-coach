@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { TileFaceAt } from './Tile'
 import { Button } from '@/components/ui/button'
 import { MJ } from '@/lib/mj'
 import { HUMAN, type GameController } from '@/lib/game'
@@ -69,6 +71,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { c.finishIntro(); return }
     let cancelled = false
     const anims: Animation[] = []
+    const roots: Root[] = [] // your revealed tile faces
     const L = layer.current!
     const play = (el: HTMLElement, frames: Keyframe[], o: KeyframeAnimationOptions) => {
       const a = el.animate(frames, { fill: 'forwards', easing: 'cubic-bezier(.25,.7,.3,1)', ...o, duration: Number(o.duration ?? 0) * SLOW, delay: Number(o.delay ?? 0) * SLOW })
@@ -89,22 +92,77 @@ export function IntroOverlay({ c }: { c: GameController }) {
       const k = Math.max(0.6, Math.min(1, Math.min(W, H) / 460))
       const tw = 28 * k, th = 38 * k
       const cx = W / 2, cy = H / 2
-      const m = th * 0.9 // panel edge to a seat tile's center
-      const seatPos = [[cx, H - m], [W - m, cy], [cx, m], [m, cy]]
+      const m = th * 0.9 // panel edge to a seat tile's center (and to the dealt hand's centre line)
       // Walls form a square inside the seats, sized so the four sides never touch.
       const r = Math.min(W / 2 - m - tw * 1.9, H / 2 - m - th * 2.6)
-      // A real table: 144 tiles, four walls of 18 stacks, two tiles high. Table tiles (wash,
-      // walls, deal) are drawn smaller so the whole table fits, and the pile can wash without overlaps.
+      // A real table: 144 tiles, four walls of 18 stacks, two tiles high.
       const STACKS = 18
-      // The walls must clear the dealt hands on every side: your row sits 2.4 seat-tiles in from the
-      // edge, the others 1.8. Size the wall square from that, then the tiles from the wall length.
-      const room = (sT: number) => Math.min(r - th * sT * 2.2, W / 2 - m - th * 1.8 - th * sT * 1.6, H / 2 - m - th * 2.4 - th * sT * 1.6)
-      let sT = Math.min(1, (r * 0.95) / (12 * 0.62 * th))
-      for (let it = 0; it < 4; it++) sT = Math.min(sT, (2 * room(sT) - th * sT) / (STACKS * tw * 1.02))
-      sT = Math.max(0.3, sT)
+      // Each seat's wind tile sits beside its own hand (a pinwheel: yours to the left of your hand,
+      // Right's below its column, Across's to the right, Left's above), so the hands can sit right at
+      // the table edge and the walls get the space in between. The table tile size is the largest
+      // for which no hand, wall, wind tile or caption overlaps another or leaves the table.
+      const YOU_S = 1.3
+      const mark = (seat: number) => {
+        const s = seat === HUMAN ? YOU_S : 1
+        const capW = (seat === HUMAN ? 96 : 48) * k, capH = 20 * k
+        const w = Math.max(tw * s, capW), h = th * s + 6 * k + capH
+        return { s, w, h, capAbove: seat === HUMAN || seat === 1 } // bottom-edge captions go above
+      }
+      const layout = (twT: number, hug: boolean) => {
+        const thT = twT * (th / tw), gapT = twT * 1.02, lift = 3.5 * k * (twT / tw)
+        const half = 6.5 * twT * 1.06 + twT / 2 // a 14-tile hand's half length
+        const g = 8 * k // breathing room between things
+        const rw = Math.min(H / 2, W / 2) - m - thT / 2 - g - thT / 2 - lift
+        // Hands sit about a tile's length outside their wall, or at the table edge if that's closer.
+        const reach = rw + thT / 2 + lift + thT * 0.8 + thT / 2
+        const eV = hug ? Math.max(m, H / 2 - reach) : m, eH = hug ? Math.max(m, W / 2 - reach) : m // edge to hand centre line
+        const rects: [number, number, number, number][] = [] // centre x, centre y, w, h
+        rects.push([cx, H - eV, half * 2, thT], [W - eH, cy, thT, half * 2], [cx, eV, half * 2, thT], [eH, cy, thT, half * 2])
+        rects.push([cx, cy + rw - lift / 2, STACKS * gapT, thT + lift], [cx, cy - rw - lift / 2, STACKS * gapT, thT + lift])
+        rects.push([cx + rw, cy, thT, STACKS * gapT], [cx - rw, cy, thT, STACKS * gapT])
+        const marks: [number, number][] = []
+        const walls = rects.slice(4, 8)
+        const hits = (a: [number, number, number, number], b: [number, number, number, number]) =>
+          Math.abs(a[0] - b[0]) < (a[2] + b[2]) / 2 + 2 && Math.abs(a[1] - b[1]) < (a[3] + b[3]) / 2 + 2
+        for (let seat = 0; seat < 4; seat++) {
+          const mk = mark(seat), tileH = th * mk.s
+          // Beside the hand if that clears the walls, otherwise past the end of the wall too.
+          const place = (ext: number): { tile: [number, number]; rect: [number, number, number, number] } => {
+            const [x, y] = seat === 0 ? [cx - ext - g - mk.w / 2, H - eV] : seat === 1 ? [W - eH, cy + ext + g + (mk.capAbove ? mk.h - th / 2 : th / 2)]
+              : seat === 2 ? [cx + ext + g + mk.w / 2, eV] : [eH, cy - ext - g - (mk.capAbove ? th / 2 : mk.h - th / 2)]
+            const ry = mk.capAbove ? y + tileH / 2 - mk.h / 2 : y - tileH / 2 + mk.h / 2
+            return { tile: [x, y], rect: [x, ry, mk.w, mk.h] }
+          }
+          let p = place(half)
+          if (walls.some((w) => hits(w, p.rect))) p = place(Math.max(half, (STACKS * gapT) / 2))
+          rects.push(p.rect)
+          marks.push(p.tile)
+        }
+        let ok = rw > 9 * gapT + thT / 2
+        for (let i = 0; i < rects.length && ok; i++) {
+          const [x, y, w, h] = rects[i]
+          if (x - w / 2 < 2 || x + w / 2 > W - 2 || y - h / 2 < 2 || y + h / 2 > H - 2) ok = false
+          for (let j = i + 1; j < rects.length && ok; j++) {
+            const [x2, y2, w2, h2] = rects[j]
+            if (Math.abs(x - x2) < (w + w2) / 2 + 2 && Math.abs(y - y2) < (h + h2) / 2 + 2) ok = false
+          }
+        }
+        return { ok, rw, marks, eV, eH }
+      }
+      // Largest size for each arrangement; prefer hands hugging the walls unless that costs real size.
+      const best = (hug: boolean) => {
+        let lo = 5, hi = tw // never bigger than the seat tiles
+        for (let it = 0; it < 24; it++) { const mid = (lo + hi) / 2; if (layout(mid, hug).ok) lo = mid; else hi = mid }
+        return lo
+      }
+      const hugT = best(true), edgeT = best(false)
+      const useHug = hugT >= edgeT * 0.95
+      const twBest = useHug ? hugT : edgeT
+      const sT = twBest / tw
+      const { rw, marks: seatPos, eV, eH } = layout(twBest, useHug)
       const kT = k * sT, twT = tw * sT, thT = th * sT
+      const edgePos = [[cx, H - m], [W - m, cy], [cx, m], [m, cy]] // where wind tiles land when seats are drawn
       const gap = twT * 1.02
-      const rw = room(sT) // walls sit inside, leaving a clear gap before the dealt hands
 
       // 1. Draw seats.
       setStage(0)
@@ -133,7 +191,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
         const lab = document.createElement('div')
         Object.assign(lab.style, {
           position: 'absolute', left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap',
-          [you ? 'bottom' : 'top']: `calc(100% + ${6 * k}px)`,
+          [mark(s).capAbove ? 'bottom' : 'top']: `calc(100% + ${6 * k}px)`,
           font: `700 ${Math.max(10, Math.round(11 * k))}px/1.2 var(--font-sans)`, letterSpacing: '0.02em',
           color: you ? '#fbf6ea' : 'var(--hk-green)', background: you ? 'var(--hk-red)' : 'transparent',
           padding: you ? '2px 8px' : '0', borderRadius: '9999px',
@@ -143,7 +201,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
       })
       await Promise.all(winds.map((el, i) => play(el, [{ transform: `${at(row(pos[i]), cy)} scaleX(0)` }, { transform: `${at(row(pos[i]), cy)} scaleX(1)` }], { duration: 260, easing: 'ease-out' })))
       await sleep(500)
-      await Promise.all(winds.map((el, s) => play(el, [{ transform: at(row(pos[s]), cy) }, { transform: at(seatPos[s][0], seatPos[s][1], 0, s === HUMAN ? 1.3 : 1) }], { duration: 850, delay: s * 120 })))
+      await Promise.all(winds.map((el, s) => play(el, [{ transform: at(row(pos[s]), cy) }, { transform: at(edgePos[s][0], edgePos[s][1], 0, s === HUMAN ? YOU_S : 1) }], { duration: 850, delay: s * 120 })))
       const w = g.players[HUMAN].seatWind
       setCaption(`You drew ${MJ.WIND_ZH[w]} ${MJ.WIND_EN[w]}.${w === 0 ? ' East deals, so you go first.' : ' East deals and goes first.'}`)
       await waitNext()
@@ -152,6 +210,8 @@ export function IntroOverlay({ c }: { c: GameController }) {
       // 2. Wash: tiles spill into a pile, then four players each scrub their own section in
       // overlapping bursts (different times, directions and speeds), like a real table.
       setStage(1); setCaption('')
+      // Each wind tile slides along its own edge to sit beside where that player's hand will go.
+      winds.forEach((el, s) => play(el, [{ transform: at(edgePos[s][0], edgePos[s][1], 0, s === HUMAN ? YOU_S : 1) }, { transform: at(seatPos[s][0], seatPos[s][1], 0, s === HUMAN ? YOU_S : 1) }], { duration: 700, easing: 'cubic-bezier(.3,.7,.3,1)' }))
       const N = STACKS * 8 // 144
       const tiles = Array.from({ length: N }, () => { const el = tileEl(kT); el.style.opacity = '0'; L.appendChild(el); return el })
       // Tiles are solid: keep centres at least about a tile's length apart (rotation-agnostic).
@@ -311,14 +371,10 @@ export function IntroOverlay({ c }: { c: GameController }) {
       const mine: { el: HTMLElement; to: string }[] = [] // your tiles, flipped face up at the end
       const slot = (seat: number) => {
         const n = handCount[seat]++
-        const [x, y] = seatPos[seat]
         const spread = (n - 6.5) * twT * 1.06
-        const side = seat === 1 || seat === 3
-        // Land past each seat's wind caption (yours sits above your tile, the others' below), not on it.
-        const inset = seat === HUMAN ? th * 2.4 : th * 1.8
-        return side
-          ? at(x - (seat === 1 ? 1 : -1) * inset, y + spread, 90)
-          : at(x + spread, y - (seat === 0 ? 1 : -1) * inset, 0)
+        // Hands sit along the table edge; each seat's wind tile is beside its hand.
+        return seat === 0 ? at(cx + spread, H - eV, 0) : seat === 1 ? at(W - eH, cy - spread, 90)
+          : seat === 2 ? at(cx - spread, eV, 0) : at(eH, cy + spread, 90)
       }
       const order = [0, 1, 2, 3].map((n) => (g.dealer + n) % 4)
       const grab = (seat: number, ids: number[], delay: number) =>
@@ -341,10 +397,16 @@ export function IntroOverlay({ c }: { c: GameController }) {
       moves.push(...grab(order[2], [last5[3]], t)); t += 220
       moves.push(...grab(order[3], [last5[4]], t))
       await Promise.all(moves)
-      // You can see your own tiles: flip them face up, left to right.
+      // You can see your own tiles: flip them face up, left to right, showing your real (sorted) hand.
+      const faces = [...g.players[HUMAN].hand].sort((a, b) => a - b)
       await Promise.all(mine.map(({ el, to }, n) =>
         play(el, [{ transform: to }, { transform: `${to} scaleX(0)` }], { duration: 160, delay: n * 40, easing: 'ease-in' }).then(() => {
           el.style.background = 'var(--tile-face)'
+          if (faces[n] !== undefined && !cancelled) {
+            const root = createRoot(el)
+            root.render(<TileFaceAt tile={faces[n]} h={thT} />)
+            roots.push(root)
+          }
           return play(el, [{ transform: `${to} scaleX(0)` }, { transform: to }], { duration: 160, easing: 'ease-out' })
         })))
       setCaption('Dealt: 13 tiles each, and East (the dealer) has 14. The rest stays in the wall. Ready to play!')
@@ -358,6 +420,8 @@ export function IntroOverlay({ c }: { c: GameController }) {
     return () => {
       cancelled = true
       anims.forEach((a) => a.cancel())
+      const rs = roots.splice(0)
+      setTimeout(() => rs.forEach((rt) => rt.unmount()), 0)
       L.innerHTML = ''
     }
   }, [c])
@@ -377,7 +441,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
             <span className="font-serif text-xl font-black normal-case sm:text-2xl">{s.zh}</span>{s.en}
             <span className="font-sans text-xs font-semibold normal-case text-muted-foreground">Step {stage + 1} of 4</span>
           </h2>
-          <p className="mt-1 min-h-10 text-sm" aria-live="polite">{caption || s.note}</p>
+          <p className="mt-1 min-h-15 text-sm sm:min-h-10" aria-live="polite">{caption || s.note}</p>
           <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
             <Button variant="outline" size="sm" onClick={() => c.finishIntro()}>
               Skip <span className="font-zh">跳過</span>

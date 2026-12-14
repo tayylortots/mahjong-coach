@@ -83,3 +83,16 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
   }
   return <span className={base} role="img" aria-label={label} title={label} translate="no">{content}</span>
 }
+
+/** Just a tile's face, sized to a box of height h px (for tiles drawn outside React, as in the intro). */
+export function TileFaceAt({ tile, h }: { tile: TileKind; h: number }) {
+  const n = MJ.tileName(tile)
+  if ((tile >= 9 && tile < 27) || tile === 33 || tile >= 34) return <TileArt tile={tile} className="size-full p-[2px]" />
+  if (tile < 9) return (
+    <span className="flex flex-col items-center font-zh font-bold leading-none">
+      <span className="text-suit-dots" style={{ fontSize: h * 0.36 }}>{n.zh[0]}</span>
+      <span className="mt-[0.08em] text-hk-red" style={{ fontSize: h * 0.28 }}>{n.zh[1]}</span>
+    </span>
+  )
+  return <span className={cn('font-zh font-bold leading-none', glyphColor(tile))} style={{ fontSize: h * 0.45 }}>{n.zh}</span>
+}

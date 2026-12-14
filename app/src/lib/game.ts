@@ -19,7 +19,10 @@ export type TurnAction = { type: 'discard'; tile: Tile } | { type: 'win' } | { t
 
 export const tileLabel = (k: Tile) => `${MJ.tileName(k).zh} ${MJ.tileName(k).en}`
 /** Players are named by where they sit (winds move between hands, places don't). */
-export const seatName = (_g: GameState | null, seat: number) => (seat === HUMAN ? 'You' : `${['', 'Right', 'Across', 'Left'][seat]} bot`)
+/** Bots keep one pun name each for the whole game, whatever their seat wind: Chowder bot on your right, Pongo bot across, Kong Artist bot on your left. */
+export const BOT_NAMES = ['', 'Chowder bot', 'Pongo bot', 'Kong Artist bot']
+export const BOT_SIDE = ['', 'on your right', 'across from you', 'on your left']
+export const seatName = (_g: GameState | null, seat: number) => (seat === HUMAN ? 'You' : BOT_NAMES[seat])
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -155,7 +158,7 @@ export class GameController extends Conversation {
     }
     const seatLine = myWind === 0
       ? 'You drew the 東 East seat, so you deal and go first.'
-      : `You drew the ${MJ.WIND_ZH[myWind]} ${MJ.WIND_EN[myWind]} seat. 東 East (${seatName(g, dealer)}) deals and goes first; play moves to the right, so your turn comes after ${seatName(g, (HUMAN + 3) % 4)}.`
+      : `You drew the ${MJ.WIND_ZH[myWind]} ${MJ.WIND_EN[myWind]} seat. 東 East (${seatName(g, dealer)}) deals and goes first; play moves to the right, so your turn comes after ${seatName(g, (HUMAN + 3) % 4)} (${BOT_SIDE[(HUMAN + 3) % 4]}).`
     this.say(`Welcome! ${seatLine} Your goal: build **4 sets + 1 pair**. A set is a pong (three of a kind, like 五萬五萬五萬) or a chow (a run in one suit, like 三索四索五索).`)
     this.say('Each turn you draw one tile and discard one. I count how many more useful tiles you need to **win**. When you need just one, you are **ready** (聽牌). My pick gets a highlight in your hand.')
     if (rules.minFaan > 0) this.say(`This table needs at least ${rules.minFaan} faan to win. Open the scoring guide to see what earns faan.`, 'warn')

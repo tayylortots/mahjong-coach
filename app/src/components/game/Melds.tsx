@@ -26,7 +26,7 @@ export function FlowerTray({ p, className = '' }: { p: Player; className?: strin
   if (!p.flowers.length) return null
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border border-dashed border-hk-maroon/45 bg-hk-maroon/5 py-0.5 pr-2 pl-0.5 normal-case ${className}`}
+      className={`inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-dashed border-hk-maroon/45 bg-hk-maroon/5 py-0.5 pr-2 pl-0.5 normal-case ${className}`}
       aria-label={`${p.flowers.length} flower${p.flowers.length > 1 ? 's' : ''}`}
     >
       <span className="seal seal-maroon size-5 font-zh text-[10px] font-bold" aria-hidden>花</span>

@@ -29,7 +29,8 @@ const FORMS: [RegExp, string][] = [
   ['wall', 'wall'], ['聽牌', 'ready'], ['自摸', 'self-drawn'], ['門前清', 'concealed'], ['雞糊', 'chicken hand'],
 ].map(([re, key]) => [new RegExp(`^(?:${re})$`, 'i'), key])
 
-export const TERM_RE = /(chicken hands?|limit hands?|useful tiles?|self-drawn|honor tiles?|honors?|concealed|faan|pongs?|chows?|kongs?|ready|flowers?|suits?|pairs?|wall|聽牌|自摸|門前清|雞糊)/i
+// Whole words only, so the bots' names (Chowder, Pongo, Kong Artist) aren't read as terms.
+export const TERM_RE = /(?<![A-Za-z])(chicken hands?|limit hands?|useful tiles?|self-drawn|honor tiles?|honors?|concealed|faan|pongs?|chows?|kongs?|ready|flowers?|suits?|pairs?|wall|聽牌|自摸|門前清|雞糊)(?![A-Za-z]| Artist)/i
 
 export function termKey(word: string): string | null {
   for (const [re, key] of FORMS) if (re.test(word)) return key

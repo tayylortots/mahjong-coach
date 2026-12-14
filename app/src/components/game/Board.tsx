@@ -35,7 +35,7 @@ function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; c
   )
 }
 
-// Discard pond: you at the bottom, Right bot right, Across bot across, Left bot left.
+// Discard pond: you at the bottom, Chowder right, Pongo across, Kong Artist left.
 // On desktop each zone shows as many recent discards as fit; older ones fold into a "+N" chip
 // that opens the full discards view. Below lg the pond grows with its content instead.
 function Pond({ g, hand }: { g: GameState; hand: number }) {

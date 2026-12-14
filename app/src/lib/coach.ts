@@ -5,7 +5,7 @@
  * page tools, which run the engine, and explains the results.
  */
 import { MJ, type GameState, type Tile } from './mj'
-import { HUMAN, seatName, tileLabel, type GameController } from './game'
+import { BOT_SIDE, HUMAN, seatName, tileLabel, type GameController } from './game'
 import { Conversation, type CoachMsg } from './conversation'
 
 type ChatTurn = { role: 'user' | 'assistant'; content: string }
@@ -148,7 +148,7 @@ export function tableSnapshot(c: GameController): string {
   lines.push(`Player's discards: ${names(me.discards)}.`)
   for (const s of [1, 2, 3]) {
     const p = g.players[s]
-    lines.push(`${seatName(g, s)} (seat wind ${MJ.WIND_EN[p.seatWind]}): ${p.hand.length} hidden tiles; called sets: ${meldText(g, s)}; flowers: ${names(p.flowers)}; discards in order: ${names(p.discards)}.`)
+    lines.push(`${seatName(g, s)}${s === HUMAN ? '' : `, the bot ${BOT_SIDE[s]},`} (seat wind ${MJ.WIND_EN[p.seatWind]}): ${p.hand.length} hidden tiles; called sets: ${meldText(g, s)}; flowers: ${names(p.flowers)}; discards in order: ${names(p.discards)}.`)
   }
   if (g.lastDiscard) lines.push(`Latest discard: ${tileLabel(g.lastDiscard.tile)} by ${seatName(g, g.lastDiscard.from)}.`)
   if (g.result) {

@@ -47,8 +47,9 @@ export function HandArea({ c }: { c: GameController }) {
     <div className={cn('sign relative flex flex-col gap-3 bg-card p-3 sm:p-4', myTurn && 'sign-red')}>
       {myTurn && <span className="seal seal-stamp absolute -top-3 -right-3 z-10 size-11 font-zh text-xs font-bold">到你</span>}
       <h2 className="flex flex-wrap items-center gap-2 pr-8 text-sm uppercase">
-        <span className="seal seal-green size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> You
+        <span key={p.seatWind} className="seal seal-green seal-stamp size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> You
         <span className="font-sans text-xs font-normal normal-case text-muted-foreground">Seat wind {MJ.WIND_EN[p.seatWind]}</span>
+        {g.dealer === HUMAN && <span className="rounded-full bg-hk-red px-2 py-0.5 font-sans text-[10px] font-bold normal-case text-[#fbf6ea]">Dealer <span className="font-zh">莊</span></span>}
       </h2>
 
       {/* Phones: newest coach tip pinned above the hand while it's your move */}

@@ -52,11 +52,11 @@ export default function App() {
       </header>
 
       <main className="mx-auto grid w-full max-w-[1700px] gap-4 p-2 pb-24 sm:p-4 sm:pb-24 lg:pb-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[230px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:pt-2 xl:grid-cols-[230px_minmax(0,1fr)_340px]">
-        <Sidebar s={s} newGame={newGameMenu} className="max-lg:hidden lg:h-full lg:overflow-y-auto lg:pr-1" />
+        <Sidebar s={s} newGame={newGameMenu} className="max-lg:hidden lg:h-full lg:overflow-y-auto lg:overflow-x-hidden lg:pr-1" />
         {active?.kind === 'chat' && <div className="min-w-0 lg:h-full lg:min-h-0 xl:col-span-2"><ChatView c={active.c} /></div>}
         {active?.kind === 'game' && (
           <>
-            <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
+            <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden">
               <Board c={active.c} />
               {/* Below the three-column width, the coach lives behind a floating button */}
               <Sheet>

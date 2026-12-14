@@ -37,7 +37,7 @@ export function CoachLog({ c, className, children }: { c: Conversation; classNam
   if (!seen.current) seen.current = new Set(c.messages.map((m) => m.id))
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [c.messages.length, last?.text])
   return (
-    <div className={cn('flex flex-col gap-3 overflow-y-auto px-4 py-3', className)} aria-live="polite">
+    <div className={cn('flex flex-col gap-3 overflow-y-auto overflow-x-hidden px-4 py-3', className)} aria-live="polite">
       {c.messages.map((m) => (
         <div key={m.id} className={cn('relative text-sm [overflow-wrap:anywhere]', tone[m.tone], !seen.current!.has(m.id) && (m.tone === 'user' ? 'msg-in' : m.tone === 'event' ? 'msg-in' : 'msg-in msg-glow'))}>
           {m.tone !== 'event' && m.tone !== 'user' && <ToneLabel tone={m.tone} />}

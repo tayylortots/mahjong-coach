@@ -539,7 +539,8 @@
   }
 
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const awayText = (s) => (s <= 0 ? 'ready' : `${plural(s, 'tile')} away from ready`);
+  // Beginners think in tiles to win: a hand n tiles from ready needs n + 1 useful tiles to win.
+  const awayText = (s) => (s < 0 ? 'a complete hand' : s === 0 ? 'ready, one tile from winning' : `${s + 1} tiles from winning`);
 
   function discardReason(c, k, state, seat) {
     const p = state.players[seat];

@@ -6,7 +6,7 @@ export const GLOSSARY: Record<string, Term> = {
   pong: { zh: '碰', title: 'Pong', text: 'Three identical tiles, like 五萬五萬五萬. You can claim anyone’s discard to finish a pong.' },
   chow: { zh: '上', title: 'Chow', text: 'Three tiles in a row from one suit, like 三索四索五索. You can only claim a chow from the player just before you.' },
   kong: { zh: '槓', title: 'Kong', text: 'Four identical tiles. It counts as one set, and you draw a replacement tile from the wall.' },
-  ready: { zh: '聽牌', title: 'Ready', text: 'Your hand is one tile away from winning. “2 tiles away from ready” means you need two more good draws before you are ready.' },
+  ready: { zh: '聽牌', title: 'Ready', text: 'Your hand is one tile away from winning. “4 tiles from winning” means you need four more useful tiles; at one, you are ready.' },
   set: { title: 'Set', text: 'A pong, kong or chow. A winning hand is 4 sets plus 1 pair.' },
   pair: { title: 'Pair', text: 'Two identical tiles. Every normal winning hand needs exactly one pair.' },
   'self-drawn': { zh: '自摸', title: 'Self-drawn', text: 'Winning with a tile you drew from the wall yourself, rather than someone’s discard. Worth 1 faan.' },

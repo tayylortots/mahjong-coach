@@ -13,7 +13,7 @@ const STAGES = [
   { zh: '抽位', en: 'Drawing seats', note: 'Four wind tiles are shuffled face down; each player takes one to find their seat.' },
   { zh: '洗牌', en: 'Washing the tiles', note: 'All tiles are mixed face down, then stacked into four walls.' },
   { zh: '擲骰', en: 'Rolling the dice', note: 'East rolls three dice; the total says where to break the wall.' },
-  { zh: '派牌', en: 'Dealing', note: 'Tiles are dealt in turn, starting with East.' },
+  { zh: '派牌', en: 'Dealing', note: 'Four tiles each, three times round, then East takes two and everyone else one.' },
 ]
 // Chinese dice: the 1 and 4 faces have red pips.
 const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }
@@ -93,8 +93,18 @@ export function IntroOverlay({ c }: { c: GameController }) {
       const seatPos = [[cx, H - m], [W - m, cy], [cx, m], [m, cy]]
       // Walls form a square inside the seats, sized so the four sides never touch.
       const r = Math.min(W / 2 - m - tw * 1.9, H / 2 - m - th * 2.6)
-      const perSide = 9
-      const gap = Math.min(tw * 0.92, (2 * r - th) / perSide)
+      // A real table: 144 tiles, four walls of 18 stacks, two tiles high. Table tiles (wash,
+      // walls, deal) are drawn smaller so the whole table fits, and the pile can wash without overlaps.
+      const STACKS = 18
+      // The walls must clear the dealt hands on every side: your row sits 2.4 seat-tiles in from the
+      // edge, the others 1.8. Size the wall square from that, then the tiles from the wall length.
+      const room = (sT: number) => Math.min(r - th * sT * 2.2, W / 2 - m - th * 1.8 - th * sT * 1.6, H / 2 - m - th * 2.4 - th * sT * 1.6)
+      let sT = Math.min(1, (r * 0.95) / (12 * 0.62 * th))
+      for (let it = 0; it < 4; it++) sT = Math.min(sT, (2 * room(sT) - th * sT) / (STACKS * tw * 1.02))
+      sT = Math.max(0.3, sT)
+      const kT = k * sT, twT = tw * sT, thT = th * sT
+      const gap = twT * 1.02
+      const rw = room(sT) // walls sit inside, leaving a clear gap before the dealt hands
 
       // 1. Draw seats.
       setStage(0)
@@ -142,10 +152,10 @@ export function IntroOverlay({ c }: { c: GameController }) {
       // 2. Wash: tiles spill into a pile, then four players each scrub their own section in
       // overlapping bursts (different times, directions and speeds), like a real table.
       setStage(1); setCaption('')
-      const N = perSide * 4
-      const tiles = Array.from({ length: N }, () => { const el = tileEl(k); el.style.opacity = '0'; L.appendChild(el); return el })
+      const N = STACKS * 8 // 144
+      const tiles = Array.from({ length: N }, () => { const el = tileEl(kT); el.style.opacity = '0'; L.appendChild(el); return el })
       // Tiles are solid: keep centres at least about a tile's length apart (rotation-agnostic).
-      const D = th * 0.98
+      const D = thT * 0.98
       const R = Math.max(r * 0.8, Math.sqrt(N) * D * 0.62)
       const separate = (ps: { x: number; y: number; vx?: number; vy?: number }[], passes: number) => {
         for (let it = 0; it < passes; it++) {
@@ -243,18 +253,21 @@ export function IntroOverlay({ c }: { c: GameController }) {
         { duration: T * 1000, easing: 'linear' })))
       st.forEach((p, i) => { cur[i] = p })
       if (cancelled) return
+      const lift = 3.5 * kT // the top tile of a stack sits slightly raised
       const wallPos = (i: number) => {
-        const s = Math.floor(i / perSide), j = (i % perSide) - (perSide - 1) / 2
-        return s === 0 ? [cx + j * gap, cy + r, 0] : s === 1 ? [cx + r, cy - j * gap, 90] : s === 2 ? [cx - j * gap, cy - r, 0] : [cx - r, cy + j * gap, 90]
+        const w = Math.floor(i / 36), j = Math.floor((i % 36) / 2), l = i % 2
+        const o = (j - (STACKS - 1) / 2) * gap
+        const [x, y, rot] = w === 0 ? [cx + o, cy + rw, 0] : w === 1 ? [cx + rw, cy - o, 90] : w === 2 ? [cx - o, cy - rw, 0] : [cx - rw, cy + o, 90]
+        return [x, y - l * lift, rot]
       }
-      await Promise.all(tiles.map((el, i) => { const [x, y, rot] = wallPos(i); return play(el, [{}, { transform: at(x, y, rot, 0.9), opacity: 1 }], { duration: 650, delay: i * 14 }) }))
+      await Promise.all(tiles.map((el, i) => { const [x, y, rot] = wallPos(i); return play(el, [{}, { transform: at(x, y, rot), opacity: 1 }], { duration: 650, delay: (i % 36) * 12 + Math.floor(i / 36) * 60 }) }))
       setCaption('Four walls, one on each side of the table. Next, East rolls the dice.')
       await waitNext()
       if (cancelled) return
 
       // 3. Roll three dice inside the walls.
       setStage(2); setCaption('')
-      const ds = Math.min(40 * k, (2 * r - th) / 3.8)
+      const ds = Math.min(40 * k, (2 * rw - thT) / 4.6)
       const dice = [0, 1, 2].map((i) => {
         const d = document.createElement('div')
         Object.assign(d.style, {
@@ -279,22 +292,62 @@ export function IntroOverlay({ c }: { c: GameController }) {
       await waitNext()
       if (cancelled) return
 
-      // 4. Deal: tiles go out to the four hands, starting with East.
+      // 4. Deal, as at a real table. Walls are taken clockwise from the break the dice chose:
+      // four tiles each (two stacks), three times round; then the dealer takes two tiles, skipping
+      // one, and the others take one each. Dealer 14, everyone else 13; the rest stays in the wall.
       setStage(3); setCaption('')
       dice.forEach((d) => play(d, [{ opacity: 1 }, { opacity: 0 }], { duration: 350 }))
-      const order = [0, 1, 2, 3].map((n) => (g.dealer + n) % 4)
-      await Promise.all(tiles.map((el, i) => {
-        const s = order[i % 4]
-        const [x, y] = seatPos[s]
-        const spread = (Math.floor(i / 4) - 4) * tw * 0.84 // side by side, no overlap (tiles land at 0.8 scale)
-        const side = s === 1 || s === 3
+      const total = c.dice[0] + c.dice[1] + c.dice[2]
+      // Every wall's stacks in clockwise order, starting at its owner's right-hand end.
+      const ring: number[] = [] // stack ids: wall * 18 + stack
+      for (const w of [0, 3, 2, 1]) for (let j = STACKS - 1; j >= 0; j--) ring.push(w * STACKS + j)
+      const breakWall = (g.dealer + total - 1) % 4 // count players round from the dealer
+      let ptr = (ring.indexOf(breakWall * STACKS + STACKS - 1) + total) % ring.length
+      const stream: number[] = [] // tile indices in the order they come off the wall (top, then bottom)
+      for (let n = 0; n < 28; n++) { const st = ring[(ptr + n) % ring.length]; stream.push(st * 2 + 1, st * 2) }
+      ptr = 0
+      const next = (n: number) => { const out = stream.slice(ptr, ptr + n); ptr += n; return out }
+      const handCount = [0, 0, 0, 0]
+      const mine: { el: HTMLElement; to: string }[] = [] // your tiles, flipped face up at the end
+      const slot = (seat: number) => {
+        const n = handCount[seat]++
+        const [x, y] = seatPos[seat]
+        const spread = (n - 6.5) * twT * 1.06
+        const side = seat === 1 || seat === 3
         // Land past each seat's wind caption (yours sits above your tile, the others' below), not on it.
-        const inset = s === HUMAN ? th * 2.4 : th * 1.8 // your red tag sits on the table side of your tile
-        const tx = side ? x - (s === 1 ? 1 : -1) * inset : x + spread
-        const ty = side ? y + spread : y - (s === 0 ? 1 : -1) * inset
-        return play(el, [{}, { transform: at(tx, ty, side ? 90 : 0, 0.8), opacity: 1 }], { duration: 650, delay: Math.floor(i / 4) * 110 + (i % 4) * 25 })
-      }))
-      setCaption('All 13 tiles dealt. Ready to play!')
+        const inset = seat === HUMAN ? th * 2.4 : th * 1.8
+        return side
+          ? at(x - (seat === 1 ? 1 : -1) * inset, y + spread, 90)
+          : at(x + spread, y - (seat === 0 ? 1 : -1) * inset, 0)
+      }
+      const order = [0, 1, 2, 3].map((n) => (g.dealer + n) % 4)
+      const grab = (seat: number, ids: number[], delay: number) =>
+        ids.map((id, q) => {
+          const to = slot(seat)
+          if (seat === HUMAN) mine.push({ el: tiles[id], to })
+          return play(tiles[id], [{}, { transform: to }], { duration: 420, delay: delay + q * 35, easing: 'cubic-bezier(.2,.8,.3,1)' })
+        })
+      const moves: Promise<unknown>[] = []
+      let t = 0
+      for (let round = 0; round < 3; round++) {
+        setTimeout(() => setCaption(`Four tiles each, round ${round + 1} of 3.`), t)
+        for (const seat of order) { moves.push(...grab(seat, next(4), t)); t += 260 }
+      }
+      // Dealer takes the 1st and 3rd of the next tiles (the "jump"), then one each.
+      const last5 = next(5)
+      setTimeout(() => setCaption(`East takes two, skipping one. Then everyone else takes one.`), t)
+      moves.push(...grab(order[0], [last5[0], last5[2]], t)); t += 300
+      moves.push(...grab(order[1], [last5[1]], t)); t += 220
+      moves.push(...grab(order[2], [last5[3]], t)); t += 220
+      moves.push(...grab(order[3], [last5[4]], t))
+      await Promise.all(moves)
+      // You can see your own tiles: flip them face up, left to right.
+      await Promise.all(mine.map(({ el, to }, n) =>
+        play(el, [{ transform: to }, { transform: `${to} scaleX(0)` }], { duration: 160, delay: n * 40, easing: 'ease-in' }).then(() => {
+          el.style.background = 'var(--tile-face)'
+          return play(el, [{ transform: `${to} scaleX(0)` }, { transform: to }], { duration: 160, easing: 'ease-out' })
+        })))
+      setCaption('Dealt: 13 tiles each, and East (the dealer) has 14. The rest stays in the wall. Ready to play!')
       await waitNext(true)
       if (cancelled) return
       setLeaving(true)

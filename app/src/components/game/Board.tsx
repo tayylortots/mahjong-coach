@@ -16,10 +16,12 @@ function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; c
   return (
     <div className={cn('sign relative flex min-h-0 flex-col bg-card p-1', turn && 'sign-red', className)}>
       {turn && <span className="seal seal-stamp absolute -top-3 -right-3 z-10 size-10 font-zh text-xs font-bold" aria-label="Playing">出牌</span>}
-      <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2 sm:p-3', inner)}>
+      <div className={cn('flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden p-2 sm:p-3', inner)}>
       <h2 className="flex flex-wrap items-center gap-2 text-xs uppercase sm:text-sm">
-        <span className="seal seal-green size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> {seatName(g, seat)}
-        <span className="w-full font-sans text-xs font-normal normal-case text-muted-foreground">{p.hand.length} in hand</span>
+        {/* keyed by wind: the seal stamps in again when winds rotate between hands */}
+        <span key={p.seatWind} className="seal seal-green seal-stamp size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> {seatName(g, seat)}
+        {g.dealer === seat && <span className="rounded-full bg-hk-red px-2 py-0.5 font-sans text-[10px] font-bold normal-case text-[#fbf6ea]">Dealer <span className="font-zh">莊</span></span>}
+        <span className="w-full font-sans text-xs font-normal normal-case text-muted-foreground">{MJ.WIND_EN[p.seatWind]} seat · {p.hand.length} in hand</span>
       </h2>
       <div className={cn('flex flex-wrap gap-px', !reveal && 'max-sm:hidden')}>
         {reveal
@@ -33,10 +35,10 @@ function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; c
   )
 }
 
-// Discard pond: you at the bottom, South bot right, West bot across, North bot left.
+// Discard pond: you at the bottom, Right bot right, Across bot across, Left bot left.
 // On desktop each zone shows as many recent discards as fit; older ones fold into a "+N" chip
 // that opens the full discards view. Below lg the pond grows with its content instead.
-function Pond({ g }: { g: GameState }) {
+function Pond({ g, hand }: { g: GameState; hand: number }) {
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<DiscardsView>('player')
   const show = (v: DiscardsView) => { setView(v); setOpen(true) }
@@ -45,7 +47,7 @@ function Pond({ g }: { g: GameState }) {
   return (
     <div className="sign bg-pond p-1 sm:min-h-72 lg:h-full lg:min-h-0">
     <div
-      className="grid h-full gap-2 overflow-y-auto p-2 sm:p-3 lg:gap-1 lg:p-2 lg:grid-rows-[minmax(calc(var(--tile-h-sm)+10px),1fr)_auto_minmax(calc(var(--tile-h-sm)+10px),1fr)] lg:overflow-hidden"
+      className="grid h-full gap-2 overflow-x-hidden overflow-y-auto p-2 sm:p-3 lg:gap-1 lg:p-2 lg:grid-rows-[minmax(calc(var(--tile-h-sm)+10px),1fr)_auto_minmax(calc(var(--tile-h-sm)+10px),1fr)] lg:overflow-hidden"
       style={{ gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)', gridTemplateAreas: '"t t t" "l c r" "b b b"' }}
       aria-label="Discards"
     >
@@ -55,6 +57,7 @@ function Pond({ g }: { g: GameState }) {
       <div className="flex min-w-16 flex-col items-center justify-center gap-1 p-1 text-center text-[11px] text-hk-green [grid-area:c] sm:min-w-28 lg:min-w-20">
         <span className="seal size-14 font-serif text-3xl font-black sm:size-20 sm:text-5xl lg:size-[clamp(32px,6vh,80px)] lg:text-[clamp(18px,3.4vh,48px)]" aria-label={`${MJ.WIND_EN[g.roundWind]} round`}>{MJ.WIND_ZH[g.roundWind]}</span>
         <span className="font-bold uppercase leading-tight">{MJ.WIND_EN[g.roundWind]} round</span>
+        <span className="leading-tight">Hand {hand}</span>
         <span className="leading-tight"><b>{g.wall.length}</b> in wall</span>
         <button type="button" onClick={() => show('count')}
           className="rounded-full border-2 border-hk-green px-2 py-1 font-bold uppercase leading-none hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
@@ -133,7 +136,7 @@ export function Board({ c }: { c: GameController }) {
     >
       <SeatCard g={g} seat={2} className="[grid-area:top]" inner="lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-4 lg:py-1" />
       <SeatCard g={g} seat={3} className="[grid-area:left]" />
-      <div className="min-h-0 [grid-area:pond]"><Pond g={g} /></div>
+      <div className="min-h-0 [grid-area:pond]"><Pond g={g} hand={c.match.hand} /></div>
       <SeatCard g={g} seat={1} className="[grid-area:right]" />
       <div className="[grid-area:me]"><HandArea c={c} /></div>
       <Bursts bursts={c.bursts} />

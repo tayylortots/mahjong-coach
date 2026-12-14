@@ -18,8 +18,8 @@ export const PACE = { botThink: 1000, afterDiscard: 700, burst: 1300 }
 export type TurnAction = { type: 'discard'; tile: Tile } | { type: 'win' } | { type: 'kong'; tile: Tile }
 
 export const tileLabel = (k: Tile) => `${MJ.tileName(k).zh} ${MJ.tileName(k).en}`
-export const seatName = (g: GameState, seat: number) =>
-  seat === HUMAN ? 'You' : `${MJ.WIND_EN[g.players[seat].seatWind]} bot`
+/** Players are named by where they sit (winds move between hands, places don't). */
+export const seatName = (_g: GameState | null, seat: number) => (seat === HUMAN ? 'You' : `${['', 'Right', 'Across', 'Left'][seat]} bot`)
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -71,12 +71,42 @@ export class GameController extends Conversation {
     p.resolve(a)
   }
 
-  start(rules: Rules, opts: { dealer?: number; intro?: boolean } = {}) {
+  /** The match across hands: hand number, round wind, and who dealt first this round. */
+  match = { hand: 1, roundWind: 0, roundStartDealer: 0 }
+  private rules: Rules | null = null
+
+  /**
+   * What the next hand will be. HK rules: the dealer keeps the deal after winning or a draw;
+   * otherwise it passes to the next player (who becomes East). Once the deal has gone all the
+   * way round, the round wind moves on (East round, South round, ...).
+   */
+  nextPlan() {
+    const g = this.game!
+    const r = g.result
+    const keeps = !r || r.type === 'draw' || r.seat === g.dealer
+    const dealer = keeps ? g.dealer : (g.dealer + 1) % 4
+    const roundChanged = !keeps && dealer === this.match.roundStartDealer
+    const roundWind = roundChanged ? (this.match.roundWind + 1) % 4 : this.match.roundWind
+    const myWind = (HUMAN - dealer + 4) % 4
+    return { keeps, dealer, roundChanged, roundWind, myWind, prevDealer: g.dealer, hand: this.match.hand + 1 }
+  }
+
+  nextHand() {
+    if (!this.game || !this.rules) return
+    const p = this.nextPlan()
+    this.match.hand = p.hand
+    if (p.roundChanged) { this.match.roundWind = p.roundWind; this.match.roundStartDealer = p.dealer }
+    this.start(this.rules, { dealer: p.dealer, roundWind: p.roundWind, next: p })
+  }
+
+  start(rules: Rules, opts: { dealer?: number; intro?: boolean; roundWind?: number; next?: ReturnType<GameController['nextPlan']> } = {}) {
     const id = ++this.gameId
     this.pending = null; this.selected = null; this.suggestion = null; this.showResult = false
-    this.clearMessages()
+    this.rules = rules
     const dealer = opts.dealer ?? 0
-    const g = MJ.newGame({ rules, seed: (Math.random() * 2 ** 31) | 0, dealer })
+    const next = opts.next
+    if (!next) { this.clearMessages(); this.match = { hand: 1, roundWind: opts.roundWind ?? 0, roundStartDealer: dealer } }
+    const g = MJ.newGame({ rules, seed: (Math.random() * 2 ** 31) | 0, dealer, roundWind: this.match.roundWind })
     this.game = g
     this.logSeen = g.log.length
     this.bursts = []
@@ -84,11 +114,29 @@ export class GameController extends Conversation {
     this.dice = [roll(), roll(), roll()]
     this.intro = !!opts.intro
     const myWind = g.players[HUMAN].seatWind
+    if (next) {
+      // Same match, next hand: say what changed instead of the welcome.
+      const W = (w: number) => `${MJ.WIND_ZH[w]} ${MJ.WIND_EN[w]}`
+      this.say(`**Hand ${next.hand} · ${W(this.match.roundWind)} round**`, 'event')
+      const who = (s: number) => (s === HUMAN ? 'you' : seatName(g, s))
+      const lines = [next.keeps
+        ? `${next.prevDealer === HUMAN ? 'You' : seatName(g, next.prevDealer)} kept the deal (the dealer won, or nobody did), so seats stay the same. You are still ${W(myWind)}.`
+        : `The dealer didn't win, so the deal passes to ${who(dealer)}, who becomes ${W(0)}. Everyone's seat wind moves on one: you are now **${W(myWind)}**.`]
+      if (next.roundChanged) lines.push(`The deal has gone all the way round, so this is now the **${W(this.match.roundWind)} round**. A pong of ${MJ.WIND_ZH[this.match.roundWind]} is now worth a faan.`)
+      if (dealer === HUMAN) lines.push('You are the dealer, so you start with 14 tiles and discard first.')
+      this.say(lines.join(' '), 'warn')
+      const fl = g.players[HUMAN].flowers
+      if (fl.length) this.say(`You were dealt ${fl.length} flower tile${fl.length > 1 ? 's' : ''} (${fl.map((f) => MJ.tileName(f).zh).join(' ')}). They are set aside and replaced.`, 'event')
+      this.turnMark = g.log.length
+      this.claimLead = null
+      void this.loop(id)
+      return
+    }
     const seatLine = myWind === 0
       ? 'You drew the 東 East seat, so you deal and go first.'
       : `You drew the ${MJ.WIND_ZH[myWind]} ${MJ.WIND_EN[myWind]} seat. 東 East (${seatName(g, dealer)}) deals and goes first; play moves to the right, so your turn comes after ${seatName(g, (HUMAN + 3) % 4)}.`
     this.say(`Welcome! ${seatLine} Your goal: build **4 sets + 1 pair**. A set is a pong (three of a kind, like 五萬五萬五萬) or a chow (a run in one suit, like 三索四索五索).`)
-    this.say('Each turn you draw one tile and discard one. I count how many tiles you are **away from ready**. Ready (聽牌) means one more tile wins. My pick gets a highlight in your hand.')
+    this.say('Each turn you draw one tile and discard one. I count how many more useful tiles you need to **win**. When you need just one, you are **ready** (聽牌). My pick gets a highlight in your hand.')
     if (rules.minFaan > 0) this.say(`This table needs at least ${rules.minFaan} faan to win. Open the scoring guide to see what earns faan.`, 'warn')
     const fl = g.players[HUMAN].flowers
     if (fl.length) {
@@ -240,7 +288,7 @@ export class GameController extends Conversation {
     }
     if (id !== this.gameId) return
     const r = g.result!
-    if (r.type === 'draw') this.say('The wall ran out, so this hand is a draw (流局). Start a new game when you are ready.')
+    if (r.type === 'draw') this.say('The wall ran out, so this hand is a draw (流局). Tap **Next hand** to keep playing.')
     else if (r.seat === HUMAN) this.say(`You won with ${r.score.faan} faan! The score card shows where each faan came from.`, 'good')
     else this.say(`${seatName(g, r.seat)} won with ${r.score.faan} faan. Study their hand on the score card: seeing how others build hands is a great way to learn.`)
     this.showResult = true

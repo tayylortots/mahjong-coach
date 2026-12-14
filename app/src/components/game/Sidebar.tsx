@@ -7,10 +7,11 @@ import { HUMAN, seatName } from '@/lib/game'
 function gameStatus(s: Extract<Session, { kind: 'game' }>) {
   const g = s.c.game
   if (!g) return ''
-  if (g.phase !== 'end') return s.c.pending ? 'Your move' : 'Playing'
+  const hand = `Hand ${s.c.match.hand} · `
+  if (g.phase !== 'end') return hand + (s.c.pending ? 'Your move' : 'Playing')
   const r = g.result!
-  if (r.type === 'draw') return 'Draw'
-  return r.seat === HUMAN ? 'You won' : `${seatName(g, r.seat)} won`
+  if (r.type === 'draw') return hand + 'Draw'
+  return hand + (r.seat === HUMAN ? 'You won' : `${seatName(g, r.seat)} won`)
 }
 
 /** Left nav, like the chat list in Claude: games to play and questions to ask. */
@@ -55,7 +56,7 @@ export function Sidebar({ s, newGame, onPick, className }: {
         <h2 className="mb-1 flex items-baseline gap-2 border-b-2 border-hk-green pb-1 text-sm text-hk-green"><span className="font-zh">牌局</span>Games</h2>
         {games.length ? <ul className="flex flex-col gap-0.5">{games.map((g) => {
           const st = gameStatus(g)
-          return item(g.id, `Game ${g.n} · ${g.c.game?.rules.name ?? ''}`, st, st === 'Your move')
+          return item(g.id, `Game ${g.n} · ${g.c.game?.rules.name ?? ''}`, st, st.endsWith('Your move'))
         })}</ul> : <p className="px-2 text-xs text-muted-foreground">No games yet.</p>}
       </section>
       <section>

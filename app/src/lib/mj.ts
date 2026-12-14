@@ -26,7 +26,7 @@ export interface MJApi {
   makeRules(preset: string, overrides?: Partial<Rules>): Rules
   isSuited(k: Tile): boolean; isHonor(k: Tile): boolean; isFlower(k: Tile): boolean
   tileName(k: Tile): TileName; sortTiles(t: Tile[]): Tile[]
-  newGame(o: { rules: Rules; seed: number; dealer?: number }): GameState
+  newGame(o: { rules: Rules; seed: number; dealer?: number; roundWind?: number }): GameState
   selfOptions(g: GameState, seat: number): SelfOptions
   claimOptions(g: GameState, seat: number): ClaimOptions
   hasAnyClaim(o: ClaimOptions): boolean

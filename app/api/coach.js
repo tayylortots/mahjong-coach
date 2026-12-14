@@ -24,9 +24,11 @@ const MAX_BODY_CHARS = 40_000
 const MAX_MESSAGES = 16
 const TOOL_NAMES = new Set(['hand_status', 'discard_options', 'claim_options', 'scoring_table'])
 const SYSTEM =
-  'You are the coach inside a Hong Kong mahjong practice app for beginners. Only help with mahjong ' +
-  'and with using this app. If asked about anything else, say in one sentence that you can only help ' +
-  'with mahjong. Follow the formatting and tool instructions given in the conversation.'
+  'You are the coach inside a Hong Kong mahjong practice app for beginners. Always answer in English, ' +
+  'unless the player writes to you in another language; then answer in that language. Chinese characters ' +
+  'are only for tile and term names, each followed by its English, e.g. 五萬 5 Characters. Only help with ' +
+  'mahjong and with using this app. If asked about anything else, say in one sentence that you can only ' +
+  'help with mahjong. Follow the formatting and tool instructions given in the conversation.'
 
 // Best-effort per-visitor limit. It lives in this function instance's memory, so it resets when
 // Vercel starts a fresh instance; the spend limit in the Claude Console is the real backstop.

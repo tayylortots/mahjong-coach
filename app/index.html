@@ -18,8 +18,9 @@
         position: fixed; inset: 0; z-index: 9999; overflow: hidden; touch-action: none; cursor: grab;
         color: var(--ink); font-family: Inter, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
         background-color: #f6efdf;
-        background-image: radial-gradient(circle at 50% 50%, transparent 17px, rgba(31,110,74,.1) 18px, transparent 19.5px);
-        background-size: 40px 40px;
+        /* window lattice 窗花 */
+        background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%2831%2C110%2C74%2C0.13%29%22%20stroke-width%3D%221.5%22%3E%3Cpath%20d%3D%22M0%2022%2022%200%2044%2022%2022%2044Z%22/%3E%3Cpath%20d%3D%22M11%2022%2022%2011%2033%2022%2022%2033Z%22/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 44px 44px;
         transition: opacity .4s ease;
       }
       #boot:active { cursor: grabbing; }

@@ -25,6 +25,7 @@
       }
       #boot:active { cursor: grabbing; }
       #boot.done { opacity: 0; pointer-events: none; }
+      html.mj-seen #boot { display: none; }
       #boot .b-card {
         position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; cursor: default;
         display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: 8px; width: max-content; max-width: calc(100vw - 32px);
@@ -55,6 +56,11 @@
         #boot .b-bar i { width: 100%; opacity: .5; }
       }
     </style>
+      <script>
+      // The loading screen shows once per browser tab: a refresh goes straight to the app.
+      // (?loading keeps it up for review.)
+      try { if (sessionStorage.getItem('mj-loaded') === '1' && !/[?&]loading\b/.test(location.search)) document.documentElement.classList.add('mj-seen') } catch (_) {}
+    </script>
   </head>
   <body>
     <div id="boot" role="status" aria-live="polite" aria-label="Loading Mahjong Coach">
@@ -73,6 +79,7 @@
       // overlap, and bump off the signboard. When nobody is touching them, an unseen hand drifts through and nudges them.
       (function () {
         var boot = document.getElementById('boot'), card = boot.querySelector('.b-card')
+        if (document.documentElement.classList.contains('mj-seen')) { boot.remove(); window.__mjBootDone = function () {}; return }
         var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
         var start = performance.now(), raf = 0
         var faces = [['中', '#c62a2f'], ['發', '#1f6e4a'], ['東', '#23457a'], ['南', '#23457a'], ['西', '#23457a'], ['北', '#23457a']]
@@ -188,6 +195,7 @@
           if (hold) return
           var wait = Math.max(0, 7000 - (performance.now() - start))
           setTimeout(function () {
+            try { sessionStorage.setItem('mj-loaded', '1') } catch (_) {}
             boot.classList.add('done')
             setTimeout(function () { cancelAnimationFrame(raf); boot.remove() }, 450)
           }, wait)

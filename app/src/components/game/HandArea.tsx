@@ -8,6 +8,16 @@ import { RichText } from './RichText'
 import { ToneLabel } from './CoachPanel'
 
 
+/** The tiles a claim would make, inside its button. The discard being taken gets the red outline. */
+function SetTiles({ tiles, taken }: { tiles: number[]; taken?: number }) {
+  const mark = taken == null ? -1 : tiles.indexOf(taken)
+  return (
+    <span className="flex gap-px" aria-hidden>
+      {tiles.map((x, i) => <Tile key={i} tile={x} size="xs" last={i === mark} />)}
+    </span>
+  )
+}
+
 export function HandArea({ c }: { c: GameController }) {
   const g = c.game!
   const p = g.players[HUMAN]
@@ -84,8 +94,9 @@ function Actions({ c, flowers }: { c: GameController; flowers?: React.ReactNode 
           </Button>
         )}
         {o.kongs.map((k) => (
-          <Button key={k.tile} variant="outline" size="lg" onClick={() => c.answerTurn({ type: 'kong', tile: k.tile })}>
-            Kong 槓 {zh(k.tile)}
+          <Button key={k.tile} variant="outline" size="lg" className="gap-2" aria-label={`Kong 槓: four ${MJ.tileName(k.tile).en}`}
+            onClick={() => c.answerTurn({ type: 'kong', tile: k.tile })}>
+            Kong 槓 <SetTiles tiles={[k.tile, k.tile, k.tile, k.tile]} />
           </Button>
         ))}
         {c.selected == null && <span className="text-xs text-muted-foreground/70">Select a tile</span>}
@@ -105,13 +116,25 @@ function Actions({ c, flowers }: { c: GameController; flowers?: React.ReactNode 
             Win 食糊 · {o.win.faan} faan
           </Button>
         )}
-        {o.kong && <Button variant="outline" size="lg" onClick={() => c.answerClaim({ type: 'kong' })}>Kong 槓</Button>}
-        {o.pong && <Button variant="outline" size="lg" onClick={() => c.answerClaim({ type: 'pong' })}>Pong 碰</Button>}
-        {o.chows.map((ch, i) => (
-          <Button key={i} variant="outline" size="lg" onClick={() => c.answerClaim({ type: 'chow', chow: ch })}>
-            Chow 上 {MJ.sortTiles([...ch, t]).map(zh).join('')}
+        {o.kong && (
+          <Button variant="outline" size="lg" className="gap-2" aria-label={`Kong 槓: four ${MJ.tileName(t).en}`} onClick={() => c.answerClaim({ type: 'kong' })}>
+            Kong 槓 <SetTiles tiles={[t, t, t, t]} taken={t} />
           </Button>
-        ))}
+        )}
+        {o.pong && (
+          <Button variant="outline" size="lg" className="gap-2" aria-label={`Pong 碰: three ${MJ.tileName(t).en}`} onClick={() => c.answerClaim({ type: 'pong' })}>
+            Pong 碰 <SetTiles tiles={[t, t, t]} taken={t} />
+          </Button>
+        )}
+        {o.chows.map((ch, i) => {
+          const run = MJ.sortTiles([...ch, t])
+          return (
+            <Button key={i} variant="outline" size="lg" className="gap-2" aria-label={`Chow 上: ${run.map((x) => MJ.tileName(x).en).join(', ')}`}
+              onClick={() => c.answerClaim({ type: 'chow', chow: ch })}>
+              Chow 上 <SetTiles tiles={run} taken={t} />
+            </Button>
+          )
+        })}
         <Button variant="secondary" size="lg" onClick={() => c.answerClaim({ type: 'pass' })}>Pass 過</Button>
       </>
     )

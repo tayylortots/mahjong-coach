@@ -64,9 +64,9 @@ const apiSample: Sample = async (input, opts = {}) => {
       throw { code: 'unavailable', text: shown || undefined, cause: e }
     }
     if (!res.ok) {
-      let j: { code?: string } = {}
+      let j: { code?: string; detail?: string } = {}
       try { j = await res.json() } catch { /* not JSON, e.g. no API on this host */ }
-      throw { code: j.code ?? (res.status === 404 ? 'not_available' : 'unavailable'), text: shown || undefined }
+      throw { code: j.code ?? (res.status === 404 ? 'not_available' : 'unavailable'), text: shown || undefined, detail: j.detail ?? (res.status === 404 ? 'No /api/coach on this site (404)' : `HTTP ${res.status}`) }
     }
     // Parse Claude's server-sent events.
     const blocks: ({ type: 'text'; text: string } | { type: 'tool_use'; id: string; name: string; json: string })[] = []
@@ -307,7 +307,7 @@ export async function askCoach(conv: Conversation, question: string, game?: Game
       conv.update(id, { text: text || '(No answer)', pending: false, followups: fresh.length ? fresh : backup.slice(0, 3) })
     } else conv.update(id, { text: res.text || '(No answer)', pending: false })
   } catch (e) {
-    const err = e as { code?: string; text?: string }
+    const err = e as { code?: string; text?: string; detail?: string }
     const msg = err.code === 'rate_limited' ? 'Lots of questions at once. Give me a moment and ask again.'
       : err.code === 'not_granted' ? 'Chat with the coach was not allowed on this page.'
       : err.code === 'resting' ? 'The coach is resting for now. The game, tips and scoring guide still work.'
@@ -315,7 +315,7 @@ export async function askCoach(conv: Conversation, question: string, game?: Game
       : err.code === 'too_large' ? 'This conversation has got long. Start a new question to keep going.'
       : ctrl.signal.aborted ? (err.text || 'Stopped.')
       : 'Sorry, I could not answer that just now. Try again?'
-    conv.update(id, { text: err.text ? `${err.text}\n\n${msg}` : msg, pending: false, error: true })
+    conv.update(id, { text: err.text ? `${err.text}\n\n${msg}` : msg, aside: err.detail ? `Details: ${err.detail}` : undefined, pending: false, error: true })
   } finally {
     if (conv.abort === ctrl) conv.abort = null
     conv.setThinking(false)

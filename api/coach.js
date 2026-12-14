@@ -32,7 +32,7 @@ const SYSTEM =
 // Vercel starts a fresh instance; the spend limit in the Claude Console is the real backstop.
 const hits = new Map()
 
-const fail = (status, code, message) => Response.json({ code, message }, { status })
+const fail = (status, code, message, detail) => Response.json({ code, message, ...(detail ? { detail } : {}) }, { status })
 
 function rateLimited(ip) {
   const now = Date.now()
@@ -53,9 +53,13 @@ function validMessages(messages) {
 }
 
 export default async function handler(request) {
-  if (request.method !== 'POST') return fail(405, 'method_not_allowed', 'Use POST.')
   const key = process.env.ANTHROPIC_API_KEY
-  if (!key) return fail(503, 'not_configured', 'The coach chat is not set up on this site yet.')
+  // Visiting /api/coach in a browser shows whether the coach is set up. Never shows the key.
+  if (request.method === 'GET') {
+    return Response.json({ deployed: true, keyConfigured: Boolean(key), model: MODEL, hourlyLimit: HOURLY_LIMIT })
+  }
+  if (request.method !== 'POST') return fail(405, 'method_not_allowed', 'Use POST.')
+  if (!key) return fail(503, 'not_configured', 'The coach chat is not set up on this site yet.', 'ANTHROPIC_API_KEY is not set for this deployment')
 
   // Only this site's own pages may call the coach.
   const origin = request.headers.get('origin')
@@ -89,16 +93,20 @@ export default async function handler(request) {
       body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS, system: SYSTEM, messages: body.messages, ...(tools.length ? { tools } : {}), stream: true }),
       signal: request.signal,
     })
-  } catch {
-    return fail(502, 'unavailable', 'Could not reach Claude just now.')
+  } catch (e) {
+    return fail(502, 'unavailable', 'Could not reach Claude just now.', `fetch failed: ${String(e?.message || e).slice(0, 200)}`)
   }
 
   if (!upstream.ok) {
     const text = await upstream.text().catch(() => '')
-    if (upstream.status === 400 && /usage limit/i.test(text)) return fail(503, 'resting', 'The coach has used up this month\'s budget.')
-    if (upstream.status === 401 || upstream.status === 403) return fail(503, 'not_configured', 'The coach\'s API key is missing or invalid.')
-    if (upstream.status === 429 || upstream.status === 529) return fail(429, 'rate_limited', 'The coach is busy. Try again in a moment.')
-    return fail(502, 'unavailable', 'Claude could not answer just now.')
+    // Claude's own error type and message, for troubleshooting. They never contain the key.
+    let detail = `Claude API ${upstream.status}`
+    try { const e = JSON.parse(text).error; if (e) detail += `: ${e.type}: ${String(e.message).slice(0, 200)}` } catch { /* not JSON */ }
+    if (upstream.status === 400 && /usage limit/i.test(text)) return fail(503, 'resting', 'The coach has used up this month\'s budget.', detail)
+    if (/credit balance/i.test(text)) return fail(503, 'resting', 'The coach is out of API credit.', detail)
+    if (upstream.status === 401 || upstream.status === 403) return fail(503, 'not_configured', 'The coach\'s API key is missing or invalid.', detail)
+    if (upstream.status === 429 || upstream.status === 529) return fail(429, 'rate_limited', 'The coach is busy. Try again in a moment.', detail)
+    return fail(502, 'unavailable', 'Claude could not answer just now.', detail)
   }
 
   // Stream Claude's server-sent events straight through to the page.

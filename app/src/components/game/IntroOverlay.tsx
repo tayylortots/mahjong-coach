@@ -97,47 +97,46 @@ export function IntroOverlay({ c }: { c: GameController }) {
       const r = Math.min(W / 2 - m - tw * 1.9, H / 2 - m - th * 2.6)
       // A real table: 144 tiles, four walls of 18 stacks, two tiles high.
       const STACKS = 18
-      // Each seat's wind tile sits beside its own hand (a pinwheel: yours to the left of your hand,
-      // Right's below its column, Across's to the right, Left's above), so the hands can sit right at
-      // the table edge and the walls get the space in between. The table tile size is the largest
-      // for which no hand, wall, wind tile or caption overlaps another or leaves the table.
+      // While seats are drawn, each wind tile sits mid-edge. From the wash on, it shrinks into a
+      // compact label centred on that side, just outside the player's hand (side labels run along
+      // the edge, like the side hands). The table tile size is the largest for which no hand, wall
+      // or label overlaps another or leaves the table.
       const YOU_S = 1.3
-      const mark = (seat: number) => {
-        const s = seat === HUMAN ? YOU_S : 1
-        const capW = (seat === HUMAN ? 96 : 48) * k, capH = 20 * k
-        const w = Math.max(tw * s, capW), h = th * s + 6 * k + capH
-        return { s, w, h, capAbove: seat === HUMAN || seat === 1 } // bottom-edge captions go above
-      }
+      const lh = Math.round(20 * k) // label height
+      const labels = [0, 1, 2, 3].map((seat) => {
+        const w = g.players[seat].seatWind, you = seat === HUMAN
+        const el = document.createElement('div')
+        Object.assign(el.style, {
+          position: 'absolute', left: '0', top: '0', height: `${lh}px`, display: 'flex', alignItems: 'center', gap: `${4 * k}px`,
+          whiteSpace: 'nowrap', padding: you ? `0 ${8 * k}px` : '0', borderRadius: '9999px', opacity: '0',
+          background: you ? 'var(--hk-red)' : 'transparent', color: you ? '#fbf6ea' : 'var(--hk-green)',
+          font: `700 ${Math.max(10, Math.round(12 * k))}px/1 var(--font-sans)`, letterSpacing: '0.02em',
+        })
+        const zh = document.createElement('span')
+        zh.textContent = MJ.WIND_ZH[w]
+        Object.assign(zh.style, { font: `900 ${Math.round(14 * k)}px/1 var(--font-zh)`, color: you ? '#fbf6ea' : w === 0 ? 'var(--hk-red)' : 'var(--tile-ink)' })
+        el.append(...(you ? [document.createTextNode('You · '), zh, document.createTextNode(MJ.WIND_EN[w])] : [zh, document.createTextNode(MJ.WIND_EN[w])]))
+        L.appendChild(el)
+        return el
+      })
+      const lw = labels.map((el) => el.offsetWidth)
       const layout = (twT: number, hug: boolean) => {
         const thT = twT * (th / tw), gapT = twT * 1.02, lift = 3.5 * k * (twT / tw)
         const half = 6.5 * twT * 1.06 + twT / 2 // a 14-tile hand's half length
         const g = 8 * k // breathing room between things
-        const rw = Math.min(H / 2, W / 2) - m - thT / 2 - g - thT / 2 - lift
-        // Hands sit about a tile's length outside their wall, or at the table edge if that's closer.
+        const lo = 4 * k // label to hand gap
+        const eMin = 4 + lh + lo + thT / 2 // table edge to a hand's centre line, with its label outside it
+        const rw = Math.min(H / 2, W / 2) - eMin - thT / 2 - g - thT / 2 - lift
+        // Hands sit about a tile's length outside their wall, or as far out as the label allows.
         const reach = rw + thT / 2 + lift + thT * 0.8 + thT / 2
-        const eV = hug ? Math.max(m, H / 2 - reach) : m, eH = hug ? Math.max(m, W / 2 - reach) : m // edge to hand centre line
+        const eV = hug ? Math.max(eMin, H / 2 - reach) : eMin, eH = hug ? Math.max(eMin, W / 2 - reach) : eMin
         const rects: [number, number, number, number][] = [] // centre x, centre y, w, h
         rects.push([cx, H - eV, half * 2, thT], [W - eH, cy, thT, half * 2], [cx, eV, half * 2, thT], [eH, cy, thT, half * 2])
         rects.push([cx, cy + rw - lift / 2, STACKS * gapT, thT + lift], [cx, cy - rw - lift / 2, STACKS * gapT, thT + lift])
         rects.push([cx + rw, cy, thT, STACKS * gapT], [cx - rw, cy, thT, STACKS * gapT])
-        const marks: [number, number][] = []
-        const walls = rects.slice(4, 8)
-        const hits = (a: [number, number, number, number], b: [number, number, number, number]) =>
-          Math.abs(a[0] - b[0]) < (a[2] + b[2]) / 2 + 2 && Math.abs(a[1] - b[1]) < (a[3] + b[3]) / 2 + 2
-        for (let seat = 0; seat < 4; seat++) {
-          const mk = mark(seat), tileH = th * mk.s
-          // Beside the hand if that clears the walls, otherwise past the end of the wall too.
-          const place = (ext: number): { tile: [number, number]; rect: [number, number, number, number] } => {
-            const [x, y] = seat === 0 ? [cx - ext - g - mk.w / 2, H - eV] : seat === 1 ? [W - eH, cy + ext + g + (mk.capAbove ? mk.h - th / 2 : th / 2)]
-              : seat === 2 ? [cx + ext + g + mk.w / 2, eV] : [eH, cy - ext - g - (mk.capAbove ? th / 2 : mk.h - th / 2)]
-            const ry = mk.capAbove ? y + tileH / 2 - mk.h / 2 : y - tileH / 2 + mk.h / 2
-            return { tile: [x, y], rect: [x, ry, mk.w, mk.h] }
-          }
-          let p = place(half)
-          if (walls.some((w) => hits(w, p.rect))) p = place(Math.max(half, (STACKS * gapT) / 2))
-          rects.push(p.rect)
-          marks.push(p.tile)
-        }
+        const out = thT / 2 + lo + lh / 2 // hand centre line to label centre
+        const marks: [number, number][] = [[cx, H - eV + out], [W - eH + out, cy], [cx, eV - out], [eH - out, cy]]
+        marks.forEach(([x, y], seat) => rects.push(seat % 2 ? [x, y, lh, lw[seat]] : [x, y, lw[seat], lh]))
         let ok = rw > 9 * gapT + thT / 2
         for (let i = 0; i < rects.length && ok; i++) {
           const [x, y, w, h] = rects[i]
@@ -191,7 +190,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
         const lab = document.createElement('div')
         Object.assign(lab.style, {
           position: 'absolute', left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap',
-          [mark(s).capAbove ? 'bottom' : 'top']: `calc(100% + ${6 * k}px)`,
+          [you ? 'bottom' : 'top']: `calc(100% + ${6 * k}px)`,
           font: `700 ${Math.max(10, Math.round(11 * k))}px/1.2 var(--font-sans)`, letterSpacing: '0.02em',
           color: you ? '#fbf6ea' : 'var(--hk-green)', background: you ? 'var(--hk-red)' : 'transparent',
           padding: you ? '2px 8px' : '0', borderRadius: '9999px',
@@ -211,7 +210,15 @@ export function IntroOverlay({ c }: { c: GameController }) {
       // overlapping bursts (different times, directions and speeds), like a real table.
       setStage(1); setCaption('')
       // Each wind tile slides along its own edge to sit beside where that player's hand will go.
-      winds.forEach((el, s) => play(el, [{ transform: at(edgePos[s][0], edgePos[s][1], 0, s === HUMAN ? YOU_S : 1) }, { transform: at(seatPos[s][0], seatPos[s][1], 0, s === HUMAN ? YOU_S : 1) }], { duration: 700, easing: 'cubic-bezier(.3,.7,.3,1)' }))
+      winds.forEach((el, s) => play(el, [
+        { transform: at(edgePos[s][0], edgePos[s][1], 0, s === HUMAN ? YOU_S : 1), opacity: 1 },
+        { transform: at(seatPos[s][0], seatPos[s][1], 0, 0.45), opacity: 0 },
+      ], { duration: 500, easing: 'cubic-bezier(.4,0,.6,1)' }))
+      labels.forEach((el, s) => {
+        const [x, y] = seatPos[s], rot = s === 1 ? -90 : s === 3 ? 90 : 0
+        const pos = `translate(${x - lw[s] / 2}px, ${y - lh / 2}px) rotate(${rot}deg)`
+        play(el, [{ transform: `${pos} scale(0.6)`, opacity: 0 }, { transform: pos, opacity: 1 }], { duration: 350, delay: 300 })
+      })
       const N = STACKS * 8 // 144
       const tiles = Array.from({ length: N }, () => { const el = tileEl(kT); el.style.opacity = '0'; L.appendChild(el); return el })
       // Tiles are solid: keep centres at least about a tile's length apart (rotation-agnostic).

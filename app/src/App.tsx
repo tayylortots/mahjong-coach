@@ -12,6 +12,7 @@ import { Board } from '@/components/game/Board'
 import { CoachLog, CoachPanel, HintSwitch, ScoringButton } from '@/components/game/CoachPanel'
 import { ResultDialog } from '@/components/game/ResultDialog'
 import { TranslateNotice } from '@/components/game/TranslateNotice'
+import { Analytics } from '@vercel/analytics/react'
 
 export default function App() {
   const s = useMemo(() => new Sessions(), [])
@@ -27,6 +28,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
+      <Analytics />
       <TranslateNotice />
       <header className="rule-double mx-2 mb-2 flex shrink-0 flex-wrap items-center justify-between gap-4 px-2 pb-3 pt-4 sm:mx-4 lg:pb-2 lg:pt-3">
         <div className="flex items-center gap-3 sm:gap-4">

@@ -75,10 +75,10 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
   )
   if (onClick) {
     return (
-      <button type="button" className={base} onClick={onClick} aria-label={label} title={label} aria-pressed={selected}>
+      <button type="button" className={base} onClick={onClick} aria-label={label} title={label} aria-pressed={selected} translate="no">
         {content}
       </button>
     )
   }
-  return <span className={base} role="img" aria-label={label} title={label}>{content}</span>
+  return <span className={base} role="img" aria-label={label} title={label} translate="no">{content}</span>
 }

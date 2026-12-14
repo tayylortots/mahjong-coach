@@ -92,28 +92,19 @@ function Bamboo({ n }: { n: number }) {
   }
 }
 
-// 1 Bamboo: a small flat bird perched on a stick.
+// 1 Bamboo: an abstract stroke bird: a ring body with a red dot head, a wing flick,
+// two tail lines and a perch. Drawn, then centred on the face by its full extent.
 function Bird() {
+  const line = { fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
   return (
-    <>
-      {/* tail feathers */}
-      <path d="M13 27 L8 38 L11 38 L15 29 Z" fill={G} />
-      <path d="M15 28 L15 39 L18 39 L17 28 Z" fill={B} />
-      <path d="M17 27 L22 37 L24 35 L19 26 Z" fill={G} />
-      {/* body */}
-      <ellipse cx={15.5} cy={20} rx={6.5} ry={8.5} fill={G} />
-      <ellipse cx={17} cy={21.5} rx={3.4} ry={5.6} fill={F} />
-      {/* wing */}
-      <path d="M10 17 Q7 25 13 28 Q12 22 15 18 Z" fill={B} />
-      {/* head, crest, beak, eye */}
-      <path d="M12 6 Q13 2 16 4 Q15 5 15 6 Z" fill={R} />
-      <circle cx={15.5} cy={10} r={4.6} fill={R} />
-      <path d="M19.6 9.2 L24 10.5 L19.6 11.8 Z" fill={B} />
-      <circle cx={16.8} cy={9.2} r={1.3} fill={F} />
-      <circle cx={17} cy={9.2} r={0.6} fill={B} />
-      {/* perch */}
-      <rect x={5} y={29} width={20} height={2.4} rx={1.2} fill={B} />
-    </>
+    <g transform="translate(-1.2 -3.6)">
+      <path d="M10 25.5 L4.5 35 M13 27.5 L9 37" stroke={B} strokeWidth={2.2} {...line} />
+      <circle cx={16.5} cy={21} r={7} stroke={G} strokeWidth={2.6} fill="none" />
+      <path d="M13.5 20 Q17 22 16 26" stroke={B} strokeWidth={2} {...line} />
+      <path d="M13 31.5 H26" stroke={B} strokeWidth={2.2} {...line} />
+      <circle cx={21} cy={13} r={3.6} fill={R} />
+      <path d="M24.4 12.6 L28 13.6" stroke={B} strokeWidth={1.8} {...line} />
+    </g>
   )
 }
 

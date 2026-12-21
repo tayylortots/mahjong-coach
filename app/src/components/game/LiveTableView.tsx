@@ -60,8 +60,8 @@ function Advice({ t, sel }: { t: LiveTable; sel: T | null }) {
       <div className="flex flex-col gap-2">
         <p className="text-lg font-bold">You're {MJ.awayText(t.away)}.</p>
         {st.waits.length > 0 ? (
-          <p className="text-sm">Wins with: {st.waits.map((w, i) => (
-            <span key={i} className="mr-3 inline-flex items-center gap-1 whitespace-nowrap"><Tile tile={w.tile} size="inline" /> {w.faan} 番{w.faan < t.rules.minFaan ? <span className="text-hk-red"> (below the {t.rules.minFaan} minimum)</span> : null}</span>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">Wins with: {st.waits.map((w, i) => (
+            <span key={i} className="inline-flex items-center gap-1 whitespace-nowrap"><Tile tile={w.tile} size="inline" /> {w.faan} 番{w.faan < t.rules.minFaan ? <span className="text-hk-red"> (below the {t.rules.minFaan} minimum)</span> : null}</span>
           ))}</p>
         ) : st.useful.tiles.length > 0 && (
           <p className="text-sm">Tiles that help: <Inline tiles={st.useful.tiles} /> <span className="text-muted-foreground">({st.useful.total} still unseen)</span></p>
@@ -82,8 +82,8 @@ function Advice({ t, sel }: { t: LiveTable; sel: T | null }) {
   }
   const a = t.advice()!
   const styleBtn = t.guessFirst
-    ? <Button size="sm" variant="outline" className="self-start" onClick={() => t.setHintStyle('show')}>Show your pick first instead</Button>
-    : <Button size="sm" variant="outline" className="self-start" onClick={() => t.setHintStyle('guess')}>Try guessing first</Button>
+    ? <Button size="lg" variant="outline" className="self-start" onClick={() => t.setHintStyle('show')}>Show your pick first instead</Button>
+    : <Button size="lg" variant="outline" className="self-start" onClick={() => t.setHintStyle('guess')}>Try guessing first</Button>
   const best = a.tile
   const others = a.ranked.slice(1, 3)
   if (t.guessFirst && t.guess === null) {
@@ -177,8 +177,8 @@ export function LiveTableView({ t }: { t: LiveTable }) {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-[1200px] gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="flex min-w-0 flex-col gap-4">
+    <div className="mx-auto grid w-full max-w-[1200px] gap-3 sm:gap-4 lg:gap-3 xl:grid-cols-[minmax(0,1fr)_360px] 2xl:gap-4">
+      <div className="flex min-w-0 flex-col gap-3 sm:gap-4 lg:gap-3 2xl:gap-4">
         {/* Table settings */}
         <section className="sign flex flex-col gap-3 p-3 sm:p-4" aria-label="Table settings">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -213,11 +213,11 @@ export function LiveTableView({ t }: { t: LiveTable }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="flex items-baseline gap-2 text-sm font-bold text-hk-green"><span className="font-zh">手牌</span>Your hand · {t.hand.length}</h3>
             <div className="flex gap-2">
-              <Button size="sm" variant="ghost" onClick={() => t.undo()} disabled={!t.canUndo}><RotateCcw /> Undo</Button>
-              <Button size="sm" variant="outline" onClick={() => { t.newHand(); setSel(null) }}>New hand <span className="font-zh">新一局</span></Button>
+              <Button size="lg" variant="ghost" onClick={() => t.undo()} disabled={!t.canUndo}><RotateCcw /> Undo</Button>
+              <Button size="lg" variant="outline" onClick={() => { t.newHand(); setSel(null) }}>New hand <span className="font-zh">新一局</span></Button>
             </div>
           </div>
-          <div className="flex min-h-[calc(var(--tile-h)+12px)] flex-wrap items-end gap-1 pt-3" translate="no">
+          <div className="flex min-h-[calc(var(--tile-h)+8px)] flex-wrap items-end gap-1 pt-2" translate="no">
             {hand.length ? hand.map((k, i) => (
               <Tile key={`${k}-${i}`} tile={k} size="md" selected={selected === k && hand.indexOf(k) === i} suggested={best === k && hand.indexOf(k) === i} onClick={() => tapHand(k)} />
             )) : <p className="self-center text-sm text-muted-foreground">No tiles yet.</p>}
@@ -235,7 +235,7 @@ export function LiveTableView({ t }: { t: LiveTable }) {
               {t.melds.map((m, i) => (
                 <span key={i} className="inline-flex items-center gap-1 rounded-md bg-hk-green/10 p-1">
                   {m.tiles.map((k, j) => <Tile key={j} tile={k} size="sm" />)}
-                  <button type="button" aria-label={`Remove called ${m.type}`} onClick={() => t.removeMeld(i)} className="ml-1 rounded p-1 text-muted-foreground hover:text-hk-red"><X className="size-4" /></button>
+                  <button type="button" aria-label={`Remove called ${m.type}`} onClick={() => t.removeMeld(i)} className="rounded p-1 text-muted-foreground hover:text-hk-red"><X className="size-4" /></button>
                 </span>
               ))}
               {t.flowers.map((k) => (
@@ -279,7 +279,7 @@ export function LiveTableView({ t }: { t: LiveTable }) {
                       aria-label={`${tileLabel(k)}, ${left} left`}
                       className="relative rounded-[4px] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-30 disabled:hover:translate-y-0">
                       <Tile tile={k} size="sm" />
-                      {k < 34 && <span aria-hidden className="absolute -right-1 -bottom-1 rounded-full bg-hk-green px-1 text-[9px] font-bold leading-[14px] text-[#fbf6ea]">{left}</span>}
+                      {k < 34 && <span aria-hidden className="absolute -right-1 -bottom-1 rounded-full bg-hk-green px-1 text-[9px] font-bold leading-4 text-[#fbf6ea]">{left}</span>}
                     </button>
                   )
                 })}

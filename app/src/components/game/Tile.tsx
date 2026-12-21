@@ -49,7 +49,8 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
     selected && '-translate-y-3',
     suggested && 'outline-3 outline-offset-1 outline-hk-red',
     last && 'outline-2 outline-dashed outline-offset-1 outline-last-discard',
-    onClick && 'cursor-pointer hover:-translate-y-1 focus-visible:outline-3 focus-visible:outline-ring',
+    onClick && 'cursor-pointer focus-visible:outline-3 focus-visible:outline-ring',
+    onClick && !selected && 'hover:-translate-y-1',
     className,
   )
   if (back || tile === undefined) return <span className={base} aria-hidden />

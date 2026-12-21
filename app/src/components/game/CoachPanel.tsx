@@ -49,7 +49,7 @@ export function CoachLog({ c, className, children }: { c: Conversation; classNam
           {m.actions?.length ? (
             <span className="mt-2 flex flex-wrap gap-2">
               {m.actions.map((a) => (
-                <Button key={a.label} size="sm" variant="outline" onClick={() => { c.update(m.id, { actions: undefined }); a.run() }}>{a.label}</Button>
+                <Button key={a.label} size="lg" variant="outline" onClick={() => { c.update(m.id, { actions: undefined }); a.run() }}>{a.label}</Button>
               ))}
             </span>
           ) : null}

@@ -1,8 +1,14 @@
-import { MessageCircleQuestion, X } from 'lucide-react'
+import { MessageCircleQuestion, X , Smartphone } from 'lucide-react'
+import type { LiveTable } from '@/lib/live'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import type { Session, Sessions } from '@/lib/sessions'
 import { HUMAN, seatName } from '@/lib/game'
+
+function liveStatus(t: LiveTable) {
+  const ph = t.phase
+  return ph === 'setup' ? `Entering hand · ${t.hand.length}/${t.expected}` : ph === 'move' ? (t.complete ? 'Winning hand!' : 'Your move') : ph === 'waiting' ? 'Waiting for your draw' : 'Check your tiles'
+}
 
 function gameStatus(s: Extract<Session, { kind: 'game' }>) {
   const g = s.c.game
@@ -20,6 +26,7 @@ export function Sidebar({ s, newGame, onPick, className }: {
 }) {
   const games = s.list.filter((x) => x.kind === 'game') as Extract<Session, { kind: 'game' }>[]
   const chats = s.list.filter((x) => x.kind === 'chat') as Extract<Session, { kind: 'chat' }>[]
+  const lives = s.list.filter((x) => x.kind === 'live') as Extract<Session, { kind: 'live' }>[]
   const item = (id: number, title: React.ReactNode, sub: React.ReactNode, hot = false) => (
     <li key={id} className="group relative">
       <button
@@ -48,6 +55,9 @@ export function Sidebar({ s, newGame, onPick, className }: {
     <nav aria-label="Games and questions" className={cn('flex flex-col gap-4', className)}>
       <div className="flex flex-col gap-2.5">
         {newGame}
+        <Button size="lg" variant="outline" className="w-full" onClick={() => { s.newLive(); onPick?.() }}>
+          <Smartphone /> Live table <span className="font-zh">實戰</span>
+        </Button>
         <Button size="lg" variant="outline" className="w-full" onClick={() => { s.newChat(); onPick?.() }}>
           <MessageCircleQuestion /> Ask a question <span className="font-zh">問</span>
         </Button>
@@ -58,6 +68,7 @@ export function Sidebar({ s, newGame, onPick, className }: {
           const st = gameStatus(g)
           return item(g.id, `Game ${g.n} · ${g.c.game?.rules.name ?? ''}`, st, st.endsWith('Your move'))
         })}</ul> : <p className="px-2 text-xs text-muted-foreground">No games yet.</p>}
+        {lives.length > 0 && <ul className="mt-0.5 flex flex-col gap-0.5">{lives.map((l, i) => item(l.id, `Live table${lives.length > 1 ? ` ${lives.length - i}` : ''}`, liveStatus(l.c), l.c.phase === 'move'))}</ul>}
       </section>
       <section>
         <h2 className="mb-1 flex items-baseline gap-2 border-b-2 border-hk-green pb-1 text-sm text-hk-green"><span className="font-zh">問答</span>Questions</h2>

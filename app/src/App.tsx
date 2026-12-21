@@ -12,6 +12,7 @@ import { Board } from '@/components/game/Board'
 import { CoachLog, CoachPanel, HintSwitch, ScoringButton } from '@/components/game/CoachPanel'
 import { ResultDialog } from '@/components/game/ResultDialog'
 import { TranslateNotice } from '@/components/game/TranslateNotice'
+import { LiveTableView } from '@/components/game/LiveTableView'
 
 export default function App() {
   const s = useMemo(() => new Sessions(), [])
@@ -54,6 +55,7 @@ export default function App() {
       <main className="mx-auto grid w-full max-w-[1700px] gap-4 p-2 pb-24 sm:p-4 sm:pb-24 lg:pb-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[230px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:pt-2 xl:grid-cols-[230px_minmax(0,1fr)_340px]">
         <Sidebar s={s} newGame={newGameMenu} className="max-lg:hidden lg:h-full lg:overflow-y-auto lg:overflow-x-hidden lg:pr-1" />
         {active?.kind === 'chat' && <div className="min-w-0 lg:h-full lg:min-h-0 xl:col-span-2"><ChatView c={active.c} /></div>}
+        {active?.kind === 'live' && <div className="min-w-0 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden xl:col-span-2"><LiveTableView t={active.c} /></div>}
         {active?.kind === 'game' && (
           <>
             <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden">

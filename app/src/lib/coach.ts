@@ -6,6 +6,7 @@
  */
 import { MJ, type GameState, type Tile } from './mj'
 import { BOT_SIDE, HUMAN, seatName, tileLabel, type GameController } from './game'
+import type { LiveTable } from './live'
 import { Conversation, type CoachMsg } from './conversation'
 
 type ChatTurn = { role: 'user' | 'assistant'; content: string }
@@ -267,7 +268,48 @@ const BACKUP = [
 ]
 
 /** Ask the coach a question. Streams the answer into the conversation. With suggest, the answer ends with follow-up questions to tap. */
-export async function askCoach(conv: Conversation, question: string, game?: GameController, opts: { suggest?: boolean } = {}) {
+/** Coach tools for a real game entered on the Live table: the same names the server allows, backed by the player's entries. */
+export function liveTools(t: LiveTable): SampleTool[] {
+  return [
+    {
+      name: 'hand_status',
+      description: "The player's real hand as entered: tiles_from_winning (1 = ready, 0 = complete), the tiles that would bring it closer, and if ready, each winning tile with the faan it would score.",
+      execute: () => {
+        const away = t.away
+        const out: Record<string, unknown> = { tiles_in_hand: t.hand.length, expected_between_turns: t.expected, tiles_from_winning: Math.max(0, away + 1) }
+        const st = t.status()
+        if (st) {
+          out.useful_tiles = st.useful.tiles.map(tileLabel)
+          out.useful_tiles_left_unseen = st.useful.total
+          if (st.waits.length) out.winning_tiles = st.waits.map((w) => ({ tile: tileLabel(w.tile), faan: w.faan, meets_table_minimum: w.faan >= t.rules.minFaan }))
+        } else if (t.phase === 'move') out.note = 'The player holds one extra tile and must discard; call discard_options.'
+        else out.note = `The player hasn't finished entering their hand (${t.hand.length} of ${t.expected}).`
+        return out
+      },
+    },
+    {
+      name: 'discard_options',
+      description: "When the player must discard: every possible discard ranked best first, with tiles from winning afterwards and how many useful tiles remain unseen.",
+      execute: () => {
+        if (t.phase !== 'move') return { error: "The player doesn't have a tile to discard right now." }
+        if (t.complete) return { note: 'This hand is already complete: the player can declare a win. Call score_win for its faan.' }
+        return MJ.rankDiscards(t.state(), 0).slice(0, 6).map((r) => ({ discard: tileLabel(r.tile), tiles_from_winning_after: Math.max(0, r.shanten + 1), useful_tiles_left: r.useful }))
+      },
+    },
+    {
+      name: 'score_win',
+      description: 'If the hand as entered is complete, its faan with each scoring pattern, for a self-drawn win or a win on a discard as the player set it.',
+      execute: () => {
+        const s = t.score()
+        if (!s) return { error: 'The hand as entered is not a complete winning hand.' }
+        return { self_drawn: t.selfDrawn, faan: s.faan, limit: s.limit, patterns: s.items.map((i) => `${i.zh} ${i.en}: ${i.faan}`), table_minimum: t.rules.minFaan }
+      },
+    },
+    scoringTool(),
+  ]
+}
+
+export async function askCoach(conv: Conversation, question: string, game?: GameController, opts: { suggest?: boolean; live?: LiveTable } = {}) {
   const sample = await getSample()
   const prior = conv.messages.filter((m) => (m.tone === 'user' || m.tone === 'answer') && !m.error && !m.pending)
   conv.say(question, 'user')
@@ -283,7 +325,8 @@ export async function askCoach(conv: Conversation, question: string, game?: Game
     else if (history.length || role === 'user') history.push({ role, content: m.text })
   }
   if (history.length && history[history.length - 1].role === 'user') history.pop()
-  const context = game?.game ? `\n\nWhat the player can see right now:\n${tableSnapshot(game)}` : '\n\nThe player is not in a game right now; this is a general question.'
+  const context = opts.live ? `\n\nThe player's real game (Live table):\n${opts.live.snapshot()}`
+    : game?.game ? `\n\nWhat the player can see right now:\n${tableSnapshot(game)}` : '\n\nThe player is not in a game right now; this is a general question.'
   history.push({ role: 'user', content: `${INSTRUCTIONS}${opts.suggest ? FOLLOWUP_RULE : ''}${context}\n\nPlayer's question: ${question}` })
 
   const id = conv.say('', 'answer')
@@ -294,7 +337,7 @@ export async function askCoach(conv: Conversation, question: string, game?: Game
   conv.setThinking(true)
   try {
     const res = await sample(history, {
-      tools: game?.game ? gameTools(game) : [scoringTool()],
+      tools: opts.live ? liveTools(opts.live) : game?.game ? gameTools(game) : [scoringTool()],
       onText: ({ text }) => conv.update(id, { text: opts.suggest ? splitFollowups(text).text : text }),
       signal: ctrl.signal,
       modelTier: 'default',

@@ -22,7 +22,7 @@ const MAX_TOKENS = 700
 const HOURLY_LIMIT = Number(process.env.COACH_HOURLY_LIMIT || 60)
 const MAX_BODY_CHARS = 40_000
 const MAX_MESSAGES = 16
-const TOOL_NAMES = new Set(['hand_status', 'discard_options', 'claim_options', 'scoring_table'])
+const TOOL_NAMES = new Set(['hand_status', 'discard_options', 'claim_options', 'scoring_table', 'score_win'])
 const SYSTEM =
   'You are the coach inside a Hong Kong mahjong practice app for beginners. Always answer in English, ' +
   'unless the player writes to you in another language; then answer in that language. Chinese characters ' +

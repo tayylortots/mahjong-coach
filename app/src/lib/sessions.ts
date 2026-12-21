@@ -1,10 +1,12 @@
 import { GameController } from './game'
 import { ChatSession } from './coach'
 import type { Rules } from './mj'
+import { LiveTable } from './live'
 
 export type Session =
   | { id: number; kind: 'game'; n: number; c: GameController }
   | { id: number; kind: 'chat'; c: ChatSession }
+  | { id: number; kind: 'live'; c: LiveTable }
 
 /** Everything in the left nav: games in progress and Q&A chats. */
 export class Sessions {
@@ -36,6 +38,16 @@ export class Sessions {
     const c = new ChatSession()
     c.subscribe(this.emit)
     const s: Session = { id: this.nextId++, kind: 'chat', c }
+    this.list = [s, ...this.list]
+    this.activeId = s.id
+    this.emit()
+    return s
+  }
+
+  newLive() {
+    const c = new LiveTable()
+    c.subscribe(this.emit)
+    const s: Session = { id: this.nextId++, kind: 'live', c }
     this.list = [s, ...this.list]
     this.activeId = s.id
     this.emit()

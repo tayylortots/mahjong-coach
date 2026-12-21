@@ -44,6 +44,8 @@ export interface MJApi {
   usefulTiles(counts: number[], meldCount: number, unseen: number[]): { tiles: Tile[]; total: number }
   waits(g: GameState, seat: number): { tile: Tile; faan: number }[]
   rankDiscards(g: GameState, seat: number): (Ranked & { usefulTiles: Tile[] })[]
+  scoreHand(concealed: Tile[], melds: Meld[], ctx: { selfDrawn: boolean; seatWind: number; roundWind: number; flowers: Tile[]; seat: number; rules: Rules }): Score | null
+  awayText(s: number): string
 }
 
 // Bundlers may load the engine as CommonJS (default export) or as a script that sets globalThis.MJ.

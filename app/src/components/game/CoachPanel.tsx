@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useEffect, useRef } from 'react'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
@@ -45,6 +46,13 @@ export function CoachLog({ c, className, children }: { c: Conversation; classNam
             ? <span className="inline-flex items-baseline text-muted-foreground" role="status">Thinking<span className="wait-dots ml-px" aria-hidden><span>.</span><span>.</span><span>.</span></span></span>
             : <span className={cn('whitespace-pre-wrap', m.error && 'text-muted-foreground')}><RichText text={m.text} tiles glossary />{m.pending && <span className="stream-caret" aria-hidden />}</span>}
           {m.aside && <span className="mt-1 block text-xs text-muted-foreground"><RichText text={m.aside} tiles glossary /></span>}
+          {m.actions?.length ? (
+            <span className="mt-2 flex flex-wrap gap-2">
+              {m.actions.map((a) => (
+                <Button key={a.label} size="sm" variant="outline" onClick={() => { c.update(m.id, { actions: undefined }); a.run() }}>{a.label}</Button>
+              ))}
+            </span>
+          ) : null}
         </div>
       ))}
       {children}

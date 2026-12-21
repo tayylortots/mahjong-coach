@@ -1,6 +1,7 @@
 /** A message list that React can subscribe to. Shared by games (coach log) and Q&A chats. */
 export type Tone = 'tip' | 'good' | 'warn' | 'event' | 'user' | 'answer'
-export interface CoachMsg { id: number; tone: Tone; text: string; aside?: string; pending?: boolean; error?: boolean; followups?: string[] }
+export interface MsgAction { label: string; run: () => void }
+export interface CoachMsg { id: number; tone: Tone; text: string; aside?: string; pending?: boolean; error?: boolean; followups?: string[]; actions?: MsgAction[] }
 
 export class Conversation {
   messages: CoachMsg[] = []
@@ -14,9 +15,9 @@ export class Conversation {
   getVersion = () => this.version
   protected emit() { this.version++; this.listeners.forEach((f) => f()) }
 
-  say(text: string, tone: Tone = 'tip', aside?: string): number {
+  say(text: string, tone: Tone = 'tip', aside?: string, actions?: MsgAction[]): number {
     const id = ++this.msgId
-    this.messages = [...this.messages, { id, tone, text, aside }]
+    this.messages = [...this.messages, { id, tone, text, aside, actions }]
     this.emit()
     return id
   }

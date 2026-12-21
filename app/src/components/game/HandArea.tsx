@@ -106,7 +106,7 @@ export function HandArea({ c }: { c: GameController }) {
     requestAnimationFrame(() => rowRef.current?.querySelector<HTMLElement>(`[data-key="${key}"] button`)?.focus())
   }
 
-  const showHint = c.hints && myTurn && c.suggestion != null
+  const showHint = c.hints && !c.guessFirst && myTurn && c.suggestion != null
   let markedHint = false
   let markedSel = false
   const tiles = list.map((t, i) => {

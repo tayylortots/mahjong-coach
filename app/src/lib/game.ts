@@ -30,6 +30,17 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
  * Runs one hand: bots play automatically, the human answers through `pending`.
  * The engine mutates `game` in place; `version` bumps on every change so React re-renders.
  */
+/**
+ * How hints work, shared by every game in this visit (and remembered): at first the coach shows its pick.
+ * After a couple of hands it offers "guess first": the player picks, then hears whether the coach agrees.
+ */
+const hintPrefs = (() => {
+  const p = { style: 'show' as 'show' | 'guess', handsShown: 0, nudged: false }
+  try { Object.assign(p, JSON.parse(localStorage.getItem('mj-hints') || '{}')) } catch { /* storage unavailable */ }
+  return p
+})()
+const saveHintPrefs = () => { try { localStorage.setItem('mj-hints', JSON.stringify(hintPrefs)) } catch { /* storage unavailable */ } }
+
 export class GameController extends Conversation {
   game: GameState | null = null
   pending: Pending | null = null
@@ -52,6 +63,29 @@ export class GameController extends Conversation {
   private claimLead: string | null = null
 
   setHints(on: boolean) { this.hints = on; this.emit() }
+  /** Hints are on, and the player picks first before seeing the coach's pick. */
+  get guessFirst() { return this.hints && hintPrefs.style === 'guess' }
+  /** The coach's advice for the turn in progress (kept back while the player guesses). */
+  private turnAdvice: ReturnType<typeof MJ.suggestDiscard> | null = null
+  setHintStyle(style: 'show' | 'guess') {
+    hintPrefs.style = style
+    hintPrefs.nudged = true
+    saveHintPrefs()
+    if (style === 'show') {
+      this.say('Okay, I\'ll show my pick right away again.', 'good')
+      // Mid-turn: show the pick that was held back.
+      if (this.pending?.kind === 'turn' && this.turnAdvice) this.say(this.turnAdvice.text, this.turnAdvice.tone)
+    } else {
+      this.say('Okay! From now on, pick your move first and I\'ll tell you whether I agree. You can switch back anytime.', 'good', undefined, [this.showPickAction()])
+    }
+    this.emit()
+  }
+  private showPickAction() {
+    // Only the newest message offers the switch back.
+    const label = 'Show your pick first instead'
+    for (const m of this.messages) if (m.actions?.some((x) => x.label === label)) this.update(m.id, { actions: undefined })
+    return { label, run: () => this.setHintStyle('show') }
+  }
   setShowResult(on: boolean) { this.showResult = on; this.emit() }
 
   select(tile: Tile) {
@@ -153,6 +187,7 @@ export class GameController extends Conversation {
       if (fl.length) this.say(`You were dealt ${fl.length} flower tile${fl.length > 1 ? 's' : ''} (${fl.map((f) => MJ.tileName(f).zh).join(' ')}). They are set aside and replaced.`, 'event')
       this.turnMark = g.log.length
       this.claimLead = null
+      this.maybeNudge()
       void this.loop(id)
       return
     }
@@ -168,7 +203,8 @@ export class GameController extends Conversation {
     }
     this.turnMark = g.log.length
     this.claimLead = null
-    void this.loop(id)
+    this.maybeNudge()
+      void this.loop(id)
   }
 
   private ask<T>(kind: 'turn' | 'claim', opts: SelfOptions | ClaimOptions): Promise<T> {
@@ -216,14 +252,19 @@ export class GameController extends Conversation {
       }
       const s = MJ.suggestDiscard(g, HUMAN)
       this.suggestion = s.tile
-      if (this.hints) {
+      this.turnAdvice = s
+      if (this.guessFirst) {
+        this.say(withLead('Your move. Which tile would you discard? Pick one and I\'ll tell you if I agree.'), 'tip', undefined, [this.showPickAction()])
+      } else if (this.hints) {
         const alt = s.ranked.slice(1, 3).filter((r) => r.shanten === s.ranked[0].shanten)
         this.say(withLead(s.text), s.tone, alt.length ? `Also fine: ${alt.map((r) => tileLabel(r.tile)).join(', ')}.` : undefined)
       }
     }
+    const guessing = this.guessFirst ? this.turnAdvice : null
     const a = await this.ask<TurnAction>('turn', opts)
     if (id !== this.gameId) return
     this.suggestion = null
+    this.turnAdvice = null
     if (a.type === 'win') MJ.declareSelfWin(g, HUMAN)
     else if (a.type === 'kong') {
       MJ.declareKong(g, HUMAN, a.tile)
@@ -231,7 +272,33 @@ export class GameController extends Conversation {
     } else {
       MJ.discard(g, HUMAN, a.tile)
       this.say(`You discarded ${tileLabel(a.tile)}.`, 'event')
+      if (guessing && this.guessFirst) this.guessFeedback(guessing, a.tile)
     }
+  }
+
+  /** Once the player has had a couple of hands with the coach's pick shown, offer guess-first (once). */
+  private maybeNudge() {
+    if (!this.hints || hintPrefs.style !== 'show' || hintPrefs.nudged || hintPrefs.handsShown < 2) return
+    hintPrefs.nudged = true
+    saveHintPrefs()
+    this.say("You're getting the hang of it! Want to try guessing first? You pick your move, then I'll tell you if I agree.", 'tip', undefined, [
+      { label: 'Try guessing first', run: () => this.setHintStyle('guess') },
+      { label: 'Keep showing your pick', run: () => {
+        // Ask again after a few more hands.
+        hintPrefs.nudged = false
+        hintPrefs.handsShown = -3
+        saveHintPrefs()
+        this.say("Sure, I'll keep showing my pick. I'll ask again in a few hands.", 'good')
+      } },
+    ])
+  }
+
+  /** After a guess-first discard: did the coach agree? */
+  private guessFeedback(s: ReturnType<typeof MJ.suggestDiscard>, tile: Tile) {
+    const top = s.ranked[0], mine = s.ranked.find((r) => r.tile === tile)
+    if (tile === s.tile) this.say('Same pick as me. Nice!', 'good')
+    else if (mine && mine.shanten === top.shanten && mine.useful === top.useful) this.say(`Just as good as my pick (${tileLabel(s.tile)}). Nice!`, 'good')
+    else this.say(`I'd have discarded ${tileLabel(s.tile)} instead. ${s.text.replace(/^Discard [^.]*\.\s*/, '')}`, 'tip')
   }
 
   private async claimRound(id: number) {
@@ -241,10 +308,16 @@ export class GameController extends Conversation {
     const botWins = claims.some((c, s) => s !== HUMAN && c.type === 'win')
     if (MJ.hasAnyClaim(mine) && (mine.win || !botWins)) {
       const adv = MJ.adviseClaim(g, HUMAN, mine)
-      if (this.hints || mine.win) this.say(adv.text, adv.tone)
+      const guessing = this.guessFirst && !mine.win
+      if (guessing) this.say(`Your call on ${tileLabel(g.lastDiscard!.tile)}: claim it or pass? Decide, then I'll tell you what I'd do.`, 'tip')
+      else if (this.hints || mine.win) this.say(adv.text, adv.tone)
       const a = await this.ask<Claim>('claim', mine)
       if (id !== this.gameId) return
       claims[HUMAN] = a
+      if (guessing && this.guessFirst) {
+        if (a.type === adv.action) this.say('Same call I\'d make. Nice!', 'good')
+        else this.say(`I'd have ${adv.action === 'pass' ? 'passed' : `called ${adv.action}`}. ${adv.text}`, 'tip')
+      }
     }
     const r = MJ.resolveClaims(g, claims)
     if (r.type !== 'draw' && r.type !== 'win') {
@@ -312,6 +385,7 @@ export class GameController extends Conversation {
     }
     if (id !== this.gameId) return
     const r = g.result!
+    if (this.hints && hintPrefs.style === 'show') { hintPrefs.handsShown++; saveHintPrefs() }
     if (r.type === 'draw') this.say('The wall ran out, so this hand is a draw (流局). Tap **Next hand** to keep playing.')
     else if (r.seat === HUMAN) this.say(`You won with ${r.score.faan} faan! The score card shows where each faan came from.`, 'good')
     else this.say(`${seatName(g, r.seat)} won with ${r.score.faan} faan. Study their hand on the score card: seeing how others build hands is a great way to learn.`)

@@ -40,6 +40,9 @@ const hintPrefs = (() => {
   return p
 })()
 const saveHintPrefs = () => { try { localStorage.setItem('mj-hints', JSON.stringify(hintPrefs)) } catch { /* storage unavailable */ } }
+/** Shared with the Live table, so both use the same hint style. */
+export const hintStyle = () => hintPrefs.style
+export function setSharedHintStyle(style: 'show' | 'guess') { hintPrefs.style = style; hintPrefs.nudged = true; saveHintPrefs() }
 
 export class GameController extends Conversation {
   game: GameState | null = null
@@ -68,9 +71,7 @@ export class GameController extends Conversation {
   /** The coach's advice for the turn in progress (kept back while the player guesses). */
   private turnAdvice: ReturnType<typeof MJ.suggestDiscard> | null = null
   setHintStyle(style: 'show' | 'guess') {
-    hintPrefs.style = style
-    hintPrefs.nudged = true
-    saveHintPrefs()
+    setSharedHintStyle(style)
     if (style === 'show') {
       this.say('Okay, I\'ll show my pick right away again.', 'good')
       // Mid-turn: show the pick that was held back.

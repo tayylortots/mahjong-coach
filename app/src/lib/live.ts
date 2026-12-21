@@ -1,6 +1,6 @@
 import { MJ, type GameState, type Meld, type Rules, type Score, type Tile } from './mj'
 import { Conversation } from './conversation'
-import { tileLabel } from './game'
+import { hintStyle, setSharedHintStyle, tileLabel } from './game'
 
 /** Where a tapped tile goes while entering a real game. */
 export type Target = 'hand' | 'seen'
@@ -18,7 +18,7 @@ export class LiveTable extends Conversation {
   rulesId = 'beginner'
   seatWind = 0
   roundWind = 0
-  guessFirst = false
+  hints = true
   selfDrawn = true
 
   hand: Tile[] = []
@@ -110,9 +110,13 @@ export class LiveTable extends Conversation {
     this.emit()
   }
 
-  set<K extends 'rulesId' | 'seatWind' | 'roundWind' | 'guessFirst' | 'selfDrawn'>(key: K, v: this[K]) {
+  /** Hints are on and the player picks first (the same setting as in bot games). */
+  get guessFirst() { return this.hints && hintStyle() === 'guess' }
+  setHintStyle(style: 'show' | 'guess') { setSharedHintStyle(style); this.guess = null; this.emit() }
+
+  set<K extends 'rulesId' | 'seatWind' | 'roundWind' | 'hints' | 'selfDrawn'>(key: K, v: this[K]) {
     this[key] = v
-    if (key === 'guessFirst') this.guess = null
+    if (key === 'hints') this.guess = null
     this.emit()
   }
 

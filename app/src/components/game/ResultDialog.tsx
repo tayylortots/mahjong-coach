@@ -36,8 +36,8 @@ export function ResultDialog({ c, onAgain }: { c: GameController; onAgain: () =>
               <tbody>
                 {r.score.items.map((it, i) => (
                   <tr key={i} className="border-b">
-                    <td className="py-1.5"><span className="font-zh">{it.zh}</span> {it.en}</td>
-                    <td className="py-1.5 text-right">{it.faan} faan</td>
+                    <td className="py-2"><span className="font-zh">{it.zh}</span> {it.en}</td>
+                    <td className="py-2 text-right">{it.faan} faan</td>
                   </tr>
                 ))}
               </tbody>

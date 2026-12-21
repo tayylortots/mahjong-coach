@@ -450,10 +450,10 @@ export function IntroOverlay({ c }: { c: GameController }) {
           </h2>
           <p className="mt-1 min-h-15 text-sm sm:min-h-10" aria-live="polite">{caption || s.note}</p>
           <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
-            <Button variant="outline" size="sm" onClick={() => c.finishIntro()}>
+            <Button variant="outline" size="lg" onClick={() => c.finishIntro()}>
               Skip <span className="font-zh">跳過</span>
             </Button>
-            <Button size="sm" onClick={() => nextRef.current()} className={waiting ? '' : 'opacity-70'}>
+            <Button size="lg" onClick={() => nextRef.current()} className={waiting ? '' : 'opacity-70'}>
               {last && waiting ? <>Start game <span className="font-zh">開始</span></> : <>Next <span aria-hidden>→</span></>}
             </Button>
           </div>

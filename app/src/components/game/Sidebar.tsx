@@ -34,7 +34,7 @@ export function Sidebar({ s, newGame, onPick, className }: {
         onClick={() => { s.select(id); onPick?.() }}
         aria-current={s.activeId === id ? 'page' : undefined}
         className={cn(
-          'flex w-full flex-col items-start rounded-md px-2.5 py-2 pr-8 text-left text-sm hover:bg-hk-green/10 focus-visible:outline-2 focus-visible:outline-hk-red',
+          'flex w-full flex-col items-start rounded-md px-3 py-2 pr-8 text-left text-sm hover:bg-hk-green/10 focus-visible:outline-2 focus-visible:outline-hk-red',
           s.activeId === id && 'bg-hk-green text-[#fbf6ea] hover:bg-hk-green',
         )}
       >
@@ -45,7 +45,7 @@ export function Sidebar({ s, newGame, onPick, className }: {
         type="button"
         onClick={() => s.remove(id)}
         aria-label="Close"
-        className={cn('absolute top-2 right-1.5 rounded p-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100', s.activeId === id ? 'text-[#fbf6ea]' : 'text-muted-foreground')}
+        className={cn('absolute top-2 right-2 rounded p-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100', s.activeId === id ? 'text-[#fbf6ea]' : 'text-muted-foreground')}
       >
         <X className="size-3.5" />
       </button>
@@ -53,7 +53,7 @@ export function Sidebar({ s, newGame, onPick, className }: {
   )
   return (
     <nav aria-label="Games and questions" className={cn('flex flex-col gap-4', className)}>
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3">
         {newGame}
         <Button size="lg" variant="outline" className="w-full" onClick={() => { s.newLive(); onPick?.() }}>
           <Smartphone /> Live table <span className="font-zh">實戰</span>
@@ -64,15 +64,15 @@ export function Sidebar({ s, newGame, onPick, className }: {
       </div>
       <section>
         <h2 className="mb-1 flex items-baseline gap-2 border-b-2 border-hk-green pb-1 text-sm text-hk-green"><span className="font-zh">牌局</span>Games</h2>
-        {games.length ? <ul className="flex flex-col gap-0.5">{games.map((g) => {
+        {games.length ? <ul className="flex flex-col gap-1">{games.map((g) => {
           const st = gameStatus(g)
           return item(g.id, `Game ${g.n} · ${g.c.game?.rules.name ?? ''}`, st, st.endsWith('Your move'))
         })}</ul> : <p className="px-2 text-xs text-muted-foreground">No games yet.</p>}
-        {lives.length > 0 && <ul className="mt-0.5 flex flex-col gap-0.5">{lives.map((l, i) => item(l.id, `Live table${lives.length > 1 ? ` ${lives.length - i}` : ''}`, liveStatus(l.c), l.c.phase === 'move'))}</ul>}
+        {lives.length > 0 && <ul className="mt-1 flex flex-col gap-1">{lives.map((l, i) => item(l.id, `Live table${lives.length > 1 ? ` ${lives.length - i}` : ''}`, liveStatus(l.c), l.c.phase === 'move'))}</ul>}
       </section>
       <section>
         <h2 className="mb-1 flex items-baseline gap-2 border-b-2 border-hk-green pb-1 text-sm text-hk-green"><span className="font-zh">問答</span>Questions</h2>
-        {chats.length ? <ul className="flex flex-col gap-0.5">{chats.map((c) => item(c.id, c.c.title, `${c.c.messages.filter((m) => m.tone === 'user').length} asked`))}</ul>
+        {chats.length ? <ul className="flex flex-col gap-1">{chats.map((c) => item(c.id, c.c.title, `${c.c.messages.filter((m) => m.tone === 'user').length} asked`))}</ul>
           : <p className="px-2 text-xs text-muted-foreground">Ask the coach about rules, scoring or strategy without playing.</p>}
       </section>
     </nav>

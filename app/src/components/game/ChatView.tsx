@@ -12,7 +12,7 @@ export function ChatView({ c }: { c: ChatSession }) {
   const empty = !c.messages.length
   const last = c.messages[c.messages.length - 1]
   const next = !c.thinking && last?.tone === 'answer' && !last.pending && !last.error ? last.followups ?? [] : []
-  const chip = 'rounded-full border-2 border-hk-green px-3 py-1.5 text-sm font-semibold text-hk-green hover:bg-hk-green hover:text-[#fbf6ea] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red'
+  const chip = 'rounded-full border-2 border-hk-green px-3 py-2 text-sm font-semibold text-hk-green hover:bg-hk-green hover:text-[#fbf6ea] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red'
   return (
     <section aria-label="Ask the coach" className="sign mx-auto flex h-[calc(100dvh-8rem)] min-h-[460px] w-full max-w-3xl flex-col bg-card lg:h-full lg:min-h-0">
       <div className="m-1 flex items-baseline gap-2 bg-hk-green px-4 py-3 text-[#fbf6ea]">

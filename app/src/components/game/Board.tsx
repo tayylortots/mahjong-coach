@@ -20,7 +20,7 @@ function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; c
       <h2 className="flex flex-wrap items-center gap-2 text-xs uppercase sm:text-sm">
         {/* keyed by wind: the seal stamps in again when winds rotate between hands */}
         <span key={p.seatWind} className="seal seal-green seal-stamp size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> {seatName(g, seat)}
-        {g.dealer === seat && <span className="rounded-full bg-hk-red px-2 py-0.5 font-sans text-[10px] font-bold normal-case text-[#fbf6ea]">Dealer <span className="font-zh">莊</span></span>}
+        {g.dealer === seat && <span className="inline-flex h-5 items-center rounded-full bg-hk-red px-2 font-sans text-[10px] font-bold normal-case text-[#fbf6ea]">Dealer <span className="font-zh">莊</span></span>}
         <span className="w-full font-sans text-xs font-normal normal-case text-muted-foreground">{MJ.WIND_EN[p.seatWind]} seat · {p.hand.length} in hand</span>
       </h2>
       <div className={cn('flex flex-wrap gap-px', !reveal && 'max-sm:hidden')}>
@@ -69,7 +69,7 @@ function Pond({ g, hand }: { g: GameState; hand: number }) {
   )
 }
 
-const GAP = 2 // gap-0.5 between pond tiles
+const GAP = 4 // gap-1 between pond tiles
 const PAD = 4 // p-1 inside a zone
 
 function Zone({ g, seat, className, align, onMore }: { g: GameState; seat: number; className: string; align: string; onMore: () => void }) {
@@ -104,7 +104,7 @@ function Zone({ g, seat, className, align, onMore }: { g: GameState; seat: numbe
       <div
         ref={ref}
         aria-label={`${seatName(g, seat)} discards`}
-        className={cn('flex flex-wrap gap-0.5 p-1 lg:absolute lg:inset-0 lg:overflow-hidden', align, (seat === 0 || seat === 2) && 'mx-auto w-full max-w-[300px]', last?.from === seat && 'bg-hk-red/5')}
+        className={cn('flex flex-wrap gap-1 p-1 lg:absolute lg:inset-0 lg:overflow-hidden', align, (seat === 0 || seat === 2) && 'mx-auto w-full max-w-[300px]', last?.from === seat && 'bg-hk-red/5')}
       >
         {hidden > 0 && (
           <button type="button" onClick={onMore}

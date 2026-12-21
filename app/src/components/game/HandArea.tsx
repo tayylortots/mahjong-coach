@@ -137,10 +137,10 @@ export function HandArea({ c }: { c: GameController }) {
       <h2 className="flex flex-wrap items-center gap-2 pr-8 text-sm uppercase">
         <span key={p.seatWind} className="seal seal-green seal-stamp size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> You
         <span className="font-sans text-xs font-normal normal-case text-muted-foreground">Seat wind {MJ.WIND_EN[p.seatWind]}</span>
-        {g.dealer === HUMAN && <span className="rounded-full bg-hk-red px-2 py-0.5 font-sans text-[10px] font-bold normal-case text-[#fbf6ea]">Dealer <span className="font-zh">莊</span></span>}
+        {g.dealer === HUMAN && <span className="inline-flex h-5 items-center rounded-full bg-hk-red px-2 font-sans text-[10px] font-bold normal-case text-[#fbf6ea]">Dealer <span className="font-zh">莊</span></span>}
         {c.arrangement && (
           <button type="button" onClick={() => c.setArrangement(null)}
-            className="ml-auto rounded-full border-2 border-hk-green px-2 py-0.5 font-sans text-xs font-bold normal-case text-hk-green hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
+            className="ml-auto inline-flex h-6 items-center rounded-full border-2 border-hk-green px-2 font-sans text-xs font-bold normal-case text-hk-green hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
             Sort <span className="font-zh">排序</span>
           </button>
         )}

@@ -35,9 +35,9 @@ export function NewGameMenu({ lastId, onStart }: { lastId: string; onStart: (rul
                 onClick={() => start(MJ.makeRules(p.id))}
                 className="flex w-full items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-hk-green/10 focus-visible:outline-2 focus-visible:outline-hk-red"
               >
-                <span className="seal seal-green mt-0.5 size-8 shrink-0 font-zh text-[11px] font-bold">{zh[p.id]}</span>
+                <span className="seal seal-green size-8 shrink-0 font-zh text-[11px] font-bold">{zh[p.id]}</span>
                 <span className="flex-1">
-                  <span className="flex items-center gap-1.5 text-sm font-bold">{p.name}
+                  <span className="flex items-center gap-2 text-sm font-bold">{p.name}
                     {lastId === p.id && <Check className="size-3.5 text-hk-green" aria-label="Last used" />}
                   </span>
                   <span className="block text-xs text-muted-foreground">{p.blurb}</span>
@@ -48,9 +48,9 @@ export function NewGameMenu({ lastId, onStart }: { lastId: string; onStart: (rul
         </ul>
         <Collapsible className="mt-1 border-t border-dashed border-hk-green/40 pt-1">
           <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-md px-2 py-2 text-left hover:bg-hk-green/10 focus-visible:outline-2 focus-visible:outline-hk-red">
-            <span className="seal mt-0.5 size-8 shrink-0 font-zh text-[11px] font-bold">自訂</span>
+            <span className="seal size-8 shrink-0 font-zh text-[11px] font-bold">自訂</span>
             <span className="flex-1">
-              <span className="flex items-center gap-1.5 text-sm font-bold">Custom
+              <span className="flex items-center gap-2 text-sm font-bold">Custom
                 {lastId === 'custom' && <Check className="size-3.5 text-hk-green" aria-label="Last used" />}
               </span>
               <span className="block text-xs text-muted-foreground">Set your own minimum, cap and flowers.</span>

@@ -40,14 +40,14 @@ export function ScoringTable() {
         const [zh, en] = H[r.key]
         const faan = r.faan ?? `${F[r.key]} faan`
         return (
-          <li key={r.key} className="border-b border-dashed border-hk-green/30 py-2.5 last:border-0">
+          <li key={r.key} className="border-b border-dashed border-hk-green/30 py-3 last:border-0">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-sm"><span className="font-zh font-bold">{zh}</span> {en}</span>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${r.faan ? 'bg-hk-red text-[#fbf6ea]' : 'bg-hk-green text-[#fbf6ea]'}`}>{faan}</span>
+              <span className={`inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs font-bold ${r.faan ? 'bg-hk-red text-[#fbf6ea]' : 'bg-hk-green text-[#fbf6ea]'}`}>{faan}</span>
             </div>
-            <p className="mt-0.5 text-xs text-muted-foreground"><RichText text={r.what} glossary /></p>
+            <p className="mt-1 text-xs text-muted-foreground"><RichText text={r.what} glossary /></p>
             {r.example && (
-              <div className="mt-1.5 flex flex-wrap items-end gap-x-1.5 gap-y-1" aria-hidden>
+              <div className="mt-2 flex flex-wrap items-end gap-x-2 gap-y-1" aria-hidden>
                 {T(r.example).map((g, i) => (
                   <span key={i} className="flex gap-px">{g.map((t, j) => <Tile key={j} tile={t} size="xs" />)}</span>
                 ))}

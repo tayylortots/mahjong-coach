@@ -71,7 +71,7 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
     <>
       {face}
       {suggested && (
-        <span className="absolute -top-[20px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-hk-red px-1.5 font-zh text-[10px] font-bold leading-4 text-[#fbf6ea]">教練</span>
+        <span className="absolute -top-[20px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-hk-red px-2 font-zh text-[10px] font-bold leading-4 text-[#fbf6ea]">教練</span>
       )}
     </>
   )

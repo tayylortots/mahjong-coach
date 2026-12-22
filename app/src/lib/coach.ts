@@ -7,6 +7,7 @@
 import { MJ, type GameState, type Tile } from './mj'
 import { BOT_SIDE, HUMAN, seatName, tileLabel, type GameController } from './game'
 import type { LiveTable } from './live'
+import { aiPrefs, holdAsk } from './aiPrefs'
 import { Conversation, type CoachMsg } from './conversation'
 
 type ChatTurn = { role: 'user' | 'assistant'; content: string }
@@ -310,6 +311,9 @@ export function liveTools(t: LiveTable): SampleTool[] {
 }
 
 export async function askCoach(conv: Conversation, question: string, game?: GameController, opts: { suggest?: boolean; live?: LiveTable } = {}) {
+  // The player chooses whether to use the AI chat, and sees what's sent before their first question.
+  if (!aiPrefs().chat) return
+  if (!aiPrefs().consent) { holdAsk(conv, question, () => void askCoach(conv, question, game, opts)); return }
   const sample = await getSample()
   const prior = conv.messages.filter((m) => (m.tone === 'user' || m.tone === 'answer') && !m.error && !m.pending)
   conv.say(question, 'user')
@@ -327,17 +331,23 @@ export async function askCoach(conv: Conversation, question: string, game?: Game
   if (history.length && history[history.length - 1].role === 'user') history.pop()
   const context = opts.live ? `\n\nThe player's real game (Live table):\n${opts.live.snapshot()}`
     : game?.game ? `\n\nWhat the player can see right now:\n${tableSnapshot(game)}` : '\n\nThe player is not in a game right now; this is a general question.'
-  history.push({ role: 'user', content: `${INSTRUCTIONS}${opts.suggest ? FOLLOWUP_RULE : ''}${context}\n\nPlayer's question: ${question}` })
+  const detail = aiPrefs().detail === 'more'
+    ? '\nThe player asked for fuller explanations: up to about 6 sentences, with a concrete example from their tiles when it helps.'
+    : '\nThe player asked for short answers: 2 or 3 short sentences unless they ask for more.'
+  history.push({ role: 'user', content: `${INSTRUCTIONS}${detail}${opts.suggest ? FOLLOWUP_RULE : ''}${context}\n\nPlayer's question: ${question}` })
 
   const id = conv.say('', 'answer')
-  conv.update(id, { pending: true })
+  conv.update(id, { pending: true, ai: true, question })
+  // Note whether the answer drew on the rules engine, so the label can say so.
+  let checked = false
+  const mark = (tools: SampleTool[]) => tools.map((t) => ({ ...t, execute: (input: Record<string, unknown>) => { checked = true; return t.execute(input) } }))
   conv.abort?.abort()
   const ctrl = new AbortController()
   conv.abort = ctrl
   conv.setThinking(true)
   try {
     const res = await sample(history, {
-      tools: opts.live ? liveTools(opts.live) : game?.game ? gameTools(game) : [scoringTool()],
+      tools: mark(opts.live ? liveTools(opts.live) : game?.game ? gameTools(game) : [scoringTool()]),
       onText: ({ text }) => conv.update(id, { text: opts.suggest ? splitFollowups(text).text : text }),
       signal: ctrl.signal,
       modelTier: 'default',
@@ -348,8 +358,8 @@ export async function askCoach(conv: Conversation, question: string, game?: Game
       const asked = new Set(conv.messages.filter((m) => m.tone === 'user').map((m) => m.text.toLowerCase()))
       const fresh = followups.filter((q) => !asked.has(q.toLowerCase()))
       const backup = BACKUP.filter((q) => !asked.has(q.toLowerCase()) && !fresh.includes(q))
-      conv.update(id, { text: text || '(No answer)', pending: false, followups: fresh.length ? fresh : backup.slice(0, 3) })
-    } else conv.update(id, { text: res.text || '(No answer)', pending: false })
+      conv.update(id, { text: text || '(No answer)', pending: false, checked, followups: fresh.length ? fresh : backup.slice(0, 3) })
+    } else conv.update(id, { text: res.text || '(No answer)', pending: false, checked })
   } catch (e) {
     const err = e as { code?: string; text?: string; detail?: string }
     const msg = err.code === 'rate_limited' ? 'Lots of questions at once. Give me a moment and ask again.'

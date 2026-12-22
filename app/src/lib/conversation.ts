@@ -1,7 +1,9 @@
 /** A message list that React can subscribe to. Shared by games (coach log) and Q&A chats. */
 export type Tone = 'tip' | 'good' | 'warn' | 'event' | 'user' | 'answer'
 export interface MsgAction { label: string; run: () => void }
-export interface CoachMsg { id: number; tone: Tone; text: string; aside?: string; pending?: boolean; error?: boolean; followups?: string[]; actions?: MsgAction[] }
+export interface CoachMsg { id: number; tone: Tone; text: string; aside?: string; pending?: boolean; error?: boolean; followups?: string[]; actions?: MsgAction[]
+  /** An answer written by Claude (not the rules engine); checked = it used the engine's tools. */
+  ai?: boolean; checked?: boolean; question?: string; rating?: 'up' | 'down' }
 
 export class Conversation {
   messages: CoachMsg[] = []

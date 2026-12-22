@@ -1,3 +1,5 @@
+import { AiChatOff, AiFootnote, AiNotice } from './AiTrust'
+import { useAiPrefs } from '@/lib/aiPrefs'
 import { useState } from 'react'
 import { ArrowUp, Square } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -13,9 +15,13 @@ export function ChatInput({ conv, onAsk, placeholder = 'Ask the coach anythingâ€
     setText('')
     onAsk(q)
   }
+  const { prefs } = useAiPrefs()
+  if (!prefs.chat) return <><AiNotice conv={conv} /><AiChatOff /></>
   return (
+    <div className={cn('flex flex-col border-t-2 border-hk-green bg-card', className)}>
+    <AiNotice conv={conv} />
     <form
-      className={cn('flex items-end gap-2 border-t-2 border-hk-green bg-card p-2', className)}
+      className="flex items-end gap-2 p-2"
       onSubmit={(e) => { e.preventDefault(); send() }}
     >
       {leading}
@@ -40,5 +46,7 @@ export function ChatInput({ conv, onAsk, placeholder = 'Ask the coach anythingâ€
         </button>
       )}
     </form>
+    <AiFootnote />
+    </div>
   )
 }

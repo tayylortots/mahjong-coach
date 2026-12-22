@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { Tile } from './Tile'
 import { CoachLog } from './CoachPanel'
 import { ChatInput } from './ChatInput'
+import { ClearChat } from './AiTrust'
 
 const on = 'data-[state=on]:bg-hk-green data-[state=on]:text-primary-foreground'
 const SUITS: { name: string; zh: string; tiles: T[] }[] = [
@@ -183,7 +184,7 @@ export function LiveTableView({ t }: { t: LiveTable }) {
         <section className="sign flex flex-col gap-3 p-3 sm:p-4" aria-label="Table settings">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="flex items-baseline gap-2 text-xl font-black text-hk-green"><span className="font-serif text-2xl text-hk-red" lang="zh-Hant">實戰</span>Live table</h2>
-            <p className="text-sm text-muted-foreground">Playing a real game? Tap in your tiles and I'll suggest your move.</p>
+            <p className="text-sm text-muted-foreground">Playing a real game? Tap in your tiles and I'll suggest your move. Let the others at your table know you're using a coach.</p>
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <WindPicker label="Your seat" zh="門風" value={t.seatWind} onChange={(v) => t.set('seatWind', v)} />
@@ -301,7 +302,10 @@ export function LiveTableView({ t }: { t: LiveTable }) {
 
       {/* Ask the coach about this real hand */}
       <section className="sign flex h-[420px] min-h-0 flex-col gap-0 overflow-hidden p-0 xl:sticky xl:top-0 xl:h-[calc(100dvh-140px)]" aria-label="Ask the coach">
-        <h3 className="flex items-baseline gap-2 bg-hk-green px-4 py-2 text-[#fbf6ea]"><span className="font-serif text-xl font-black">教練</span><span className="text-sm font-bold uppercase">Ask about this hand</span></h3>
+        <div className="flex items-center gap-2 bg-hk-green px-4 py-1 text-[#fbf6ea]">
+          <h3 className="flex items-baseline gap-2 py-1"><span className="font-serif text-xl font-black">教練</span><span className="text-sm font-bold uppercase">Ask about this hand</span></h3>
+          <ClearChat conv={t} className="ml-auto text-[#fbf6ea] hover:bg-[#fbf6ea]/15 hover:text-[#fbf6ea]" />
+        </div>
         <CoachLog c={t} className="min-h-0 flex-1">
           {!t.messages.length && <p className="p-4 text-sm text-muted-foreground">Ask things like "Should I pong this?" or "Is going for one suit worth it?" I can see the tiles you've entered.</p>}
         </CoachLog>

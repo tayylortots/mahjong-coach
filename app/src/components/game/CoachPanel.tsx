@@ -1,3 +1,4 @@
+import { AiAnswerFooter } from './AiTrust'
 import { Button } from '@/components/ui/button'
 import { useEffect, useRef } from 'react'
 import { Switch } from '@/components/ui/switch'
@@ -53,6 +54,7 @@ export function CoachLog({ c, className, children }: { c: Conversation; classNam
               ))}
             </span>
           ) : null}
+          <AiAnswerFooter c={c} m={m} />
         </div>
       ))}
       {children}

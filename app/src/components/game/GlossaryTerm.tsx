@@ -13,7 +13,7 @@ export function GlossaryTerm({ k, children }: { k: string; children: React.React
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-expanded={open} className="cursor-pointer underline decoration-hk-green/60 decoration-dotted decoration-2 underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-hk-red"
+          aria-expanded={open} className="cursor-pointer py-1 underline decoration-hk-green/60 decoration-dotted decoration-2 underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-hk-red"
         >
           {children}
         </button>

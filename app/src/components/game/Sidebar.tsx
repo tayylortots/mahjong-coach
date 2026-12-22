@@ -36,17 +36,17 @@ export function Sidebar({ s, newGame, onPick, className }: {
         aria-current={s.activeId === id ? 'page' : undefined}
         className={cn(
           'flex w-full flex-col items-start rounded-md px-3 py-2 pr-8 text-left text-sm hover:bg-hk-green/10 focus-visible:outline-2 focus-visible:outline-hk-red',
-          s.activeId === id && 'bg-hk-green text-[#fbf6ea] hover:bg-hk-green',
+          s.activeId === id && 'bg-hk-green text-on-accent hover:bg-hk-green',
         )}
       >
         <span className="w-full truncate font-semibold">{title}</span>
-        <span className={cn('text-xs', s.activeId === id ? 'text-[#fbf6ea]/80' : hot ? 'font-semibold text-hk-red' : 'text-muted-foreground')}>{sub}</span>
+        <span className={cn('text-xs', s.activeId === id ? 'text-on-accent' : hot ? 'font-semibold text-hk-red' : 'text-muted-foreground')}>{sub}</span>
       </button>
       <button
         type="button"
         onClick={() => s.remove(id)}
         aria-label="Close"
-        className={cn('absolute top-2 right-2 rounded p-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100', s.activeId === id ? 'text-[#fbf6ea]' : 'text-muted-foreground')}
+        className={cn('absolute top-2 right-2 grid size-8 place-items-center rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100', s.activeId === id ? 'text-on-accent' : 'text-muted-foreground')}
       >
         <X className="size-3.5" />
       </button>

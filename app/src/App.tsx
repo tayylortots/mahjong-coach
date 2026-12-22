@@ -63,15 +63,15 @@ export default function App() {
               {/* Below the three-column width, the coach lives behind a floating button */}
               <Sheet>
                 <SheetTrigger asChild>
-                  <button type="button" aria-label="Ask the coach"
+                  <button type="button" aria-label="教練 Ask the coach"
                     className={`seal fixed right-4 bottom-4 z-40 size-16 ${active.c.intro ? 'hidden' : ''} flex-col gap-1 shadow-[0_4px_14px_rgb(0_0_0/0.25)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red xl:hidden sm:right-6 sm:bottom-6`}>
                     <MessageCircle className="size-5" />
                     <span className="font-zh text-[11px] font-bold leading-none">教練</span>
                   </button>
                 </SheetTrigger>
-                <SheetContent side="bottom" className="h-[80vh] gap-0 bg-card [&>button.absolute]:text-[#fbf6ea] [&>button.absolute]:opacity-90">
-                  <SheetHeader className="flex-row items-center justify-between gap-3 bg-hk-green py-3 pr-12 text-[#fbf6ea] [&_label]:text-[#fbf6ea] [&_[role=switch]]:border-[#fbf6ea] [&_[role=switch][data-state=checked]]:bg-hk-red [&_[role=switch][data-state=unchecked]]:bg-hk-green-deep">
-                    <SheetTitle className="flex items-baseline gap-2 text-lg uppercase text-[#fbf6ea]"><span className="font-serif text-2xl font-black normal-case">教練</span>Coach</SheetTitle>
+                <SheetContent side="bottom" className="h-[80vh] gap-0 bg-card [&>button.absolute]:text-on-accent [&>button.absolute]:opacity-90">
+                  <SheetHeader className="flex-row items-center justify-between gap-3 bg-hk-green py-3 pr-12 text-on-accent [&_label]:text-on-accent [&_[role=switch]]:border-[#fbf6ea] [&_[role=switch][data-state=checked]]:bg-hk-red [&_[role=switch][data-state=unchecked]]:bg-hk-green-deep">
+                    <SheetTitle className="flex items-baseline gap-2 text-lg uppercase text-on-accent"><span className="font-serif text-2xl font-black normal-case">教練</span>Coach</SheetTitle>
                     <HintSwitch c={active.c} />
                   </SheetHeader>
                   <CoachLog c={active.c} className="flex-1" />

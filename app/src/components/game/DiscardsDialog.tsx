@@ -56,7 +56,7 @@ export function DiscardsDialog({ g, open, onOpenChange, view, onView }: {
                           <Tile key={i} tile={t} size="sm" last={last?.from === s && i === p.discards.length - 1} />
                         ))}
                       </div>
-                    ) : <span className="text-xs text-muted-foreground/70">Nothing yet</span>}
+                    ) : <span className="text-xs text-muted-foreground">Nothing yet</span>}
                   </li>
                 )
               })}

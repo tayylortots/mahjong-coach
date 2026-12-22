@@ -32,7 +32,7 @@ export function ChatInput({ conv, onAsk, placeholder = 'Ask the coach anythingâ€
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
         placeholder={placeholder}
-        className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-2xl border-2 border-border bg-background px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus:border-hk-green sm:text-sm"
+        className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-2xl border-2 border-border bg-background px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus:border-hk-green focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-hk-red sm:text-sm"
       />
       {conv.thinking ? (
         <button type="button" onClick={() => conv.abort?.abort()} aria-label="Stop"

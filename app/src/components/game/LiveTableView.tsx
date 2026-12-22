@@ -9,7 +9,7 @@ import { tileLabel } from '@/lib/game'
 import type { LiveTable, MeldType, Target } from '@/lib/live'
 import { askCoach } from '@/lib/coach'
 import { cn } from '@/lib/utils'
-import { Tile } from './Tile'
+import { spokenTile, Tile } from './Tile'
 import { CoachLog } from './CoachPanel'
 import { ChatInput } from './ChatInput'
 import { ClearChat } from './AiTrust'
@@ -277,10 +277,10 @@ export function LiveTableView({ t }: { t: LiveTable }) {
                   const ok = target === 'meld' ? t.canMeld(meldType, k) : left > 0
                   return (
                     <button key={k} type="button" disabled={!ok} onClick={() => pick(k)}
-                      aria-label={`${tileLabel(k)}, ${left} left`}
+                      aria-label={`${spokenTile(k)}${k < 34 ? `, ${left} left` : ''}`}
                       className="relative rounded-[4px] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-30 disabled:hover:translate-y-0">
                       <Tile tile={k} size="sm" />
-                      {k < 34 && <span aria-hidden className="absolute -right-1 -bottom-1 rounded-full bg-hk-green px-1 text-[9px] font-bold leading-4 text-[#fbf6ea]">{left}</span>}
+                      {k < 34 && <span aria-hidden data-left={left} className="absolute -right-1 -bottom-1 rounded-full bg-hk-green px-1 text-[9px] font-bold leading-4 text-on-accent after:content-[attr(data-left)]" />}
                     </button>
                   )
                 })}
@@ -302,9 +302,9 @@ export function LiveTableView({ t }: { t: LiveTable }) {
 
       {/* Ask the coach about this real hand */}
       <section className="sign flex h-[420px] min-h-0 flex-col gap-0 overflow-hidden p-0 xl:sticky xl:top-0 xl:h-[calc(100dvh-140px)]" aria-label="Ask the coach">
-        <div className="flex items-center gap-2 bg-hk-green px-4 py-1 text-[#fbf6ea]">
+        <div className="flex items-center gap-2 bg-hk-green px-4 py-1 text-on-accent">
           <h3 className="flex items-baseline gap-2 py-1"><span className="font-serif text-xl font-black">教練</span><span className="text-sm font-bold uppercase">Ask about this hand</span></h3>
-          <ClearChat conv={t} className="ml-auto text-[#fbf6ea] hover:bg-[#fbf6ea]/15 hover:text-[#fbf6ea]" />
+          <ClearChat conv={t} className="ml-auto text-on-accent hover:bg-[#fbf6ea]/15 hover:text-on-accent" />
         </div>
         <CoachLog c={t} className="min-h-0 flex-1">
           {!t.messages.length && <p className="p-4 text-sm text-muted-foreground">Ask things like "Should I pong this?" or "Is going for one suit worth it?" I can see the tiles you've entered.</p>}

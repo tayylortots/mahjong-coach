@@ -20,7 +20,7 @@ function SeatCard({ g, seat, className, inner }: { g: GameState; seat: number; c
       <h2 className="flex flex-wrap items-center gap-2 text-xs uppercase sm:text-sm">
         {/* keyed by wind: the seal stamps in again when winds rotate between hands */}
         <span key={p.seatWind} className="seal seal-green seal-stamp size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> {seatName(g, seat)}
-        {g.dealer === seat && <span className="inline-flex h-5 items-center rounded-full bg-hk-red px-2 font-sans text-[10px] font-bold normal-case text-[#fbf6ea]">Dealer <span className="font-zh">莊</span></span>}
+        {g.dealer === seat && <span className="inline-flex h-5 items-center rounded-full bg-hk-red px-2 font-sans text-[10px] font-bold normal-case text-on-accent">Dealer <span className="font-zh">莊</span></span>}
         <span className="w-full font-sans text-xs font-normal normal-case text-muted-foreground">{MJ.WIND_EN[p.seatWind]} seat · {p.hand.length} in hand</span>
       </h2>
       <div className={cn('flex flex-wrap gap-px', !reveal && 'max-sm:hidden')}>
@@ -59,7 +59,7 @@ function Pond({ g, hand }: { g: GameState; hand: number }) {
         <span className="font-bold uppercase leading-tight">{MJ.WIND_EN[g.roundWind]} round</span>
         <span className="whitespace-nowrap leading-tight">Hand {hand}<span aria-hidden> · </span><span className="sr-only">, </span><b>{g.wall.length}</b> in wall</span>
         <button type="button" onClick={() => show('count')}
-          className="rounded-full border-2 border-hk-green px-2 py-1 font-bold uppercase leading-none hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
+          className="inline-flex h-7 items-center rounded-full border-2 border-hk-green px-2 font-bold uppercase leading-none hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
           <span className="font-zh">棄牌</span> All discards
         </button>
       </div>
@@ -104,7 +104,7 @@ function Zone({ g, seat, className, align, onMore }: { g: GameState; seat: numbe
       <div
         ref={ref}
         aria-label={`${seatName(g, seat)} discards`}
-        className={cn('flex flex-wrap gap-1 p-1 lg:absolute lg:inset-0 lg:overflow-hidden', align, (seat === 0 || seat === 2) && 'mx-auto w-full max-w-[300px]', last?.from === seat && 'bg-hk-red/5')}
+        role="group" className={cn('flex flex-wrap gap-1 p-1 lg:absolute lg:inset-0 lg:overflow-hidden', align, (seat === 0 || seat === 2) && 'mx-auto w-full max-w-[300px]', last?.from === seat && 'bg-hk-red/5')}
       >
         {hidden > 0 && (
           <button type="button" onClick={onMore}

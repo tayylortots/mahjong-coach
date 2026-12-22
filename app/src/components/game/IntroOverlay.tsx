@@ -109,12 +109,12 @@ export function IntroOverlay({ c }: { c: GameController }) {
         Object.assign(el.style, {
           position: 'absolute', left: '0', top: '0', height: `${lh}px`, display: 'flex', alignItems: 'center', gap: `${4 * k}px`,
           whiteSpace: 'nowrap', padding: you ? `0 ${8 * k}px` : '0', borderRadius: '9999px', opacity: '0',
-          background: you ? 'var(--hk-red)' : 'transparent', color: you ? '#fbf6ea' : 'var(--hk-green)',
+          background: you ? 'var(--hk-red)' : 'transparent', color: you ? 'var(--on-accent)' : 'var(--hk-green)',
           font: `700 ${Math.max(10, Math.round(12 * k))}px/1 var(--font-sans)`, letterSpacing: '0.02em',
         })
         const zh = document.createElement('span')
         zh.textContent = MJ.WIND_ZH[w]
-        Object.assign(zh.style, { font: `900 ${Math.round(14 * k)}px/1 var(--font-zh)`, color: you ? '#fbf6ea' : w === 0 ? 'var(--hk-red)' : 'var(--tile-ink)' })
+        Object.assign(zh.style, { font: `900 ${Math.round(14 * k)}px/1 var(--font-zh)`, color: you ? 'var(--on-accent)' : w === 0 ? 'var(--hk-red)' : 'var(--tile-ink)' })
         el.append(...(you ? [document.createTextNode('You · '), zh, document.createTextNode(MJ.WIND_EN[w])] : [zh, document.createTextNode(MJ.WIND_EN[w])]))
         L.appendChild(el)
         return el
@@ -192,7 +192,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
           position: 'absolute', left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap',
           [you ? 'bottom' : 'top']: `calc(100% + ${6 * k}px)`,
           font: `700 ${Math.max(10, Math.round(11 * k))}px/1.2 var(--font-sans)`, letterSpacing: '0.02em',
-          color: you ? '#fbf6ea' : 'var(--hk-green)', background: you ? 'var(--hk-red)' : 'transparent',
+          color: you ? 'var(--on-accent)' : 'var(--hk-green)', background: you ? 'var(--hk-red)' : 'transparent',
           padding: you ? '2px 8px' : '0', borderRadius: '9999px',
         })
         lab.textContent = you ? `You · ${MJ.WIND_EN[w]}` : MJ.WIND_EN[w]
@@ -453,7 +453,7 @@ export function IntroOverlay({ c }: { c: GameController }) {
             <Button variant="outline" size="lg" onClick={() => c.finishIntro()}>
               Skip <span className="font-zh">跳過</span>
             </Button>
-            <Button size="lg" onClick={() => nextRef.current()} className={waiting ? '' : 'opacity-70'}>
+            <Button size="lg" onClick={() => nextRef.current()}>
               {last && waiting ? <>Start game <span className="font-zh">開始</span></> : <>Next <span aria-hidden>→</span></>}
             </Button>
           </div>

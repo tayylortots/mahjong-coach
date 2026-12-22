@@ -43,7 +43,7 @@ export function ScoringTable() {
           <li key={r.key} className="border-b border-dashed border-hk-green/30 py-3 last:border-0">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-sm"><span className="font-zh font-bold">{zh}</span> {en}</span>
-              <span className={`inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs font-bold ${r.faan ? 'bg-hk-red text-[#fbf6ea]' : 'bg-hk-green text-[#fbf6ea]'}`}>{faan}</span>
+              <span className={`inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs font-bold ${r.faan ? 'bg-hk-red text-on-accent' : 'bg-hk-green text-on-accent'}`}>{faan}</span>
             </div>
             <p className="mt-1 text-xs text-muted-foreground"><RichText text={r.what} glossary /></p>
             {r.example && (

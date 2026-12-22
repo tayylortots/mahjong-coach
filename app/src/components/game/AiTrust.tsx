@@ -23,7 +23,7 @@ export function AiNotice({ conv }: { conv: Conversation }) {
       <div className="flex flex-wrap items-center gap-2">
         <Button size="lg" onClick={() => answerNotice(true)}>Got it, ask</Button>
         <Button size="lg" variant="outline" onClick={() => answerNotice(false)}>Not now</Button>
-        <AiPrivacyDialog trigger={<button type="button" className="text-sm font-semibold text-hk-green underline underline-offset-4">More about AI &amp; privacy</button>} />
+        <AiPrivacyDialog trigger={<button type="button" className="py-1 text-sm font-semibold text-hk-green underline underline-offset-4">More about AI &amp; privacy</button>} />
       </div>
     </div>
   )
@@ -59,7 +59,7 @@ export function AiAnswerFooter({ c, m }: { c: Conversation; m: CoachMsg }) {
         <form className="flex flex-col gap-2 rounded-md border border-border bg-background p-2" onSubmit={(e) => { e.preventDefault(); setOpen(false); void rate('down', note.trim() || undefined) }}>
           <label htmlFor={`fb-${m.id}`} className="text-xs font-semibold">What was wrong? (optional)</label>
           <textarea id={`fb-${m.id}`} rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500}
-            className="resize-none rounded-md border-2 border-border bg-card px-2 py-1 text-base outline-none focus:border-hk-green sm:text-sm" />
+            className="resize-none rounded-md border-2 border-border bg-card px-2 py-1 text-base outline-none focus:border-hk-green focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-hk-red sm:text-sm" />
           <p className="text-xs text-muted-foreground">Sends this question and answer to the app's developer, to fix mistakes.</p>
           <div className="flex gap-2">
             <Button size="lg" type="submit">Send feedback</Button>
@@ -124,7 +124,7 @@ export function AiFootnote() {
   return (
     <p className="flex flex-wrap items-center gap-x-2 px-3 pb-2 text-xs text-muted-foreground">
       AI answers can be wrong. House rules vary.
-      <AiPrivacyDialog trigger={<button type="button" className="font-semibold text-hk-green underline underline-offset-4">AI &amp; privacy</button>} />
+      <AiPrivacyDialog trigger={<button type="button" className="py-1 font-semibold text-hk-green underline underline-offset-4">AI &amp; privacy</button>} />
     </p>
   )
 }

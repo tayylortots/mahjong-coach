@@ -77,7 +77,7 @@ export function Bursts({ bursts }: { bursts: Burst[] }) {
         const win = b.kind === 'win'
         const banner = b.kind === 'pong' || b.kind === 'kong'
         const size = win ? 'h-40 w-56' : banner ? 'h-24 w-48' : 'h-24 w-44'
-        const text = win ? 'text-hk-red' : 'text-[#fbf6ea]'
+        const text = win ? 'text-hk-red' : 'text-on-accent'
         return (
           <div key={b.id} className={`pointer-events-none absolute z-30 ${SPOT[b.seat]}`} role="status" aria-label={`${l.en.replace('!', '')}`}>
             <div className={`pow relative grid place-items-center ${size}`}>

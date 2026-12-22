@@ -25,6 +25,8 @@
   --popover-foreground: #1c2420;
   --primary: var(--hk-green);
   --primary-foreground: #fbf6ea;
+  /* Text and icons on a green or red fill: cream in light mode, near-black in dark mode. */
+  --on-accent: #fbf6ea;
   --secondary: #e9e0cb;
   --secondary-foreground: #1c2420;
   --muted: #ece4d2;
@@ -61,16 +63,18 @@
 [data-theme=dark], .dark { 
   --paper: #10201a;
   --hk-green-deep: #0f3a27;
-  --hk-green: #3f9c6e;
-  --hk-red: #e0525a;
+  --hk-green: #45ab78;
+  --hk-red: #e7797f;
   --background: #10201a;
   --foreground: #f2ebdb;
   --card: #17291f;
   --card-foreground: #f2ebdb;
   --popover: #17291f;
   --popover-foreground: #f2ebdb;
-  --primary: #3f9c6e;
-  --primary-foreground: #10201a;
+  --primary: #45ab78;
+  --primary-foreground: #0c1712;
+  --on-accent: #0c1712;
+  --hk-maroon: #d97d89;
   --secondary: #213a2e;
   --secondary-foreground: #f2ebdb;
   --muted: #1d3328;
@@ -90,16 +94,18 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { 
   --paper: #10201a;
   --hk-green-deep: #0f3a27;
-  --hk-green: #3f9c6e;
-  --hk-red: #e0525a;
+  --hk-green: #45ab78;
+  --hk-red: #e7797f;
   --background: #10201a;
   --foreground: #f2ebdb;
   --card: #17291f;
   --card-foreground: #f2ebdb;
   --popover: #17291f;
   --popover-foreground: #f2ebdb;
-  --primary: #3f9c6e;
-  --primary-foreground: #10201a;
+  --primary: #45ab78;
+  --primary-foreground: #0c1712;
+  --on-accent: #0c1712;
+  --hk-maroon: #d97d89;
   --secondary: #213a2e;
   --secondary-foreground: #f2ebdb;
   --muted: #1d3328;
@@ -126,6 +132,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-on-accent: var(--on-accent);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -235,7 +242,7 @@
   /* Round seal, like the 獨家 stamp. */
   .seal {
     display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px;
-    background: var(--hk-red); color: #fbf6ea;
+    background: var(--hk-red); color: var(--on-accent);
     box-shadow: inset 0 0 0 2px var(--hk-red), inset 0 0 0 3.5px #fbf6ea;
   }
   .seal-green { background: var(--hk-green); box-shadow: inset 0 0 0 2px var(--hk-green), inset 0 0 0 3.5px #fbf6ea; }

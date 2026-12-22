@@ -18,7 +18,7 @@ const tone = {
   warn: 'border-b border-dashed border-hk-green/40 pb-3',
   event: 'text-xs text-muted-foreground',
   answer: 'border-b border-dashed border-hk-green/40 pb-3',
-  user: 'ml-8 self-end rounded-2xl rounded-br-sm bg-hk-green px-3 py-2 text-[#fbf6ea]',
+  user: 'ml-8 self-end rounded-2xl rounded-br-sm bg-hk-green px-3 py-2 text-on-accent',
 }
 
 // Tone shows in the label text instead of a colored edge.
@@ -26,7 +26,7 @@ export function ToneLabel({ tone: t }: { tone: string }) {
   const label = t === 'warn' ? 'Heads up' : t === 'good' ? 'Nice!' : t === 'answer' ? 'Coach' : 'Tip'
   const color = t === 'warn' ? 'text-coach-warn' : t === 'good' ? 'text-coach-good' : 'text-muted-foreground'
   const zh = t === 'warn' ? '注意' : t === 'good' ? '好嘢' : t === 'answer' ? '教練' : '提示'
-  const box = t === 'warn' ? 'bg-hk-red text-[#fbf6ea]' : t === 'good' || t === 'answer' ? 'bg-hk-green text-[#fbf6ea]' : 'border-[1.5px] border-hk-green text-hk-green'
+  const box = t === 'warn' ? 'bg-hk-red text-on-accent' : t === 'good' || t === 'answer' ? 'bg-hk-green text-on-accent' : 'border-[1.5px] border-hk-green text-hk-green'
   void color
   return <span className={cn('mb-2 flex h-5 w-fit items-center gap-1 rounded-sm px-2 text-[11px] font-bold', box)}><span className="font-zh">{zh}</span>{label}</span>
 }
@@ -76,7 +76,7 @@ export function ScoringButton() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" aria-label="Scoring guide" title="Scoring guide 番數"
+        <button type="button" aria-label="番 Scoring guide" title="Scoring guide 番數"
           className="flex h-10 shrink-0 items-center gap-2 rounded-full border-2 border-hk-green bg-background pr-3 pl-1 text-sm font-semibold text-hk-green transition-colors hover:bg-hk-green/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
           <span aria-hidden className="seal seal-green size-7 font-zh text-sm font-black">番</span>Scoring
         </button>
@@ -94,7 +94,7 @@ export function ScoringButton() {
 export function CoachPanel({ c }: { c: GameController }) {
   return (
     <aside aria-label="Coach" className="sign flex h-full min-h-0 flex-col bg-card max-xl:hidden">
-      <div className="m-1 flex items-center justify-between bg-hk-green px-3 py-3 text-[#fbf6ea] [&_label]:text-[#fbf6ea] [&_[role=switch]]:border-[#fbf6ea] [&_[role=switch][data-state=checked]]:bg-hk-red [&_[role=switch][data-state=unchecked]]:bg-hk-green-deep">
+      <div className="m-1 flex items-center justify-between bg-hk-green px-3 py-3 text-on-accent [&_label]:text-on-accent [&_[role=switch]]:border-[#fbf6ea] [&_[role=switch][data-state=checked]]:bg-hk-red [&_[role=switch][data-state=unchecked]]:bg-hk-green-deep">
         <h2 className="flex items-baseline gap-2 text-lg uppercase"><span className="font-serif text-2xl font-black normal-case">教練</span>Coach</h2>
         <HintSwitch c={c} />
       </div>

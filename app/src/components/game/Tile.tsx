@@ -40,6 +40,13 @@ function glyphColor(k: TileKind) {
 }
 const art: Record<Size, string> = { md: 'size-full p-1', sm: 'size-full p-[2px]', xs: 'size-full p-[2px]', inline: 'size-full p-px' }
 
+/** A tile's spoken name: what's printed on it, then its English name (flowers and seasons add their corner number). */
+export function spokenTile(tile: TileKind) {
+  const n = MJ.tileName(tile)
+  const corner = tile >= 38 ? ` ${tile - 37}` : tile >= 34 ? ` ${['一', '二', '三', '四'][tile - 34]}` : ''
+  return `${n.zh} ${n.en}${corner}`
+}
+
 export function Tile({ tile, size = 'sm', back, suggested, selected, last, onClick, onKeyDown, className }: TileProps) {
   const base = cn(
     'relative flex flex-none flex-col items-center justify-center border border-tile-edge font-zh leading-none select-none',
@@ -66,12 +73,14 @@ export function Tile({ tile, size = 'sm', back, suggested, selected, last, onCli
   ) : (
     <span className={cn('font-zh font-bold', glyph[size], glyphColor(tile))}>{n.zh}</span>
   )
-  const label = `${n.zh} ${n.en}`
+  // The spoken name starts with what's printed on the tile (flowers and seasons also show their seat number in a corner),
+  // so voice control matches what's on screen. The 教練 tag is drawn with CSS, and named in words.
+  const label = `${spokenTile(tile)}${suggested ? ', coach’s pick' : ''}`
   const content = (
     <>
       {face}
       {suggested && (
-        <span className="absolute -top-[20px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-hk-red px-2 font-zh text-[10px] font-bold leading-4 text-[#fbf6ea]">教練</span>
+        <span aria-hidden data-tag="教練" className="absolute -top-[20px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-hk-red px-2 font-zh text-[10px] font-bold leading-4 text-on-accent after:content-[attr(data-tag)]" />
       )}
     </>
   )

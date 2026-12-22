@@ -44,7 +44,7 @@ export function TranslateNotice() {
         <b className="font-semibold">Please turn off translation</b> for the best experience. Every label already has English, and translation can garble the tiles.
       </p>
       <button type="button" onClick={close} aria-label="Close"
-        className="-m-1 shrink-0 rounded-full p-1 text-muted-foreground hover:bg-hk-green/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
+        className="-m-2 grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-hk-green/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
         <X className="size-4" />
       </button>
     </div>

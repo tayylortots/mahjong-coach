@@ -137,7 +137,7 @@ export function HandArea({ c }: { c: GameController }) {
       <h2 className="flex flex-wrap items-center gap-2 pr-8 text-sm uppercase">
         <span key={p.seatWind} className="seal seal-green seal-stamp size-7 font-zh text-sm font-bold normal-case">{MJ.WIND_ZH[p.seatWind]}</span> You
         <span className="font-sans text-xs font-normal normal-case text-muted-foreground">Seat wind {MJ.WIND_EN[p.seatWind]}</span>
-        {g.dealer === HUMAN && <span className="inline-flex h-5 items-center rounded-full bg-hk-red px-2 font-sans text-[10px] font-bold normal-case text-[#fbf6ea]">Dealer <span className="font-zh">莊</span></span>}
+        {g.dealer === HUMAN && <span className="inline-flex h-5 items-center rounded-full bg-hk-red px-2 font-sans text-[10px] font-bold normal-case text-on-accent">Dealer <span className="font-zh">莊</span></span>}
         {c.arrangement && (
           <button type="button" onClick={() => c.setArrangement(null)}
             className="ml-auto inline-flex h-6 items-center rounded-full border-2 border-hk-green px-2 font-sans text-xs font-bold normal-case text-hk-green hover:bg-hk-green hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hk-red">
@@ -169,7 +169,7 @@ function Actions({ c, flowers }: { c: GameController; flowers?: React.ReactNode 
   const zh = (t: TileKind) => MJ.tileName(t).zh
   let body: React.ReactNode = null
   if (!pending) {
-    body = g.phase !== 'end' && <span className="inline-flex items-baseline text-xs text-muted-foreground/70" role="status">
+    body = g.phase !== 'end' && <span className="inline-flex items-baseline text-xs text-muted-foreground" role="status">
       Waiting for the other players
       <span className="wait-dots ml-px" aria-hidden><span>.</span><span>.</span><span>.</span></span>
     </span>
@@ -188,7 +188,7 @@ function Actions({ c, flowers }: { c: GameController; flowers?: React.ReactNode 
             Kong 槓 <SetTiles tiles={[k.tile, k.tile, k.tile, k.tile]} />
           </Button>
         ))}
-        {c.selected == null && <span className="text-xs text-muted-foreground/70">Select a tile</span>}
+        {c.selected == null && <span className="text-xs text-muted-foreground">Select a tile</span>}
         <Button size="lg" disabled={c.selected == null} onClick={() => c.selected != null && c.answerTurn({ type: 'discard', tile: c.selected })}
           className="disabled:opacity-40">
           {c.selected != null ? <>Discard {zh(c.selected)} {MJ.tileName(c.selected).en}</> : 'Discard'}

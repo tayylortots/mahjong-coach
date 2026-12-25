@@ -1,5 +1,5 @@
-import { AiPrivacyDialog } from './AiTrust'
-import { MessageCircleQuestion, X , Smartphone , ShieldCheck } from 'lucide-react'
+import { SettingsDialog } from './AiTrust'
+import { MessageCircleQuestion, X , Smartphone , Settings } from 'lucide-react'
 import type { LiveTable } from '@/lib/live'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -76,8 +76,8 @@ export function Sidebar({ s, newGame, onPick, className }: {
         {chats.length ? <ul className="flex flex-col gap-1">{chats.map((c) => item(c.id, c.c.title, `${c.c.messages.filter((m) => m.tone === 'user').length} asked`))}</ul>
           : <p className="px-2 text-xs text-muted-foreground">Ask the coach about rules, scoring or strategy without playing.</p>}
       </section>
-      <AiPrivacyDialog trigger={
-        <Button size="lg" variant="ghost" className="mt-auto justify-start text-hk-green"><ShieldCheck /> AI settings &amp; privacy <span className="font-zh">私隱</span></Button>
+      <SettingsDialog trigger={
+        <Button size="lg" variant="ghost" className="mt-auto justify-start text-hk-green"><Settings /> Settings &amp; privacy <span className="font-zh">設定</span></Button>
       } />
     </nav>
   )

@@ -1,8 +1,6 @@
 import { AiAnswerFooter } from './AiTrust'
 import { Button } from '@/components/ui/button'
-import { useEffect, useRef , useId } from 'react'
-import { Switch } from '@/components/ui/switch'
-import { Label } from '@/components/ui/label'
+import { useEffect, useRef } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import type { GameController } from '@/lib/game'
@@ -63,24 +61,6 @@ export function CoachLog({ c, className, children }: { c: Conversation; classNam
   )
 }
 
-export function HintSwitch({ c }: { c: GameController }) {
-  // The panel appears twice (desktop side panel and phone drawer), so each copy needs its own ids for its labels.
-  const id = useId()
-  return (
-    <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-      <div className="flex items-center gap-2">
-        <Switch id={`${id}-hints`} checked={c.hints} onCheckedChange={(v) => c.setHints(v)} />
-        <Label htmlFor={`${id}-hints`} className="text-sm font-normal">Show hints</Label>
-      </div>
-      {c.hints && (
-        <div className="flex items-center gap-2">
-          <Switch id={`${id}-guess`} checked={c.guessFirst} onCheckedChange={(v) => c.setHintStyle(v ? 'guess' : 'show')} />
-          <Label htmlFor={`${id}-guess`} className="text-sm font-normal">Guess first</Label>
-        </div>
-      )}
-    </div>
-  )
-}
 
 export function ScoringButton() {
   return (
@@ -106,7 +86,6 @@ export function CoachPanel({ c }: { c: GameController }) {
     <aside aria-label="Coach" className="sign flex h-full min-h-0 flex-col bg-card max-xl:hidden">
       <div className="m-1 flex items-center justify-between bg-hk-green px-3 py-3 text-on-accent [&_label]:text-on-accent [&_[role=switch]]:border-[#fbf6ea] [&_[role=switch][data-state=checked]]:bg-hk-red [&_[role=switch][data-state=unchecked]]:bg-hk-green-deep">
         <h2 className="flex shrink-0 items-baseline gap-2 whitespace-nowrap text-lg uppercase"><span className="font-serif text-2xl font-black normal-case">教練</span>Coach</h2>
-        <HintSwitch c={c} />
       </div>
       <CoachLog c={c} className="flex-1" />
       <ChatInput conv={c} onAsk={(q) => void askCoach(c, q, c)} placeholder="Ask the coach…" leading={<ScoringButton />} />

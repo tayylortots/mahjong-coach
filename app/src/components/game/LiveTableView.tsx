@@ -1,8 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import { Plus, RotateCcw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Switch } from '@/components/ui/switch'
-import { Label } from '@/components/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { MJ, type Tile as T } from '@/lib/mj'
 import { tileLabel } from '@/lib/game'
@@ -77,7 +75,7 @@ function Advice({ t, sel }: { t: LiveTable; sel: T | null }) {
     return (
       <div className="flex flex-col gap-2">
         <p className="text-lg font-bold">Your move. You're {MJ.awayText(t.away)}.</p>
-        <p className="text-sm text-muted-foreground">Hints are off. Pick a tile in your hand to discard, or turn on <b>Show hints</b> for my pick.</p>
+        <p className="text-sm text-muted-foreground">Hints are off. Pick a tile in your hand to discard, or turn on <b>Show hints</b> in Settings &amp; privacy for my pick.</p>
       </div>
     )
   }
@@ -192,16 +190,6 @@ export function LiveTableView({ t }: { t: LiveTable }) {
                 ))}
               </ToggleGroup>
             </div>
-            <div className="flex h-9 items-center gap-2">
-              <Switch id="live-hints" checked={t.hints} onCheckedChange={(v) => t.set('hints', v)} />
-              <Label htmlFor="live-hints" className="text-sm font-normal">Show hints</Label>
-            </div>
-            {t.hints && (
-              <div className="flex h-9 items-center gap-2">
-                <Switch id="live-guess" checked={t.guessFirst} onCheckedChange={(v) => t.setHintStyle(v ? 'guess' : 'show')} />
-                <Label htmlFor="live-guess" className="text-sm font-normal">Guess first</Label>
-              </div>
-            )}
           </div>
         </section>
 

@@ -19,6 +19,15 @@ function SetTiles({ tiles, taken }: { tiles: number[]; taken?: number }) {
   )
 }
 
+/**
+ * The characters printed on a set's tiles, run together as they appear in the button (dots, bamboo and the
+ * white dragon are pictures), so a claim button's spoken name includes its visible text for voice control.
+ */
+const shown = (tiles: number[]) => {
+  const zh = tiles.filter((t) => t < 9 || (t >= 27 && t <= 32)).map((t) => MJ.tileName(t).zh).join('')
+  return zh ? ` ${zh}` : ''
+}
+
 export function HandArea({ c }: { c: GameController }) {
   const g = c.game!
   const p = g.players[HUMAN]
@@ -183,7 +192,7 @@ function Actions({ c, flowers }: { c: GameController; flowers?: React.ReactNode 
           </Button>
         )}
         {o.kongs.map((k) => (
-          <Button key={k.tile} variant="outline" size="lg" className="gap-2" aria-label={`Kong 槓: four ${MJ.tileName(k.tile).en}`}
+          <Button key={k.tile} variant="outline" size="lg" className="gap-2" aria-label={`Kong 槓${shown([k.tile, k.tile, k.tile, k.tile])}, four ${MJ.tileName(k.tile).en}`}
             onClick={() => c.answerTurn({ type: 'kong', tile: k.tile })}>
             Kong 槓 <SetTiles tiles={[k.tile, k.tile, k.tile, k.tile]} />
           </Button>
@@ -206,19 +215,19 @@ function Actions({ c, flowers }: { c: GameController; flowers?: React.ReactNode 
           </Button>
         )}
         {o.kong && (
-          <Button variant="outline" size="lg" className="gap-2" aria-label={`Kong 槓: four ${MJ.tileName(t).en}`} onClick={() => c.answerClaim({ type: 'kong' })}>
+          <Button variant="outline" size="lg" className="gap-2" aria-label={`Kong 槓${shown([t, t, t, t])}, four ${MJ.tileName(t).en}`} onClick={() => c.answerClaim({ type: 'kong' })}>
             Kong 槓 <SetTiles tiles={[t, t, t, t]} taken={t} />
           </Button>
         )}
         {o.pong && (
-          <Button variant="outline" size="lg" className="gap-2" aria-label={`Pong 碰: three ${MJ.tileName(t).en}`} onClick={() => c.answerClaim({ type: 'pong' })}>
+          <Button variant="outline" size="lg" className="gap-2" aria-label={`Pong 碰${shown([t, t, t])}, three ${MJ.tileName(t).en}`} onClick={() => c.answerClaim({ type: 'pong' })}>
             Pong 碰 <SetTiles tiles={[t, t, t]} taken={t} />
           </Button>
         )}
         {o.chows.map((ch, i) => {
           const run = MJ.sortTiles([...ch, t])
           return (
-            <Button key={i} variant="outline" size="lg" className="gap-2" aria-label={`Chow 上: ${run.map((x) => MJ.tileName(x).en).join(', ')}`}
+            <Button key={i} variant="outline" size="lg" className="gap-2" aria-label={`Chow 上${shown(run)}, ${run.map((x) => MJ.tileName(x).en).join(', ')}`}
               onClick={() => c.answerClaim({ type: 'chow', chow: ch })}>
               Chow 上 <SetTiles tiles={run} taken={t} />
             </Button>

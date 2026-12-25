@@ -10,7 +10,7 @@ export function GuessFirstDialog({ c }: { c: GameController }) {
         <DialogHeader>
           <DialogTitle className="flex items-baseline gap-2 text-hk-green"><span className="font-zh">先猜</span> Try guessing first?</DialogTitle>
           <DialogDescription className="text-left">
-            You're getting the hang of it! Pick your move first, then I'll tell you if I agree. You can change this anytime with the <b>Guess first</b> switch in the coach panel.
+            You're getting the hang of it! Pick your move first, then I'll tell you if I agree. You can change this anytime in <b>Settings &amp; privacy</b>.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:justify-start">

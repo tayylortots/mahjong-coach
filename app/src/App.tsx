@@ -5,11 +5,12 @@ import { MJ, type Rules } from '@/lib/mj'
 import { NewGameMenu } from '@/components/game/NewGameMenu'
 import { Sessions } from '@/lib/sessions'
 import { askCoach } from '@/lib/coach'
+import { setHintTarget } from '@/lib/game'
 import { Sidebar } from '@/components/game/Sidebar'
 import { ChatView } from '@/components/game/ChatView'
 import { ChatInput } from '@/components/game/ChatInput'
 import { Board } from '@/components/game/Board'
-import { CoachLog, CoachPanel, HintSwitch, ScoringButton } from '@/components/game/CoachPanel'
+import { CoachLog, CoachPanel, ScoringButton } from '@/components/game/CoachPanel'
 import { ResultDialog } from '@/components/game/ResultDialog'
 import { GuessFirstDialog } from '@/components/game/GuessFirstDialog'
 import { TranslateNotice } from '@/components/game/TranslateNotice'
@@ -23,6 +24,8 @@ export default function App() {
 
   const [lastRules, setLastRules] = useState<Rules>(() => MJ.makeRules('beginner'))
   useEffect(() => { if (!s.list.length) s.newGame(MJ.makeRules('beginner')) }, [s])
+  // Settings & privacy changes hints for whatever is open, so a switch mid-turn shows or hides the pick right away.
+  useEffect(() => { setHintTarget(active && (active.kind === 'game' || active.kind === 'live') ? active.c : null) }, [active])
   const startGame = (r: Rules) => { setLastRules(r); s.newGame(r); setNavOpen(false) }
   const newGame = () => s.newGame(lastRules)
   const newGameMenu = <NewGameMenu lastId={lastRules.id} onStart={startGame} />
@@ -73,7 +76,6 @@ export default function App() {
                 <SheetContent side="bottom" className="h-[80vh] gap-0 bg-card [&>button.absolute]:text-on-accent [&>button.absolute]:opacity-90">
                   <SheetHeader className="flex-row items-center justify-between gap-3 bg-hk-green py-3 pr-12 text-on-accent [&_label]:text-on-accent [&_[role=switch]]:border-[#fbf6ea] [&_[role=switch][data-state=checked]]:bg-hk-red [&_[role=switch][data-state=unchecked]]:bg-hk-green-deep">
                     <SheetTitle className="flex shrink-0 items-baseline gap-2 whitespace-nowrap text-lg uppercase text-on-accent"><span className="font-serif text-2xl font-black normal-case">教練</span>Coach</SheetTitle>
-                    <HintSwitch c={active.c} />
                   </SheetHeader>
                   <CoachLog c={active.c} className="flex-1" />
                   <ChatInput conv={active.c} onAsk={(q) => void askCoach(active.c, q, active.c)} placeholder="Ask the coach…" leading={<ScoringButton />} />

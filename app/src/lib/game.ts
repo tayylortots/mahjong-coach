@@ -35,21 +35,35 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
  * After a couple of hands it offers "guess first": the player picks, then hears whether the coach agrees.
  */
 const hintPrefs = (() => {
-  const p = { style: 'show' as 'show' | 'guess', handsShown: 0, nudged: false }
+  const p = { on: true, style: 'show' as 'show' | 'guess', handsShown: 0, nudged: false }
   try { Object.assign(p, JSON.parse(localStorage.getItem('mj-hints') || '{}')) } catch { /* storage unavailable */ }
   return p
 })()
 const saveHintPrefs = () => { try { localStorage.setItem('mj-hints', JSON.stringify(hintPrefs)) } catch { /* storage unavailable */ } }
-/** Shared with the Live table, so both use the same hint style. */
+/** Hint settings are shared by bot games and the Live table, and changed from Settings & privacy. */
+const hintSubs = new Set<() => void>()
+let hintVersion = 0
+const notifyHints = () => { hintVersion++; hintSubs.forEach((f) => f()) }
+export const subscribeHints = (f: () => void) => { hintSubs.add(f); return () => { hintSubs.delete(f) } }
+export const getHintVersion = () => hintVersion
+export const hintsOn = () => hintPrefs.on
 export const hintStyle = () => hintPrefs.style
-export function setSharedHintStyle(style: 'show' | 'guess') { hintPrefs.style = style; hintPrefs.nudged = true; saveHintPrefs() }
+export function setSharedHints(on: boolean) { hintPrefs.on = on; saveHintPrefs(); notifyHints() }
+export function setSharedHintStyle(style: 'show' | 'guess') { hintPrefs.style = style; hintPrefs.nudged = true; saveHintPrefs(); notifyHints() }
+
+/** Whatever is open (a bot game or the Live table), so a change in Settings takes effect there straight away. */
+export interface HintTarget { setHints(on: boolean): void; setHintStyle(style: 'show' | 'guess'): void }
+let hintTarget: HintTarget | null = null
+export const setHintTarget = (t: HintTarget | null) => { hintTarget = t }
+export function changeHints(on: boolean) { if (hintTarget) hintTarget.setHints(on); else setSharedHints(on) }
+export function changeHintStyle(style: 'show' | 'guess') { if (hintTarget) hintTarget.setHintStyle(style); else setSharedHintStyle(style) }
 
 export class GameController extends Conversation {
   game: GameState | null = null
   pending: Pending | null = null
   selected: Tile | null = null
   suggestion: Tile | null = null
-  hints = true
+  get hints() { return hintPrefs.on }
   showResult = false
   /** True while the opening animation plays; the game waits for finishIntro(). */
   intro = false
@@ -65,7 +79,7 @@ export class GameController extends Conversation {
   /** Set when you just called a tile: opens your next tip. */
   private claimLead: string | null = null
 
-  setHints(on: boolean) { this.hints = on; this.emit() }
+  setHints(on: boolean) { setSharedHints(on); this.emit() }
   /** Hints are on, and the player picks first before seeing the coach's pick. */
   get guessFirst() { return this.hints && hintPrefs.style === 'guess' }
   /** The coach's advice for the turn in progress (kept back while the player guesses). */
@@ -291,7 +305,7 @@ export class GameController extends Conversation {
     hintPrefs.nudged = true
     saveHintPrefs()
     // Offered twice: as a pop-up so it isn't missed, and in the chat so it stays on record.
-    this.nudgeMsg = this.say("You're getting the hang of it! Want to try guessing first? You pick your move, then I'll tell you if I agree. You can change this anytime with the Guess first switch.", 'tip', undefined, [
+    this.nudgeMsg = this.say("You're getting the hang of it! Want to try guessing first? You pick your move, then I'll tell you if I agree. You can change this anytime in Settings & privacy.", 'tip', undefined, [
       { label: 'Try guessing first', run: () => this.answerNudge(true) },
       { label: 'Keep showing your pick', run: () => this.answerNudge(false) },
     ])
@@ -309,7 +323,7 @@ export class GameController extends Conversation {
     hintPrefs.nudged = false
     hintPrefs.handsShown = -3
     saveHintPrefs()
-    this.say("Sure, I'll keep showing my pick. You can switch to Guess first anytime.", 'good')
+    this.say("Sure, I'll keep showing my pick. You can turn on Guess first anytime in Settings & privacy.", 'good')
     this.emit()
   }
 

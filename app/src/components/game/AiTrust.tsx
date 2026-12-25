@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, useSyncExternalStore } from 'react'
 import { ShieldCheck, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { answerNotice, sendFeedback, setAiPref, useAiPrefs } from '@/lib/aiPrefs'
+import { changeHints, changeHintStyle, getHintVersion, hintStyle, hintsOn, subscribeHints } from '@/lib/game'
 import type { CoachMsg, Conversation } from '@/lib/conversation'
 import { cn } from '@/lib/utils'
 
@@ -24,7 +25,7 @@ export function AiNotice({ conv }: { conv: Conversation }) {
       <div className="flex flex-wrap items-center gap-2">
         <Button size="lg" onClick={() => answerNotice(true)}>Got it, ask</Button>
         <Button size="lg" variant="outline" onClick={() => answerNotice(false)}>Not now</Button>
-        <AiPrivacyDialog trigger={<button type="button" className="py-1 text-sm font-semibold text-hk-green underline underline-offset-4">AI settings &amp; privacy</button>} />
+        <SettingsDialog trigger={<button type="button" className="py-1 text-sm font-semibold text-hk-green underline underline-offset-4">Settings &amp; privacy</button>} />
       </div>
     </div>
   )
@@ -72,25 +73,46 @@ export function AiAnswerFooter({ c, m }: { c: Conversation; m: CoachMsg }) {
   )
 }
 
-/** The player's controls over the AI chat, and a plain account of what leaves their device. */
-export function AiPrivacyDialog({ trigger }: { trigger: React.ReactNode }) {
+/** Settings & privacy: hints, the AI chat, and a plain account of what leaves the player's device. */
+export function SettingsDialog({ trigger }: { trigger: React.ReactNode }) {
   const { prefs } = useAiPrefs()
+  useSyncExternalStore(subscribeHints, getHintVersion)
+  const hints = hintsOn(), guess = hintStyle() === 'guess'
+  const id = useId()
   return (
     <Dialog>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-baseline gap-2"><span className="font-zh text-hk-red">私隱</span> AI settings &amp; privacy</DialogTitle>
-          <DialogDescription className="text-left">How the coach uses AI, and what you can change.</DialogDescription>
+          <DialogTitle className="flex items-baseline gap-2"><span className="font-zh text-hk-red">設定</span> Settings &amp; privacy</DialogTitle>
+          <DialogDescription className="text-left">Hints, the AI chat, and what leaves your device.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4 text-sm">
-          <section className="flex flex-col gap-3 rounded-md border-2 border-hk-green p-3">
+          <section className="flex flex-col gap-3 rounded-md border-2 border-hk-green p-3" aria-labelledby={`${id}-hints-h`}>
+            <h3 id={`${id}-hints-h`} className="font-bold text-hk-green">Hints <span className="font-zh">提示</span></h3>
             <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="ai-chat" className="flex flex-col items-start gap-1">
-                <span className="font-bold">AI chat</span>
+              <Label htmlFor={`${id}-hints`} className="flex flex-col items-start gap-1">
+                <span className="font-bold">Show hints</span>
+                <span className="font-normal text-muted-foreground">The coach suggests your move during play, in bot games and the Live table.</span>
+              </Label>
+              <Switch id={`${id}-hints`} checked={hints} onCheckedChange={(v) => changeHints(v)} />
+            </div>
+            <div className={cn('flex items-center justify-between gap-3', !hints && 'opacity-40')}>
+              <Label htmlFor={`${id}-guess`} className="flex flex-col items-start gap-1">
+                <span className="font-bold">Guess first</span>
+                <span className="font-normal text-muted-foreground">Pick your move first, then the coach tells you whether it agrees.</span>
+              </Label>
+              <Switch id={`${id}-guess`} checked={hints && guess} disabled={!hints} onCheckedChange={(v) => changeHintStyle(v ? 'guess' : 'show')} />
+            </div>
+          </section>
+          <section className="flex flex-col gap-3 rounded-md border-2 border-hk-green p-3" aria-labelledby={`${id}-ai-h`}>
+            <h3 id={`${id}-ai-h`} className="font-bold text-hk-green">AI chat <span className="font-zh">問答</span></h3>
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor={`${id}-ai`} className="flex flex-col items-start gap-1">
+                <span className="font-bold">Use AI chat</span>
                 <span className="font-normal text-muted-foreground">Ask the coach questions in your own words. The game, hints, Live table and scoring work without it.</span>
               </Label>
-              <Switch id="ai-chat" checked={prefs.chat} onCheckedChange={(v) => setAiPref('chat', v)} />
+              <Switch id={`${id}-ai`} checked={prefs.chat} onCheckedChange={(v) => setAiPref('chat', v)} />
             </div>
             <div className="flex flex-col gap-2">
               <span className="font-bold">AI answer length</span>
@@ -120,7 +142,7 @@ export function AiPrivacyDialog({ trigger }: { trigger: React.ReactNode }) {
   )
 }
 
-/** Under the chat box: a standing reminder. The settings live in the sidebar's "AI settings & privacy". */
+/** Under the chat box: a standing reminder. The settings live in the sidebar's "Settings & privacy". */
 export function AiFootnote() {
   return (
     <p className="flex flex-wrap items-center gap-x-2 px-3 pb-2 text-xs text-muted-foreground">
@@ -147,3 +169,6 @@ export function ClearChat({ conv, className }: { conv: Conversation; className?:
     </Button>
   )
 }
+
+/** Earlier name, kept for existing imports. */
+export const AiPrivacyDialog = SettingsDialog

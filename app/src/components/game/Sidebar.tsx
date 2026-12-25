@@ -77,7 +77,7 @@ export function Sidebar({ s, newGame, onPick, className }: {
           : <p className="px-2 text-xs text-muted-foreground">Ask the coach about rules, scoring or strategy without playing.</p>}
       </section>
       <AiPrivacyDialog trigger={
-        <Button size="lg" variant="ghost" className="mt-auto justify-start text-hk-green"><ShieldCheck /> AI &amp; privacy <span className="font-zh">私隱</span></Button>
+        <Button size="lg" variant="ghost" className="mt-auto justify-start text-hk-green"><ShieldCheck /> AI settings &amp; privacy <span className="font-zh">私隱</span></Button>
       } />
     </nav>
   )

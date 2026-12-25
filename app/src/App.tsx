@@ -11,6 +11,7 @@ import { ChatInput } from '@/components/game/ChatInput'
 import { Board } from '@/components/game/Board'
 import { CoachLog, CoachPanel, HintSwitch, ScoringButton } from '@/components/game/CoachPanel'
 import { ResultDialog } from '@/components/game/ResultDialog'
+import { GuessFirstDialog } from '@/components/game/GuessFirstDialog'
 import { TranslateNotice } from '@/components/game/TranslateNotice'
 import { LiveTableView } from '@/components/game/LiveTableView'
 
@@ -71,7 +72,7 @@ export default function App() {
                 </SheetTrigger>
                 <SheetContent side="bottom" className="h-[80vh] gap-0 bg-card [&>button.absolute]:text-on-accent [&>button.absolute]:opacity-90">
                   <SheetHeader className="flex-row items-center justify-between gap-3 bg-hk-green py-3 pr-12 text-on-accent [&_label]:text-on-accent [&_[role=switch]]:border-[#fbf6ea] [&_[role=switch][data-state=checked]]:bg-hk-red [&_[role=switch][data-state=unchecked]]:bg-hk-green-deep">
-                    <SheetTitle className="flex items-baseline gap-2 text-lg uppercase text-on-accent"><span className="font-serif text-2xl font-black normal-case">教練</span>Coach</SheetTitle>
+                    <SheetTitle className="flex shrink-0 items-baseline gap-2 whitespace-nowrap text-lg uppercase text-on-accent"><span className="font-serif text-2xl font-black normal-case">教練</span>Coach</SheetTitle>
                     <HintSwitch c={active.c} />
                   </SheetHeader>
                   <CoachLog c={active.c} className="flex-1" />
@@ -81,6 +82,7 @@ export default function App() {
             </div>
             <CoachPanel c={active.c} />
             <ResultDialog c={active.c} onAgain={newGame} />
+            <GuessFirstDialog c={active.c} />
           </>
         )}
       </main>

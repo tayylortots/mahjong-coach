@@ -70,6 +70,13 @@ export class GameController extends Conversation {
   get guessFirst() { return this.hints && hintPrefs.style === 'guess' }
   /** The coach's advice for the turn in progress (kept back while the player guesses). */
   private turnAdvice: ReturnType<typeof MJ.suggestDiscard> | null = null
+  /** Set at the start of a hand; the guess-first offer waits until the player has made their first discard. */
+  private nudgeAfterMove = false
+  /** The guess-first offer is showing as a pop-up. */
+  nudgeOpen = false
+  private nudgeMsg: number | null = null
+  /** Resumes the game once the offer is answered. */
+  private nudgeDone: (() => void) | null = null
   setHintStyle(style: 'show' | 'guess') {
     setSharedHintStyle(style)
     if (style === 'show') {
@@ -188,7 +195,7 @@ export class GameController extends Conversation {
       if (fl.length) this.say(`You were dealt ${fl.length} flower tile${fl.length > 1 ? 's' : ''} (${fl.map((f) => MJ.tileName(f).zh).join(' ')}). They are set aside and replaced.`, 'event')
       this.turnMark = g.log.length
       this.claimLead = null
-      this.maybeNudge()
+      this.nudgeAfterMove = true
       void this.loop(id)
       return
     }
@@ -204,8 +211,8 @@ export class GameController extends Conversation {
     }
     this.turnMark = g.log.length
     this.claimLead = null
-    this.maybeNudge()
-      void this.loop(id)
+    this.nudgeAfterMove = true
+    void this.loop(id)
   }
 
   private ask<T>(kind: 'turn' | 'claim', opts: SelfOptions | ClaimOptions): Promise<T> {
@@ -274,24 +281,36 @@ export class GameController extends Conversation {
       MJ.discard(g, HUMAN, a.tile)
       this.say(`You discarded ${tileLabel(a.tile)}.`, 'event')
       if (guessing && this.guessFirst) this.guessFeedback(guessing, a.tile)
+      if (this.nudgeAfterMove) { this.nudgeAfterMove = false; this.maybeNudge() }
     }
   }
 
-  /** Once the player has had a couple of hands with the coach's pick shown, offer guess-first (once). */
+  /** Once the player has had a couple of hands with the coach's pick shown, offer guess-first (once), after their first discard of a hand. */
   private maybeNudge() {
     if (!this.hints || hintPrefs.style !== 'show' || hintPrefs.nudged || hintPrefs.handsShown < 2) return
     hintPrefs.nudged = true
     saveHintPrefs()
-    this.say("You're getting the hang of it! Want to try guessing first? You pick your move, then I'll tell you if I agree.", 'tip', undefined, [
-      { label: 'Try guessing first', run: () => this.setHintStyle('guess') },
-      { label: 'Keep showing your pick', run: () => {
-        // Ask again after a few more hands.
-        hintPrefs.nudged = false
-        hintPrefs.handsShown = -3
-        saveHintPrefs()
-        this.say("Sure, I'll keep showing my pick. I'll ask again in a few hands.", 'good')
-      } },
+    // Offered twice: as a pop-up so it isn't missed, and in the chat so it stays on record.
+    this.nudgeMsg = this.say("You're getting the hang of it! Want to try guessing first? You pick your move, then I'll tell you if I agree. You can change this anytime with the Guess first switch.", 'tip', undefined, [
+      { label: 'Try guessing first', run: () => this.answerNudge(true) },
+      { label: 'Keep showing your pick', run: () => this.answerNudge(false) },
     ])
+    this.nudgeOpen = true
+    this.emit()
+  }
+  /** The player's answer to the guess-first offer, from the pop-up or the chat. */
+  answerNudge(guess: boolean) {
+    this.nudgeOpen = false
+    this.nudgeDone?.()
+    this.nudgeDone = null
+    if (this.nudgeMsg != null) { this.update(this.nudgeMsg, { actions: undefined }); this.nudgeMsg = null }
+    if (guess) { this.setHintStyle('guess'); return }
+    // Ask again after a few more hands.
+    hintPrefs.nudged = false
+    hintPrefs.handsShown = -3
+    saveHintPrefs()
+    this.say("Sure, I'll keep showing my pick. You can switch to Guess first anytime.", 'good')
+    this.emit()
   }
 
   /** After a guess-first discard: did the coach agree? */
@@ -362,6 +381,9 @@ export class GameController extends Conversation {
     if (this.intro) await new Promise<void>((r) => { this.introDone = r })
     if (id !== this.gameId) return
     while (g.phase !== 'end' && id === this.gameId) {
+      // The guess-first offer is a choice: nothing moves until the player answers it.
+      if (this.nudgeOpen) await new Promise<void>((r) => { this.nudgeDone = r })
+      if (id !== this.gameId) return
       if (g.phase === 'discard') {
         if (g.turn === HUMAN) await this.humanTurn(id)
         else {

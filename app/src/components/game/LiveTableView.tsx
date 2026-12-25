@@ -82,9 +82,6 @@ function Advice({ t, sel }: { t: LiveTable; sel: T | null }) {
     )
   }
   const a = t.advice()!
-  const styleBtn = t.guessFirst
-    ? <Button size="lg" variant="outline" className="self-start" onClick={() => t.setHintStyle('show')}>Show your pick first instead</Button>
-    : <Button size="lg" variant="outline" className="self-start" onClick={() => t.setHintStyle('guess')}>Try guessing first</Button>
   const best = a.tile
   const others = a.ranked.slice(1, 3)
   if (t.guessFirst && t.guess === null) {
@@ -92,7 +89,6 @@ function Advice({ t, sel }: { t: LiveTable; sel: T | null }) {
       <div className="flex flex-col gap-2">
         <p className="text-lg font-bold">Your move. Which tile would you discard?</p>
         <p className="text-sm text-muted-foreground">Tap it in your hand, then I'll show what I'd pick.</p>
-        {styleBtn}
       </div>
     )
   }
@@ -116,7 +112,6 @@ function Advice({ t, sel }: { t: LiveTable; sel: T | null }) {
         </div>
       )}
       {sel !== null && sel !== best && g === null && <p className="text-sm text-muted-foreground">You've picked <Inline tiles={[sel]} />. Discard it if you like; it's your call.</p>}
-      {styleBtn}
     </div>
   )
 }
@@ -201,6 +196,12 @@ export function LiveTableView({ t }: { t: LiveTable }) {
               <Switch id="live-hints" checked={t.hints} onCheckedChange={(v) => t.set('hints', v)} />
               <Label htmlFor="live-hints" className="text-sm font-normal">Show hints</Label>
             </div>
+            {t.hints && (
+              <div className="flex h-9 items-center gap-2">
+                <Switch id="live-guess" checked={t.guessFirst} onCheckedChange={(v) => t.setHintStyle(v ? 'guess' : 'show')} />
+                <Label htmlFor="live-guess" className="text-sm font-normal">Guess first</Label>
+              </div>
+            )}
           </div>
         </section>
 

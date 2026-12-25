@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ShieldCheck, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -14,16 +14,17 @@ const on = 'data-[state=on]:bg-hk-green data-[state=on]:text-primary-foreground'
 /** Shown once, before the player's first question to the AI: what is sent, and that it can be wrong. */
 export function AiNotice({ conv }: { conv: Conversation }) {
   const { pending } = useAiPrefs()
+  const id = useId()
   if (!pending || pending.conv !== conv) return null
   return (
-    <div role="dialog" aria-labelledby="ai-notice-title" className="m-2 flex flex-col gap-2 rounded-md border-2 border-hk-green bg-card p-3 text-sm">
-      <p id="ai-notice-title" className="flex items-center gap-2 font-bold text-hk-green"><ShieldCheck className="size-4" /> Before you ask</p>
+    <div role="dialog" aria-labelledby={id} className="m-2 flex flex-col gap-2 rounded-md border-2 border-hk-green bg-card p-3 text-sm">
+      <p id={id} className="flex items-center gap-2 font-bold text-hk-green"><ShieldCheck className="size-4" /> Before you ask</p>
       <p>Your question and the tiles on the table are sent to <b>Claude</b>, an AI made by Anthropic, so it can answer. Please don't include personal info.</p>
       <p className="text-muted-foreground">AI answers can be wrong. Tips during play come from the app's rules engine, not the AI.</p>
       <div className="flex flex-wrap items-center gap-2">
         <Button size="lg" onClick={() => answerNotice(true)}>Got it, ask</Button>
         <Button size="lg" variant="outline" onClick={() => answerNotice(false)}>Not now</Button>
-        <AiPrivacyDialog trigger={<button type="button" className="py-1 text-sm font-semibold text-hk-green underline underline-offset-4">More about AI &amp; privacy</button>} />
+        <AiPrivacyDialog trigger={<button type="button" className="py-1 text-sm font-semibold text-hk-green underline underline-offset-4">AI settings &amp; privacy</button>} />
       </div>
     </div>
   )
@@ -79,7 +80,7 @@ export function AiPrivacyDialog({ trigger }: { trigger: React.ReactNode }) {
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-baseline gap-2"><span className="font-zh text-hk-red">私隱</span> AI &amp; privacy</DialogTitle>
+          <DialogTitle className="flex items-baseline gap-2"><span className="font-zh text-hk-red">私隱</span> AI settings &amp; privacy</DialogTitle>
           <DialogDescription className="text-left">How the coach uses AI, and what you can change.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4 text-sm">
@@ -119,12 +120,11 @@ export function AiPrivacyDialog({ trigger }: { trigger: React.ReactNode }) {
   )
 }
 
-/** Under the chat box: a standing reminder and the way into the settings. */
+/** Under the chat box: a standing reminder. The settings live in the sidebar's "AI settings & privacy". */
 export function AiFootnote() {
   return (
     <p className="flex flex-wrap items-center gap-x-2 px-3 pb-2 text-xs text-muted-foreground">
       AI answers can be wrong. House rules vary.
-      <AiPrivacyDialog trigger={<button type="button" className="py-1 font-semibold text-hk-green underline underline-offset-4">AI &amp; privacy</button>} />
     </p>
   )
 }
